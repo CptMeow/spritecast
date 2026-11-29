@@ -71,15 +71,22 @@ For what stands with its legs out to the sides of a low body - a lizard, a gecko
 - **Fitted to the design.** `mannequin` measures the design and the plain lizard alike - the body is what is left when everything thinner than
   0.6 of its thickest part is peeled off (the legs, the tail's end), the piece round that thickest point - and gives the lizard the design's leg
   length (how high its belly is off the ground, to its whole length) and body depth. The mesh and the bones are moved in the rest pose and bound
-  again, so the walk is made on the fitted figure. It prints `the design asks for {legs, body_y}` (a monitor lizard: legs x1.2, body x1.16);
-  `mannequin/plain-build.json` keeps the plain lizard's measures. Look at `walk-guide.png` beside the design.
+  again, so the walk is made on the fitted figure. It prints `the design asks for {legs, body_y}` (a monitor lizard: legs x1.2, body x1.16) and
+  `fitted` with `each_leg`, each leg's own factor; `mannequin/plain-build.json` keeps the plain lizard's measures - always measured from the SIDE, as
+  the design is drawn, whatever the game's view. Look at `walk-guide.png` beside the design.
+  - `legs` is the BELLY's height off the ground: each leg is made as long as puts its foot on one ground under a belly that high (measured on
+    the trunk's middle two fifths, as on the picture: asked 0.5 / 1.2 / 2, it came out 0.53 / 1.20 / 1.93). `body_y` deepens the body about its
+    OWN middle line, slice by slice along it, so the head and the tail stay where they are carried; no part of the body goes under the ground,
+    and the figure stands on its feet. (Before 0.33.2: scaled about the whole body's middle, a deeper body sank its tail under its feet and a
+    stockier lizard lay on its belly with its feet in the air; legs asked 2x came out 3.3x.)
 - **Its walk** is made on its own bones (render_char.html `planPose`) - Tripo's walk preset folded its hind half. A trot: a fore leg with the
   hind leg of the other side, each swung about the vertical. The body bends in an S - the shoulders one way, the hips the other - so each
   girdle's turn adds to its legs' stride (swayed together, the hind paw went a third of the fore's), and each leg is swung by the angle that
   gives every foot one stride (a leg standing out farther needs less). The step is measured on the near feet in the frames they are down in.
 - The prompt says the body plan (legs to the sides, bent at knee and elbow, a long tapering tail), the four colours, and that the
   mannequin has the creature's own proportions; the tail is drawn as the design has it, swaying as the mannequin's does.
-- As pixel art, `"pixel"` is the lizard's LENGTH in sprite pixels (a person's is the height): 64 long is three sheets of three frames.
+- As pixel art, `"pixel"` is the lizard's LENGTH in sprite pixels (a person's is the height), read off its side (`idle-east`) from above too:
+  64 long is three sheets of three frames.
 - **Eight legs did not work.** A spider was tried the same way (fitted, a wave gait with six feet always down): the image model keeps no count
   of eight legs - from frame to frame feet came and went. A spider's movement is a sheet.
 
@@ -228,12 +235,17 @@ With it there, `walk` draws every sheet AS IT (image 2: "the same outline, colou
 illustration again on every sheet. The rain girl at 96 px: from the illustration, the second sheet had a face of its own and one frame a back
 leg bent the wrong way; from her pixel design, the same face in all eight, each 91 px tall. `design` → `mannequin` → `pixeldesign` (look at
 it) → `walk`.
+It is used only while it is the current one: drawn before the design (`design --again`) or for another `"pixel"`, `walk` and `action` say so
+and draw from the design until `pixeldesign --again`; `design-pixel.json` keeps the grid it was drawn on, and a sheet of other squares (a facing's
+own, an action's) is given it redrawn on its own squares (`design-pixel-z<Z>.png`), the same sprite pixels. Seen from above, its prompt says the
+view as it is (from the pitch, turned to the design's facing), not "from the side".
 
 **Actions as pixel art**: with `"pixel"` and `"actions"` (side view), `mannequin` lays each action out in sprite pixels as the walk
 (`<name>-guide-east-<sheet>.png`), `action SPEC <name>` draws its sheets as the pixel design (~$0.07 a sheet; the rain girl's downward cut: 3) and
 cuts them at the walk's size and in the walk's palette (`pixel-palette.npz`, written by the walk's cut) -> `out/<name>.png`. An action's
 frames are laid across where the whole shape covers the guide best (an umbrella overhead tops the head), down by the lowest point. The
-swing's trail is not drawn in pixel art yet.
+swing's trail is not drawn in pixel art yet. An action's guides are checked against the spec (its `"pixel"`, its frames): laid out for
+another, `action` and `cut` stop and say to run `mannequin` again.
 
 A person's frames are laid by the HEAD and the GROUND - the head over the mannequin's head, the lowest point (a foot) on its ground line - not
 where the whole shape covers the guide best: an umbrella held out ahead, drawn at another angle than the stick, pulled the rain girl's last
@@ -263,14 +275,14 @@ first sheet is drawn anew the size the others are brought to is its again (`pixe
   its mirror, every cell even about its anchor) or from above (every facing on one cell) - so `export.py <name>/out` packs it for Godot,
   Phaser, Unity and Aseprite. (It was a side-view painted person's only.)
 - **Shadows from above** (`frame_shadow`): the mannequin's own 3D shadow (charpipe.py's render, `walk-<facing>-<k>-s.png`), rendered from a
-  sun `"sun_disc"` wide - 4.5 degrees (the real sun's 0.27 gives a sharp edge; 64 points across a wide one, not 16, or it shows stripes) -
+  sun `"sun_disc"` in RADIUS - 4.5 degrees, a sun 9 degrees across (the real sun's radius, 0.27, gives a sharp edge; 64 points across a wide one, not 16, or it shows stripes) -
   and laid under each drawn frame by the cut's own scale (`render_scale` in creature.json), its ground on the anchor. From the big sun it is
   sharp at the feet and spreads soft further out, so a cloak or the hair, not on the bald mannequin, sit inside its softness *(the user:
   "render the mannequin's shadow with a bigger light and use that")*. Soft BECAUSE the character's shape is not the mannequin's: for a sharper
   shadow that follows the character exactly, recommend its own 3D model with Tripo from the start (charpipe.py) - while saying we are not
   sure a shadow matters that much *(the user)*. If the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller sun is fine
-  (`"sun_disc": 2`, or 0.27) and sharper - docs/shadow-sun-sizes.png shows one shadow at 0.27, 2, 4.5 and 8 degrees. A facing flipped from its pair has no render of its own: its drawing is
-  cast as the light falls instead (the light read off the 3D shadow: `shadow_fit`). Pixel art's cut at half: crisp. **A side view casts none**
+  (`"sun_disc": 2`, or 0.27) and sharper - docs/shadow-sun-sizes.png shows one shadow at 0.27, 2, 4.5 and 8 degrees of radius. A facing flipped from its pair (`"mirror"`) gets its own facing's 3D
+  shadow too - the mannequin is rendered in all eight; only where no 3D shadow was rendered is the drawing cast as the light falls (`shadow_fit`). Pixel art's cut at half: crisp. **A side view casts none**
   (its camera at the ground's level, as charpipe.py casts none there).
 - **The held thing against the 3D** (charpipe.py's `held_cover`): the magenta stick's part off the body in the guide, and the share of it the
   drawing covers (a little slack, and the drawing may lie up to 6 % of the figure's height off the stick's place: a knight's sword longer

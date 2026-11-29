@@ -466,7 +466,7 @@ def render(s, d, only=None):
         br = BROWSER.launch(pw)
         pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
         pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
-        if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # ("sun_disc": degrees - a bigger sun, the shadow spreading soft)
+        if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # ("sun_disc": the sun's radius in degrees - a bigger sun, the shadow spreading soft)
         if animal and s.get('plan'):         # another body plan's mannequin ("plan": "lizard"): its own rig, its own walk made on its bones
             pg.evaluate('(f) => { window.planFit = f }', s.get('fit'))                     # ("fit": its legs and its body fitted to a design)
             info = pg.evaluate('([u, k, p, l]) => window.loadPlan(u, k, p, l)', ['http://spritecast.local/asset/rig.glb', s['plan'], s['pitch'], s['light']])
@@ -956,6 +956,7 @@ def sit_render(s, d):
     with sync_playwright() as pw:
         br = BROWSER.launch(pw); pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
         pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # (sitting under the same sun as the walk)
         pg.evaluate('([u, p, l]) => window.load(u, p, l)', ['http://spritecast.local/asset/rig.glb', s['pitch'], s['light']])
         for dr in DIRS:
             save(pg.evaluate('(a) => window.sitFrames(...a)', [dr, s['head_up'], s['shoulder_up'], s['shoulder_wide'], o, True]), d / f'render/sit-{dr}.png')

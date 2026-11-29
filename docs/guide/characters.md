@@ -72,11 +72,11 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # free: the
   spreads soft further out - his cloak and hair, not on the bald mannequin, sit inside its softness. It is soft because the character's
   shape is not the mannequin's; for a sharper shadow that follows the character exactly, make its own 3D model with Tripo from the start -
   though we are not sure a shadow matters that much.
-- **The sun's size** (`"sun_disc"`, **4.5° by default**): if the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller
+- **The sun's size** (`"sun_disc"`, its radius in degrees, **4.5° by default**): if the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller
   sun is fine - `"sun_disc": 2`, or the real sun's 0.27 - and gives a sharper shadow. Below, one shadow at four sizes: on top the
   mannequin's own, under it the guard in his cloak - at 0.27° the shadow is the bald mannequin's; at 4.5° (the default) the cloak sits inside it.
 
-  ![the same walking frame's shadow from a sun 0.27, 2, 4.5 and 8 degrees wide: on top under the mannequin, below under the guard in his cloak - the small sun's sharp shadow shows the bald mannequin, the 4.5-degree one is soft enough to hold the cloak](../shadow-sun-sizes.png)
+  ![the same walking frame's shadow from a sun 0.27, 2, 4.5 and 8 degrees in radius: on top under the mannequin, below under the guard in his cloak - the small sun's sharp shadow shows the bald mannequin, the 4.5-degree one is soft enough to hold the cloak](../shadow-sun-sizes.png)
 
 **When to make its own 3D model instead: pixel art.** The mannequin is for painted sprites - from the side or from above, a weapon in the
 hand, Mixamo attacks. For pixel art, from the side or from above, make the character's own 3D model with Tripo ([above](#walking-characters))

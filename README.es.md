@@ -17,7 +17,7 @@ Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
 Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
 <b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando y saluda con la mano - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual: un diseño, un paseo y el saludo de Mixamo, sobre el maniquí de mujer.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando y saluda con la mano - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual: un diseño, un paseo, las poses entre él y el saludo de Mixamo (<code>"between"</code>) y el saludo, sobre el maniquí de mujer.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="Un maniquí gris de lagarto con las patas de colores camina por un prado soleado, y detrás lo sigue un varano dibujado sobre él" width="100%"><br><i><b>Nuevo en 0.33: un lagarto.</b> Patas abiertas a los lados, cola larga, el cuerpo ondulando en S - ajustado al diseño (aquí un varano: patas x1,2, cuerpo x1,16).</i></p>
 
@@ -243,11 +243,11 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # gratis: e
   pies y se abra suave más lejos - su capa y su pelo, que el maniquí calvo no tiene, quedan dentro de esa suavidad. Es suave porque la forma del
   personaje no es la del maniquí; para una sombra más nítida que siga al personaje exactamente, haz su propio modelo 3D con Tripo desde el
   principio - aunque no estamos seguros de que una sombra importe tanto.
-- **El tamaño del sol** (`"sun_disc"`, **4,5° por defecto**): si la silueta del personaje se parece a la del maniquí (ropa ceñida, pelo corto), basta un sol
+- **El tamaño del sol** (`"sun_disc"`, su radio en grados, **4,5° por defecto**): si la silueta del personaje se parece a la del maniquí (ropa ceñida, pelo corto), basta un sol
   más pequeño - `"sun_disc": 2`, o el 0,27 del sol real - y la sombra sale más nítida. Abajo, una misma sombra en cuatro tamaños: arriba
   la del maniquí, debajo el guardia con su capa - a 0,27° la sombra es la del maniquí calvo; a 4,5° (por defecto) la capa queda dentro.
 
-  ![la sombra del mismo fotograma de andar con un sol de 0,27, 2, 4,5 y 8 grados: arriba bajo el maniquí, abajo bajo el guardia con capa - la sombra nítida del sol pequeño es la del maniquí calvo, la de 4,5 grados es lo bastante suave para contener la capa](docs/shadow-sun-sizes.png)
+  ![la sombra del mismo fotograma de andar con un sol de 0,27, 2, 4,5 y 8 grados de radio: arriba bajo el maniquí, abajo bajo el guardia con capa - la sombra nítida del sol pequeño es la del maniquí calvo, la de 4,5 grados es lo bastante suave para contener la capa](docs/shadow-sun-sizes.png)
 
 **Cuándo hacer su propio modelo 3D: pixel art.** El maniquí es para sprites pintados - de lado o desde arriba, un arma en la mano, ataques
 de Mixamo. Para pixel art, de lado o desde arriba, haz el modelo 3D propio del personaje con Tripo ([arriba](#personajes-que-caminan)) y

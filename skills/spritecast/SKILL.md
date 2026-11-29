@@ -195,7 +195,7 @@ For what a game needs many of, no 3D model of each is made. A spec with `"style"
   the side view ~3 sheets; `mannequin` prints a NOTE) - only when the user asks for it after hearing this.
 - **What `cut` gives as the 3D route's `finish` does**: `out/character.json` for every set (side or from above, painted or pixel, a
   person or a creature: `export.py` packs it); from above, each frame's **shadow**: the mannequin's own 3D shadow rendered from a bigger sun
-  (`"sun_disc"`, 4.5 degrees: sharp at the feet, soft further out) laid under the drawing - soft because the character's shape is not the
+  (`"sun_disc"`, the sun's radius, 4.5 degrees: sharp at the feet, soft further out) laid under the drawing - soft because the character's shape is not the
   mannequin's; a sharper one that follows the character: its own Tripo model from the start, though a shadow may not matter that much (say
   so if asked); a character whose silhouette is close to the mannequin's (fitted clothes, short hair) can take a smaller, sharper sun
   (`"sun_disc": 2`); none in a side view, as charpipe.py casts none; the **held thing** checked against the 3D frame by frame (a frame drawing it

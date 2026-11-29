@@ -3,6 +3,29 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.33.2 — 2026-11-29 — a review of 0.33's mannequin code
+
+A review of the mannequin code 0.33 added *(the user: "are there other problems in the skill?")*, each finding checked before it was fixed:
+- **A fitted lizard stands on its feet.** Its body is deepened about its OWN middle line, slice by slice, so its head and tail stay where they are
+  carried, and `legs` is the belly's height off the ground - each leg made as long as puts its foot on one ground under it, no part of the body
+  under the ground. Asked 0.5 / 1.2 / 2 it came out 0.53 / 1.20 / 1.93; before, a stockier lizard lay on its belly with its feet in the air
+  and legs asked 2x came out 3.3x. Its eyes keep the plain lizard's size however deep the body is made.
+- **A lizard seen from above** is measured against the plain lizard seen from the SIDE, as its design is drawn - measured from 30 degrees up it
+  came out on stubs; its pixel art's length is read off its side too.
+- **The mannequin chosen from the words:** "a four-legged beast ... her cubs" stands on the dog again, not on the woman a "her" names - a word for
+  any four-legged animal gives way only to an animal named (0.33 let it give way to any word).
+- **`"sun_disc"` is the sun's RADIUS** in degrees - the docs said its width: 4.5 is a sun 9 degrees across, 0.27 the real sun's radius. The
+  shadows are as before; the words are right now.
+- **From above:** the light read off the 3D shadow (`shadow-fit.json`) is read again when the mannequin is rendered anew (another pitch kept
+  the old light); a facing flipped from its pair (`"mirror"`) gets its own facing's 3D shadow, the same kind as its pair's; each row of a sheet
+  is brought to the facing's size by one measure (with one row of four it could rescale a whole facing for nothing), and the first frame is
+  `"height"` tall with its row's size in.
+- **Pixel art on the mannequin:** the pixel design is used only while it is the current one (not after `design --again` or another `"pixel"`),
+  and given to a sheet of other squares redrawn on them; seen from above its prompt says the view as it is; an action's pixel guides are
+  checked against the spec. `sit` renders under the spec's `"sun_disc"` too.
+- README: the anime woman's wave now begins with the poses between her walk and the wave (`"between"`, one sheet, $0.06) and ends with them
+  backwards *(the user: "can it get an in-between into the wave? it switches too suddenly")*.
+
 ## 0.33.1 — 2026-11-29 — eyes on every mannequin, again
 
 - **A mannequin rendered anew when SpriteCast's renderer changes** *(feedback)* *(the user: "the woman in the README has no eyes - the animals

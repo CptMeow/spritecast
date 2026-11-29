@@ -609,9 +609,11 @@ def who_of(text):
     t = re.sub(r'\b(?:she|he)-', '', (text or '').lower()); hits = []
     for k, p in WHO.items(): hits += [(m.start(), k, m.group(0)) for m in re.finditer(rf'\b(?:{p})\b', t)]
     if not hits: return None, None
-    # (a word for any four-legged animal - "four-legged", "paws" - gives way to an animal named anywhere: "a four-legged lizard" is a lizard)
-    named = [h for h in hits if not re.fullmatch(r'four-legged|quadrupeds?|paws|hooves|hoofs', h[2])]
-    _, k, w = min(named or hits)
+    # (a word for any four-legged animal - "four-legged", "paws" - gives way to an animal named anywhere: "a four-legged lizard" is a lizard;
+    # ONLY to an animal - "a four-legged beast ... her cubs" stays on four legs, not on the woman a "her" names)
+    gen = lambda h: re.fullmatch(r'four-legged|quadrupeds?|paws|hooves|hoofs', h[2])
+    first = min(hits); named = [h for h in hits if h[1] in ('dog', 'lizard') and not gen(h)]
+    _, k, w = min(named) if gen(first) and named else first
     if k in ('man', 'woman', 'boy', 'girl', 'child'):
         n = '|'.join(['\\d+'] + list(_AGE))
         a = re.search(rf'\b(?:of about|of around|aged|age|of)\s+({n})\b(?!\s*(?:m\b|cm|metres|meters|feet|ft|inches|kg|pounds))', t) or re.search(rf'\b({n})[- ]years?[- ]old\b', t)

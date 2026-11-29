@@ -17,7 +17,7 @@ Por isso o manequim é o mais importante, e cada um é feito com cuidado.<br>
 Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
 <b>Um conjunto de guias, quantas aparências quiser:</b> a Rain Girl sobe de nível - armadura nova, espada mais longa - e todo movimento continua igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual: um design, uma caminhada e o aceno do Mixamo, sobre o manequim de mulher.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual: um design, uma caminhada, as poses entre ela e o aceno do Mixamo (<code>"between"</code>) e o aceno, sobre o manequim de mulher.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="Um manequim cinza de lagarto com as patas coloridas caminha por um campo ensolarado, e atrás dele segue um varano desenhado sobre ele" width="100%"><br><i><b>Novo na 0.33: um lagarto.</b> Patas abertas para os lados, cauda longa, o corpo ondulando em S - ajustado ao design (aqui um varano: patas x1,2, corpo x1,16).</i></p>
 
@@ -242,11 +242,11 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # grátis: 
   com um sol maior (4,5°) para ser nítida nos pés e se abrir suave mais longe - a capa e o cabelo, que o manequim careca não tem, ficam dentro dessa suavidade. Ela é suave porque a forma
   da personagem não é a do manequim; para uma sombra mais nítida que siga a personagem exatamente, faça o modelo 3D próprio dela no Tripo desde
   o começo - embora não tenhamos certeza de que uma sombra importe tanto.
-- **O tamanho do sol** (`"sun_disc"`, **4,5° por padrão**): se a silhueta da personagem se parece com a do manequim (roupa justa, cabelo curto), um sol
+- **O tamanho do sol** (`"sun_disc"`, o raio em graus, **4,5° por padrão**): se a silhueta da personagem se parece com a do manequim (roupa justa, cabelo curto), um sol
   menor basta - `"sun_disc": 2`, ou o 0,27 do sol real - e a sombra fica mais nítida. Abaixo, a mesma sombra em quatro tamanhos: em cima
   a do manequim, embaixo o guarda de capa - a 0,27° a sombra é a do manequim careca; a 4,5° (o padrão) a capa fica dentro dela.
 
-  ![a sombra do mesmo quadro da caminhada com um sol de 0,27, 2, 4,5 e 8 graus: em cima sob o manequim, embaixo sob o guarda de capa - a sombra nítida do sol pequeno é a do manequim careca, a de 4,5 graus é suave o bastante para conter a capa](docs/shadow-sun-sizes.png)
+  ![a sombra do mesmo quadro da caminhada com um sol de 0,27, 2, 4,5 e 8 graus de raio: em cima sob o manequim, embaixo sob o guarda de capa - a sombra nítida do sol pequeno é a do manequim careca, a de 4,5 graus é suave o bastante para conter a capa](docs/shadow-sun-sizes.png)
 
 **Quando fazer o próprio modelo 3D: pixel art.** O manequim é para sprites pintados - de lado ou de cima, uma arma na mão, ataques do
 Mixamo. Para pixel art, de lado ou de cima, faça o modelo 3D próprio da personagem no Tripo ([acima](#personagens-que-andam)) e desenhe com
