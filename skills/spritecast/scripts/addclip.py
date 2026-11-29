@@ -2,6 +2,8 @@
 as one more clip - so `charpipe.py render --only NAME`, the depth pass and pixelart.py use it like the clips the rig came with.
     python addclip.py SPEC.json Throw.fbx throw                -> <character>/rig/rig-<name>.glb  (give it to the spec as "rig_glb"
                                                                   and add the action; this prints both lines)
+    python addclip.py SPEC.json other-rig.glb#jump_cut jump_cut   a clip of ANOTHER rig (its bones named as Mixamo's: a Tripo rig) - a move
+                                                                  made there from several clips (a cut joined to the next) carried as one
 How: the FBX is read in the browser (three's FBXLoader, in vendor/), its motion carried over BY DIRECTION: every bone of the rig is
   turned, parents first, to point where the FBX's same bone points (to the same child), in the two bodies' own frames - so rest poses
   need not match (Mixamo's T-pose, a rig's A-pose) and neither does the way the FBX stands in its file (a download WITH its character
@@ -24,9 +26,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 const key = (n) => n.replace(/^mixamorig\d*:?/i, '');
-window.retarget = async (rigUrl, fbxUrl, fps, headDown, clearHead) => {
-  const g = await new GLTFLoader().loadAsync(rigUrl), fbx = await new FBXLoader().loadAsync(fbxUrl);
-  const clip = fbx.animations.sort((a, b) => b.duration - a.duration)[0];
+window.retarget = async (rigUrl, fbxUrl, fps, headDown, clearHead, clipName) => {
+  // (a clip of another rig - a GLB, by its name - is read as an FBX is: its scene's bones and that animation)
+  const g = await new GLTFLoader().loadAsync(rigUrl), other = clipName ? await new GLTFLoader().loadAsync(fbxUrl) : null;
+  const fbx = other ? other.scene : await new FBXLoader().loadAsync(fbxUrl);
+  if (other) fbx.animations = other.animations;
+  const clip = clipName ? fbx.animations.find((a) => a.name === clipName) : fbx.animations.sort((a, b) => b.duration - a.duration)[0];
+  if (!clip) throw new Error(`no clip "${clipName}" in it: ${fbx.animations.map((a) => a.name).join(', ')}`);
   const T = {}, S = {}; let skel = null;
   g.scene.traverse((o) => { if (o.isBone) T[key(o.name)] = o; if (o.isSkinnedMesh && !skel) skel = o.skeleton; });
   // (the FIRST bone of a name, as the animation's own binding finds it: a download WITH its character has a skeleton per mesh - the
@@ -109,13 +115,13 @@ window.ready = true;
 </script></body></html>"""
 
 
-def retarget(glb, fbx, fps=30, head_down=0, clear_head=0):
+def retarget(glb, fbx, fps=30, head_down=0, clear_head=0, clip=None):
     from playwright.sync_api import sync_playwright
     def serve(route):
         p = route.request.url.split('spritecast.local/', 1)[1]
         if p == 'page.html': return route.fulfill(body=PAGE, content_type='text/html')
         if p == 'asset/rig.glb': return route.fulfill(path=str(glb), content_type='model/gltf-binary')
-        if p == 'asset/clip.fbx': return route.fulfill(path=str(fbx), content_type='application/octet-stream')
+        if p in ('asset/clip.fbx', 'asset/clip.glb'): return route.fulfill(path=str(fbx), content_type='application/octet-stream')
         f = (REPO / p).resolve()
         if not f.exists(): return route.abort()
         route.fulfill(path=str(f), content_type='text/javascript')
@@ -124,7 +130,7 @@ def retarget(glb, fbx, fps=30, head_down=0, clear_head=0):
         pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/page.html')
         try:
             pg.wait_for_function('window.ready === true', timeout=30000)
-            out = pg.evaluate('([a, b, f, h, c]) => window.retarget(a, b, f, h, c)', ['http://spritecast.local/asset/rig.glb', 'http://spritecast.local/asset/clip.fbx', fps, head_down, clear_head])
+            out = pg.evaluate('([a, b, f, h, c, n]) => window.retarget(a, b, f, h, c, n)', ['http://spritecast.local/asset/rig.glb', 'http://spritecast.local/asset/clip.' + ('glb' if clip else 'fbx'), fps, head_down, clear_head, clip])
         except Exception as e: sys.exit(f'addclip: {e}\n' + '\n'.join(logs[-8:]))
         br.close()
     return out
@@ -157,7 +163,9 @@ def write(glb, out, name, r, fps=30):
 
 if __name__ == '__main__':
     spec, fbx, name = sys.argv[1:4]; clear = float(sys.argv[sys.argv.index('--clear-head') + 1]) if '--clear-head' in sys.argv else 0.0; s, d = CP.load(spec); glb = Path(s.get('rig_glb') or d / 'rig/rig.glb'); out = d / f'rig/rig-{name}.glb'
-    r = retarget(glb, Path(fbx).resolve(), head_down=s['head_up'], clear_head=clear); write(glb, out, name, r)
+    src, _, cn = fbx.partition('#')          # ("other-rig.glb#clip": that rig's clip)
+    if src.lower().endswith('.glb') and not cn: sys.exit('addclip: a GLB gives its clip by name - other-rig.glb#jump_cut')
+    r = retarget(glb, Path(src).resolve(), head_down=s['head_up'], clear_head=clear, clip=cn or None); write(glb, out, name, r)
     if clear: print(f'  --clear-head {clear:g}: the upper arms swung out while a hand is above the head\'s joint' + ('' if r.get('spread') else ' - no hand got that high in this clip'))
     print(f"addclip: {out}  \"{name}\" {r['duration']:.2f} s, {r['n']} samples, {len(r['bones'])} bones carried over, hips x{r['ratio']:.3f}")
     print('  facing (left hip - right hip): rig', [round(x, 2) for x in r['facing']['rig']], ' fbx', [round(x, 2) for x in r['facing']['fbx']])

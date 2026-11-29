@@ -3,6 +3,59 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.32.0 — 2026-11-28 — drawn on a mannequin
+
+The big one: every move drawn over SpriteCast's own posed 3D mannequin, with no Tripo and no 3D model of the character. The image model follows
+the mannequin's pose and its proportions - height, limb length, build - so the mannequin decides the character's shape and its motion.
+
+- **One set of guides, any number of looks** *(the user: "an RPG changes equipment all the time - show how easily a look changes and stays the
+  same")*: a second spec with the same mannequin, sword and actions lays out the same guides; only `"what"` and the design change (`"style"`: the
+  first look's design). Rain Girl's three looks - a raincoat and umbrella, a knight, a grander knight with a sword a third longer - put on at
+  levels 5 and 10 in the example game, every move the same (docs/levelup.gif).
+- **Eyes on every mannequin** *(the user: "the mannequin has no front and back - would a dot on it tell?")*: two black dots on a person's face,
+  one on each side of an animal's head, carried with the head; FLAT discs lying on the skin *(the user: "too round - seen from the side, an eye
+  standing out could be misread")*, at eye level (0.42 of the head up from the chin) *(the user: "marked a little high")*. And the prompt says
+  frame by frame, from the 3D, where the figure turns its back or bows its head: on a bald round head the image model could not tell its back
+  from its face - the rain girl's recovery from a spinning cut, her back to the viewer, came back drawn face up. With both, a backhand OpenAI's
+  safety check had turned down six times passed.
+- **A move made elsewhere** (`"glb": "other-rig.glb#clip"`): another rig's clip (its bones named as Mixamo's - a Tripo rig) carried by direction
+  as an FBX is: a cut joined to the next, a cut made in the air.
+- **The poses between two moves** (`"between": [from, to]`, 3 frames): the wind-up, the way back up, the grab between a jump and a ladder - the
+  held thing kept out of the body and measured there too, and said frame by frame *(the user: "it is stabbing her back")*.
+- **More for an action**: `"air"` (off the ground), `"in_place"` (a climb not carried up), `"face"` - `"away"` (a ladder), `"viewer"` or degrees,
+  the prompt saying a three-quarter or a front view (a wave turned to the viewer), `"hold": "back"` (slung across the back) or `false`, `"loop"`,
+  `"frame_words"`; 3 frames.
+- **A swing's trail** (`"trail": "water"`): rendered alone from the stick's path, cut with the action and laid over the body at its offset.
+- **Into the engines**: `cut` writes `out/character.json` for a person in the side view - walk, standing, each action, east as drawn and west
+  its mirror - so `export.py <name>/out` packs it for Godot, Phaser, Unity and Aseprite as it packs a character made over a 3D model.
+- **A long sword** *(the user: "long, but not over to the left, not between the legs, not through the body")*: `"grip"` for the walk and
+  `"stand_grip"` for the standing picture (the arm swings in one, hangs in the other), `"clear": false`; the standing picture's distance from the
+  body printed; in an action, a frame the clip swings the stick into the body is turned about the fist out of it (the backhand's fourth, 6°).
+- **A sheet's figures cut by their own outline** where their columns overlap but they do not touch *(the user, of the grand knight's long sword
+  reaching over the next figure: "it can't be cut with rectangles")*.
+- **A person's look in words** (`"style"`: words instead of a picture) *(the user: "more anime" - "the style prompting has to be different")*: a
+  picture sets the line, the shading and how real it is, and words asking for another look lose to it (docs/anime-wave.gif: a woman in a summer
+  dress, a modern anime look, walking and waving).
+- The walk read off the distance walked in the example game (8 frames a step of 68-70 px): ~27 frames a second at her speed, the feet still
+  *(the user chose it over 8 and 12, where they slid)*.
+
+- **A sword in the mannequin's hand** (`creature.py`, `"sword": "small" | "medium" | "large"` - 0.55, 0.9, 1.3 m - or a length of its own) *(the
+  user: "a stick, like the mannequin")*: a plain magenta stick in the fist says where; the walk is drawn with the weapon of the DESIGN along it (a
+  guard's curved sabre with its brass guard and red tassel, in every frame). Carried point forward and down, and never through the body *(the user)*:
+  measured over the walk against the body, turned out of a leg it went into (the medium 5°, the large 10°). Only the holding hand holds it.
+- **Actions on the mannequin** (`"actions"`: a Mixamo FBX each; `action SPEC NAME`, ~$0.06) *(the user: "put it in")*: the move carried onto the
+  mannequin's rig and rendered with the stick, drawn as the character with its own weapon. Frame by frame the prompt says what a flat guide cannot -
+  which way the weapon points, how much of it the body hides, that the other hand holds nothing - and the render turns the stick over the other hand
+  where the two meet on the screen *(the user: "draw the sword a little above the hand, when rendering")*: the rain girl's left hand, drawn taking
+  the umbrella's grip and then its tip, came out empty. charpipe.py prints a held sword's or umbrella's distance from the body in every frame of an
+  action. Side view for now.
+- **A boy and a girl mannequin** *(the user: "between the child and the adults - at that age the two shapes differ")*: `boy.glb` (about twelve,
+  1.55 m, Tripo); the girl is it with the shoulders narrower and the hips a little wider (`hip_wide`, new, for any character) - her own turnaround
+  OpenAI's safety check turned down. Chosen from the words: a boy or a girl, or an age of 10 to 16; a child under 10. The rain girl ("a girl of about
+  ten") is drawn on the girl now - nearer her design than on the child's big head. `isoprop.py`'s standing people too.
+- Fixed: what charpipe.py measured between a held thing and the camera after the hand's close-ups used the close-ups' camera (no render had brought
+  it up to date) - the depth and the direction came out wrong.
+
 ## 0.30.2 — 2026-11-28
 
 - **The cut-out: no paper left at a gap's edge** *(the user: "white pixels left on the new guard and the woman")*: a speck under 12 px, or

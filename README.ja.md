@@ -7,6 +7,20 @@ Tripo なしで、1体ずつの3Dモデルも作らず、SpriteCast の3Dマネ�
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 3D マネキンの上に描くようになりました</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="無地の 3D マネキンが歩き、マゼンタの棒を振る横に、その上に三度描いたレインガール - レインコートと傘、騎士、さらに上の騎士 - どの動きも同じ" width="100%"></p>
+
+<p align="center"><b>大型アップデート (0.32)。</b>すべての動きを SpriteCast の 3D マネキンの上に描きます - Tripo も、キャラクターの 3D モデルも要りません。<br>
+画像モデルはマネキンのポーズだけでなく<b>プロポーション</b>まで写します - 身長、手足の長さ、体つき。だからキャラクターの形と動きはマネキンが決めます。<br>
+マネキンがいちばん大事なのはそのためで、一体ずつ丁寧に作っています。<br>
+歩き、どんな Mixamo モーションでも(攻撃、手を振る)、手に持つ剣、二つの動きのあいだのポーズ、振った軌跡 - そして Godot、Phaser、Unity、Aseprite へそのまま。<br>
+<b>ガイド一式で、見た目はいくつでも:</b>レインガールはレベルアップで鎧と長い剣に変わり、動きはすべてそのままです。</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="水色のワンピースを着たアニメ風の若い女性が歩いてきて手を振る - 女性マネキンの上に描いたもの" width="72%"><br><i>ワンピースの女性、今のアニメの絵柄で: デザイン一枚に歩きと Mixamo の手を振る動き、女性マネキンの上に。</i></p>
+
+<p align="center">いまあるマネキン: 男性、女性、少年、少女、子ども、そしてどんな体つきにも合わせる四足の動物。<b>マネキンはこれから種類ごとに追加していきます。</b></p>
+
 <p align="center">
 <a href="#作れるもの">作れるもの</a> ·
 <a href="#歩くキャラクター">キャラクター</a> ·

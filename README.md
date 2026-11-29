@@ -7,6 +7,20 @@ and, with no Tripo and no 3D model of each, characters, monsters and townspeople
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 Now drawn on a 3D mannequin</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="A plain 3D mannequin walking and swinging a magenta stick, beside Rain Girl drawn on it three times as she levels up - a raincoat and umbrella, a knight, a grander knight - every move the same" width="100%"></p>
+
+<p align="center"><b>The big update (0.32).</b> Every move is drawn over SpriteCast's own posed 3D mannequin - no Tripo, no 3D model of your character.<br>
+The image model follows the mannequin's pose <b>and its proportions</b> - its height, the length of its limbs, its build - so the mannequin decides how your character is shaped and how it moves.<br>
+That is why the mannequin matters most, and each one is made with care.<br>
+A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
+<b>One set of guides, any number of looks:</b> Rain Girl levels up - new armour, a longer sword - and every move stays the same.</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look: one design, a walk and Mixamo's wave, on the woman mannequin.</i></p>
+
+<p align="center">Mannequins today: a man, a woman, a boy, a girl, a child, and a four-legged animal fitted to any build. <b>More kinds are coming, one by one.</b></p>
+
 <p align="center">
 <a href="#what-you-can-make">What you can make</a> ·
 <a href="#walking-characters">Characters</a> ·

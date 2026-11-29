@@ -7,6 +7,20 @@
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 现在画在 3D 人体模型上</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="素色 3D 人体模型在走路、挥动品红色的棒子,旁边是画在它上面的三次雨女孩 - 雨衣和伞、骑士、更高阶的骑士 - 每个动作都一样" width="100%"></p>
+
+<p align="center"><b>大更新 (0.32)。</b>每个动作都画在 SpriteCast 自己的 3D 人体模型上 - 不需要 Tripo,也不需要角色的 3D 模型。<br>
+图像模型不仅跟随模型的姿势,还跟随它的<b>比例</b> - 身高、四肢长度、体型。所以角色的样子和动作由模型决定。<br>
+这就是模型最重要的原因,每一个都精心制作。<br>
+走路、任何 Mixamo 动作(攻击、挥手)、手中的剑、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
+<b>一套指引,任意多种外观:</b>雨女孩升级后换上盔甲和更长的剑,每个动作都保持不变。</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走进来挥手 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风:一张设计,加上走路和 Mixamo 的挥手,画在女性模型上。</i></p>
+
+<p align="center">现有模型:男性、女性、少年、少女、儿童,以及能适配任何体型的四足动物。<b>模型会按类别陆续增加。</b></p>
+
 <p align="center">
 <a href="#能做什么">能做什么</a> ·
 <a href="#行走角色">角色</a> ·

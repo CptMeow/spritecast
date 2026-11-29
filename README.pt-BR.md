@@ -7,6 +7,20 @@ e, sem Tripo nem um modelo 3D de cada um, personagens, monstros e moradores da v
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 Agora desenhado sobre um manequim 3D</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="Um manequim 3D liso andando e brandindo um bastão magenta, ao lado da Rain Girl desenhada três vezes sobre ele ao subir de nível - capa de chuva e guarda-chuva, cavaleira, cavaleira superior - todo movimento igual" width="100%"></p>
+
+<p align="center"><b>A grande atualização (0.32).</b> Todo movimento é desenhado sobre o próprio manequim 3D do SpriteCast - sem Tripo, sem um modelo 3D do seu personagem.<br>
+O modelo de imagem segue a pose do manequim <b>e as suas proporções</b> - a altura, o comprimento dos membros, o corpo - então é o manequim que decide a forma do seu personagem e como ele se move.<br>
+Por isso o manequim é o mais importante, e cada um é feito com cuidado.<br>
+Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
+<b>Um conjunto de guias, quantas aparências quiser:</b> a Rain Girl sobe de nível - armadura nova, espada mais longa - e todo movimento continua igual.</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual: um design, uma caminhada e o aceno do Mixamo, sobre o manequim de mulher.</i></p>
+
+<p align="center">Manequins hoje: um homem, uma mulher, um menino, uma menina, uma criança e um animal de quatro patas que se ajusta a qualquer corpo. <b>Mais tipos virão, um a um.</b></p>
+
 <p align="center">
 <a href="#o-que-você-pode-fazer">O que você pode fazer</a> ·
 <a href="#personagens-que-andam">Personagens</a> ·

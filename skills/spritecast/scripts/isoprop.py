@@ -79,7 +79,7 @@ POSE_DOING = {'stand': 'standing', 'wave': 'standing and waving one hand', 'poin
 
 
 SIDES = {'left': 1, 'right': -1}          # the figure's own left and right
-BODIES = {'man': 1.75, 'woman': 1.65, 'child': 1.25}      # the mannequins (mannequins/<body>.glb) and the height each is given when the spec gives none, m
+BODIES = {'man': 1.75, 'woman': 1.65, 'boy': 1.55, 'girl': 1.5, 'child': 1.25}      # the mannequins (mannequins/<body>.glb) and the height each is given when the spec gives none, m
 
 
 def resolve_pose(p):
@@ -155,7 +155,7 @@ def load_spec(path):
         if body == 'blocks': spec['blocks'] = mannequin(c) + spec.get('blocks', [])        # the figure of boxes and round limbs, as before 0.29
         else:                                                                             # one of the mannequins that come with SpriteCast, in the pose
             if body not in BODIES: sys.exit(f'character body: "{body}" - one of {", ".join(BODIES)}, or "blocks"')
-            glb = HERE.parent / 'mannequins' / f'{body}.glb'
+            glb = HERE.parent / 'mannequins' / f"{ {'girl': 'boy'}.get(body, body) }.glb"        # (the girl: the boy's figure)
             if not glb.exists(): sys.exit(f'character: {glb} is missing')
             w = {'slim': 0.9, 'average': 1.0, 'broad': 1.12}.get(c.get('build', 'average'), 1.0)
             spec['model'] = {'glb': str(glb), 'yaw': -90, 'size': [0.5, 0.5, float(c.get('height', BODIES[body]))],

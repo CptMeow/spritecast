@@ -7,6 +7,20 @@ Tripo 없이, 하나하나 3D 모델도 만들지 않고 SpriteCast의 3D 마네
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 이제 3D 마네킹 위에 그립니다</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="민무늬 3D 마네킹이 걷고 분홍 막대를 휘두르는 옆에, 그 위에 세 번 그린 레인걸 - 우비와 우산, 기사, 진화한 기사 - 모든 동작이 똑같이" width="100%"></p>
+
+<p align="center"><b>큰 업데이트 (0.32).</b> 모든 동작을 SpriteCast의 3D 마네킹 위에 그립니다 - Tripo도, 캐릭터의 3D 모델도 필요 없습니다.<br>
+그림 모델은 마네킹의 자세뿐 아니라 <b>비율</b>까지 따라갑니다 - 키, 팔다리 길이, 체형. 그래서 캐릭터의 생김새와 움직임을 마네킹이 정합니다.<br>
+마네킹이 가장 중요한 이유이고, 하나하나 공들여 만듭니다.<br>
+걷기, 어떤 Mixamo 동작이든(공격, 손 흔들기), 손에 든 검, 두 동작 사이의 자세, 휘두른 궤적 - 그리고 Godot, Phaser, Unity, Aseprite로 바로.<br>
+<b>가이드 한 세트로 외형은 몇 개든:</b> 레인걸이 레벨업하면 갑옷과 더 긴 검으로 바뀌고, 동작은 모두 그대로입니다.</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어 들어와 손을 흔드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체: 디자인 한 장에 걷기와 Mixamo의 손 흔들기, 여성 마네킹 위에.</i></p>
+
+<p align="center">지금 있는 마네킹: 남자, 여자, 소년, 소녀, 아이, 그리고 어떤 체형에도 맞춰지는 네발 동물. <b>마네킹은 앞으로 종류별로 계속 추가됩니다.</b></p>
+
 <p align="center">
 <a href="#만들-수-있는-것">만들 수 있는 것</a> ·
 <a href="#걷는-캐릭터">캐릭터</a> ·

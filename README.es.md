@@ -7,6 +7,20 @@ y, sin Tripo ni un modelo 3D de cada uno, personajes, monstruos y gente del pueb
 
 <p align="center"><a href="https://github.com/Sunghwan0112/spritecast/stargazers"><img src="https://img.shields.io/github/stars/Sunghwan0112/spritecast?style=social" alt="GitHub stars"></a></p>
 
+<h2 align="center">🆕 Ahora se dibuja sobre un maniquí 3D</h2>
+
+<p align="center"><img src="docs/levelup.gif" alt="Un maniquí 3D liso camina y blande un palo magenta, junto a Rain Girl dibujada tres veces sobre él al subir de nivel - impermeable y paraguas, caballera, caballera superior - cada movimiento igual" width="100%"></p>
+
+<p align="center"><b>La gran actualización (0.32).</b> Cada movimiento se dibuja sobre el propio maniquí 3D de SpriteCast - sin Tripo, sin un modelo 3D de tu personaje.<br>
+El modelo de imagen sigue la pose del maniquí <b>y sus proporciones</b> - su altura, el largo de sus extremidades, su complexión - así que el maniquí decide la forma de tu personaje y cómo se mueve.<br>
+Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
+Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
+<b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
+
+<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando y saluda con la mano - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual: un diseño, un paseo y el saludo de Mixamo, sobre el maniquí de mujer.</i></p>
+
+<p align="center">Maniquíes hoy: un hombre, una mujer, un niño, una niña, un niño pequeño y un animal de cuatro patas que se ajusta a cualquier complexión. <b>Vendrán más tipos, uno a uno.</b></p>
+
 <p align="center">
 <a href="#lo-que-puedes-hacer">Lo que puedes hacer</a> ·
 <a href="#personajes-que-caminan">Personajes</a> ·

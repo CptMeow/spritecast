@@ -168,10 +168,21 @@ For what a game needs many of, no 3D model of each is made. A spec with `"style"
   show it) → `mannequin` (free: SpriteCast's plain dog is given the design's leg length, body depth and neck, and its walk laid out as
   `walk-guide.png` - **look at it beside the design before paying**: on a mannequin that was not fitted every creature came out with
   a dog's legs) → `walk` (PAID: 8 frames on those poses).
-- **A person** (`"mannequin": "man" | "woman" | "child"`): `mannequin` FIRST (free: the bald figure walking, and standing in the view
+- **A person** (`"mannequin": "man" | "woman" | "boy" | "girl" | "child"`): `mannequin` FIRST (free: the bald figure walking, and standing in the view
   the design is drawn in) → `design` (PAID: the character drawn standing as the mannequin stands, of its build) → `walk` (PAID). No
-  fitting for people. Left out, `"mannequin"` is chosen from `"what"` - a man, a woman, a child (a boy, a girl), an animal on four legs
-  (the dog); `mannequin` prints the word that chose it.
+  fitting for people. Every mannequin has EYES - two black dots on a person's face, one on each side of an animal's head - and each action's prompt
+  says, frame by frame from the 3D, where it turns its back or bows its head: on a bald round head the image model could not tell its back from
+  its face (a recovery from a spinning cut, her back to the viewer, came back drawn face up). Left out, `"mannequin"` is chosen from `"what"` - a man, a woman, a boy or a girl (about twelve), a child (a little
+  one), an animal on four legs (the dog), an age moving it; `mannequin` prints the word that chose it.
+- **Walking with a weapon** (`"sword": "small" | "medium" | "large"`, or `{"length": m}`): the mannequin holds a magenta stick; the walk is
+  drawn with the weapon of the DESIGN along it (draw the design holding it). Kept out of the body; only the holding hand holds it. A long one:
+  `"grip"` for the walk, `"stand_grip"` for the standing picture, `"clear": false` (reference/creature.md, A sword in the hand).
+- **Another look, the same moves** (a level-up: other armour, another weapon): a second spec, the same mannequin, sword and actions - the same
+  guides - with another `"what"` and its first look's design as `"style"`; only the drawings are paid again.
+- **An attack or any Mixamo move** (`"actions": {name: {"fbx": .., "frames", "t0", "t1", "words"}}`, side view): `mannequin` (free) carries
+  it onto the mannequin and lays out `<name>-guide.png` - look at it - then `action SPEC <name>` (PAID ~$0.06). The rig then has Mixamo's
+  motion: never into a public repository. Also `"glb": "rig.glb#clip"`, `"between": [from, to]` (3 frames), `"air"`, `"in_place"`,
+  `"face": "away"`, `"hold": "back"`, `"trail": "water"`. `cut` writes `out/character.json`: `export.py <name>/out` packs it for the engines.
 - **Seen from above** (`"view": "above"`, an isometric or top-down game): the walk in 8 facings (`"facings"`: 4, `"cardinal"`), ONE
   PAID picture a facing (~$0.06 each; `walk --only south-east` first, show it, then the rest), the design may be the side view's.
   `out/walk-<facing>.png`, `out/stand-<facing>.png`, an `anchor` (the ground under the figure) and a `[across, down]` step each.

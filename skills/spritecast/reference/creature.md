@@ -2,8 +2,8 @@
 
 A monster or an animal for a platformer or a side-view RPG, with no 3D model of it made: one design in the look of a picture of the
 user's, then its animations drawn from that design. A four-legged one's **walk** is drawn on the poses of a plain **mannequin** - a
-grey dog with no coat, no face and no tail, its near legs red (fore) and yellow (hind), its far legs blue and green - that has first been given the design's own
-proportions. Every other animation (struck, falling apart, a hop, a drift) is a **sheet of four moments said in words**.
+grey dog with no coat and no tail, its near legs red (fore) and yellow (hind), its far legs blue and green, a black dot on each side of its head for an
+eye - that has first been given the design's own proportions. Every other animation (struck, falling apart, a hop, a drift) is a **sheet of four moments said in words**.
 
 Frames face right; a game flips them. `scripts/creature.py`, steps `design`, `mannequin`, `walk`, `sheet`, `cut`, `preview`.
 The same walk can be seen from above in 8 facings for an isometric or top-down game (`"view": "above"`), and drawn as pixel art
@@ -23,12 +23,14 @@ The same walk can be seen from above in 8 facings for an isometric or top-down g
 ```
 | key | what |
 |---|---|
-| `style` | a picture drawn in the look the creature is to have - a finished character of the same game is best. Only `design` reads it; everything after follows `design.png` |
+| `style` | a picture drawn in the look the creature is to have - a finished character of the same game is best. Only `design` reads it; everything after follows `design.png`. A person's may be the look in WORDS instead ("a modern Japanese anime illustration: clean thin lineart, soft cel shading ..."): a picture sets the line, the shading and how real it is, and words asking for another look lose to it *(an anime heroine drawn on the rain girl's anime-film picture came out half real - "more anime")* |
 | `style_words` | (optional) how that picture is drawn, in words, when the design drifts from it: "an anime film illustration with natural proportions: a thin fine dark line, smooth soft shading - not a cartoon mascot, no thick outline" took a first set of mascot-like monsters to the heroine's look |
 | `what` | the creature, part by part, and how it stands. A walker: "standing on its four legs" |
 | `height` | how tall the walk's FIRST frame is in the game, px (the heroine beside it: 144) - and a sheet's first frame, when the sheet gives none |
 | `frames` | the walk's frames: 8 (default; two rows of four on the sheet), 6 or 4. A four-legged walk in 4 frames is the same four leg shapes handed round the legs - it reads as flicker; use 8 |
-| `mannequin` | `"dog"` (any animal on four legs), `"man"`, `"woman"`, `"child"` - all come with SpriteCast - an animal's `.glb` of your own, or `false`: no walk of this kind - a blob, a cloud, a thing that hops: `sheets` only. **Left out, it is chosen from `what`**: the first of its words that names a man (or "he", "his"), a woman ("she", "her"), a child (a boy, a girl, a kid - or a man or a woman "of about eight", under 13) or an animal on four legs (a wolf, a boar, a horse ...); `mannequin` prints which word chose it. Words that name none of them (a slime, a ghost) stop `mannequin`: give it |
+| `mannequin` | `"dog"` (any animal on four legs), `"man"`, `"woman"`, `"boy"`, `"girl"` (about twelve, between the child and the grown-ups), `"child"` (a little one) - all come with SpriteCast - an animal's `.glb` of your own, or `false`: no walk of this kind - a blob, a cloud, a thing that hops: `sheets` only. **Left out, it is chosen from `what`**: the first of its words that names a man (or "he", "his"), a woman ("she", "her"), a boy or a girl (a lad, a schoolgirl ...), a child (a kid, a toddler, a little girl) or an animal on four legs (a wolf, a boar, a horse ...), and an age moves it - under 10 a child, 10 to 16 a boy or a girl, from 17 a man or a woman ("a girl of about ten": the girl; "a young woman of 15": the girl); `mannequin` prints which word chose it. Words that name none of them (a slime, a ghost) stop `mannequin`: give it |
+| `sword` | a person: `"small"` (a short sword, 0.55 m), `"medium"` (0.9 m) or `"large"` (1.3 m), or `{"size": .., "length": m, "grip_len": m, "hand": "right", "grip": [x, y, z], "stand_grip": [x, y, z], "clear": false}` (an umbrella held as a sword: `"length": 0.75`) - see A sword in the hand |
+| `actions` | a person, side view: `{"downward": {"fbx": "a Mixamo FBX", "frames": 8, "t0": .., "t1": .., "fps": .., "words": "what the move is"}}`; or `"glb": "rig.glb#clip"`, or `"between": [from, to]`; with `"loop"`, `"air"`, `"in_place"`, `"face": "away"`, `"hold": "back"` / `false`, `"trail"`, `"frame_words"` - see Actions on the mannequin |
 | `view` | `"side"` (default: a side-scrolling game, frames facing right) or `"above"`: a game seen from above (`"pitch"` 30°), every facing drawn - see Seen from above |
 | `facings` | with `"view": "above"`: 8 (default), 4 (the diagonals) or `"cardinal"`. `"mirror": true` flips west, north-west and south-west from their pairs instead of drawing them (a figure the same on both sides) |
 | `redo_below` | a person: 0.5 *(the user's figure, a rough one)*; **an animal has none - look at it** *(the user)*: its overlap is printed and kept, but antlers, a mane, a tail or a snout are not on the plain fitted dog, by a different amount for every animal. A walk's frame whose outline overlaps the mannequin's less than this is named by `cut` (LOW - look; `walk --again`) and the overlaps are kept in `creature.json`. Lower than a character's 0.75 (charpipe.py: a drawing over its OWN render) because clothes, hair and a cloak are not on the bare mannequin: the guard from the side 0.61-0.75; from above, 64 frames in eight facings 0.54-0.78 - all in the pose, the lowest with the cloak flared out wide behind (0.6 named five of them); as pixel art 0.72-0.86. A walk drawn on another guide than its own (a stag's, the mannequin fitted again after the drawing): 0.33 |
@@ -62,7 +64,7 @@ a facing - and a sheet - `walk-guide-<facing>[-<sheet>].png`), `<sheet>-drawn.pn
 
 Run a paid step without `--yes` first: it prints the cost. Say the total and wait for a yes. `--again` draws a step anew.
 
-## A person (`"mannequin": "man" | "woman" | "child"`)
+## A person (`"mannequin": "man" | "woman" | "boy" | "girl" | "child"`)
 The mannequins are bald and plain: the right arm red and the right leg yellow, the left arm blue and the left leg green *(the user: with
 an arm and a leg of one colour, an arm swung over the thigh of its side ran into it - "blue on blue")*. A guide made before is of the old
 colours, its arm and leg one: `walk` stops and asks for `mannequin` again (free). An animal's the same way *(the user: seen from the front its
@@ -90,6 +92,66 @@ ponytail on top pulled it off, unclamped, and what was pushed past the cell's ed
 A village boy on the child (drawn with this script end to end): the same - poses followed, frames 19-26 px off before the move. His
 head came out smaller than the child mannequin's big one, in the design and in the walk alike: the build is followed loosely, the
 pose closely.
+
+## The boy and the girl
+*(the user: the rain girl drawn on the child came out with the child's big head; "make a boy and a girl between the child and the adults - at that age
+the two shapes differ")* `boy.glb` was made as the others were (a turnaround of a bald plain figure about twelve, about six and a half heads tall;
+Tripo, 75 credits). The girl is the same model with the shoulders narrower and the hips a little wider (`"shoulder_wide": 0.88`, `"hip_wide": 1.12`
+in the mannequin's render - `hip_wide` is charpipe.py's, for any character): her own turnaround, a bare figure of a twelve-year-old girl, OpenAI's
+safety check turned down twice, the body's words taken out or not. 1.55 m and 1.5 m. The rain girl's downward cut on the girl came out nearer her
+design than on the child - a smaller head, longer arms and legs.
+
+## A sword in the hand (`"sword"`)
+*(the user: "add a sword to the mannequin - large, medium, small - a stick, like the mannequin")* The mannequin holds a plain MAGENTA STICK as long as
+the sword, its fist round one end: like the mannequin it only says WHERE. What the sword looks like is the DESIGN's - the walk is drawn with the sword
+the character holds in its design, along the stick (a guard's design with a curved sabre, brass guard and red tassel: the sabre in every frame of his
+walk, at the stick's angle). Walking, it is carried point forward and down (small 25°, medium 40°, large 60° from the fingers' line - the longer, the
+steeper, its point clear of the ground) and **never through the body** *(the user)*: over 24 moments of the walk its least distance from the body (not
+the holding hand and forearm) is measured, and where it goes into a leg it is turned out from the hand, 5° at a time, the least turn that keeps it a
+hundredth of the height clear (the medium 5°, the large 10°). The prompt says ONLY the holding hand holds it *(the user: where the other hand lay
+over it, the image model put the grip there)*. Nothing magenta is drawn.
+- **A grip of your own** (`"grip": [x, y, z]`, degrees about the hand; `"clear": false` keeps it as given, the search left out) and **another for
+  standing** (`"stand_grip"`). The walk's arm swings and the standing arm hangs still, so one grip points two ways. A 1 m sword *(the user: "long,
+  but not over to the left, not between the legs")*: the search turned it 45° out of the legs and it pointed at the viewer standing; pointed down
+  and forward, a fifth to two fifths of it went behind the near leg in four frames of the walk (between the legs); turned in, it crossed the body.
+  What worked: `"grip": [0, 45, -70]` for the walk (in front of the legs all the way: only the fist over it), `"stand_grip": [0, -10, -62]`
+  standing (down and forward, its whole length) - the design is drawn on the standing pose, so the sword reads long in it. A grip given with
+  the search on is measured too: `[0, 45, -70]` went 0.8 % of the height into the thigh (the user: "not through the body either"), and the search
+  turned it to `[0, 60, -70]`, 1.6 % clear. The standing grip is measured and printed as well ("standing, the sword clear of the body by ...").
+- The design's words say what the stick is (`"what"`: "a closed yellow umbrella ... held in her right hand") - an umbrella stays an umbrella.
+
+## Actions on the mannequin (`"actions"`)
+*(the user: "put it in", after the rain girl's downward cut drawn on the child mannequin)* A Mixamo FBX carried onto the mannequin's rig (addclip.py,
+by direction: whatever the two bodies' proportions), rendered from the side with the stick in the hand held as a sword is, laid out as
+`<name>-guide.png` by `mannequin` (free); `action SPEC <name>` (PAID ~$0.06) draws the character on its poses, the weapon of its design along the
+stick -> `out/<name>.png`, scaled as the walk is (the mannequin as many game px tall), its frames in their places, its ground point (`anchor`). The rig
+then carries Mixamo's motion: keep it out of a public repository (`mannequin` says so).
+What a flat guide cannot say is said, frame by frame, from the renders - the image model misread each of these:
+- **which way the held thing points** from the fist (8 ways; "its point ABOVE the fist") - the guard's last frame had the stick up from his fist and
+  the sabre was drawn pointing down;
+- **how much of it the body hides** (the stick alone against the stick as the picture shows it) - the umbrella passing behind the girl looked to go
+  through her (it did not: in 3D it kept 11 % of her height away);
+- **that the other hand holds nothing**, and **in the render the stick is turned over the other hand** where the two meet on the screen (3° at a
+  time up to 30°, in the picture's plane about the fist) - the girl's left hand lay over the umbrella's far end in the picture (a third of her height
+  away in 3D) and was drawn taking the grip, then the tip; with the stick 15° over it, her hand was drawn empty.
+`charpipe.py` prints, for an action with a sword or an umbrella, its distance from the body in every frame (under 0: inside it), and where a frame
+has it in the body it is turned about the fist out of it - across the blade, 3° at a time up to 30°, that frame alone (a spinning cut swung a 0.75 m
+stick 0.9 % of the height into the leg in its fourth frame: turned 6°, 0.9 % clear). Side view only for now.
+- **A move made elsewhere** (`"glb": "other-rig.glb#jump_cut"`): another rig's clip (its bones named as Mixamo's - a Tripo rig), carried by direction
+  as an FBX is - a cut joined to the next, a cut made in the air. Only the motion comes over.
+- **The poses between two moves** (`"between": ["idle", "downward"]`, `["backhand:end", "idle"]`: charpipe.py's, 3 frames by default): the wind-up,
+  the recovery, the grab between a jump and a ladder. The held thing is kept out of the body and measured there too, and said frame by frame.
+- `"air": true` (off the ground: the clip's own height kept - a jump), `"in_place": true` (a climb not carried up), `"face": "away"` (seen from
+  behind: a ladder - the prompt says so), `"loop": true`, `"hold": "back"` (the stick slung across the back, both hands free) or `false`,
+  `"frame_words": {"1": "..."}` (a frame's own words), `"trail": "water"` (the swing's trail, rendered alone from the stick's path ->
+  `out/<name>-trail.png`, `per_frame` cells to a frame, laid over the body at its `offset`), `"head_up"`, `"canvas"`.
+- `cut` writes `out/character.json` for a person in the side view - the walk, the standing picture as "idle", each action, east as drawn and west
+  its mirror, every cell even about its anchor (the ground under the mannequin's root) - so `python export.py <name>/out` packs it for Godot,
+  Phaser, Unity and Aseprite as it packs a character made over a 3D model. The walk's `"fps"` is the spec's (n V / S keeps the feet from sliding).
+- **One set of guides, any number of looks.** A second spec with the same mannequin, sword and actions lays out the same guides; only `"what"` and
+  the design change (`"style"`: the first look's design, for the same face and line). Rain Girl's three looks - a raincoat and umbrella, a knight,
+  a grander knight - are one set of guides drawn three times. Measured: the rain girl's downward cut (on the child, then the girl) and the guard's (on the man), 8 frames each, the same character and weapon in
+every frame; overlap 0.53-0.69 (the guard's wide cloak 0.28-0.52).
 
 ## Seen from above (`"view": "above"`)
 For an isometric or top-down game: the mannequin's walk rendered by a game camera 30° above (`"pitch"`), in all eight facings
@@ -181,6 +243,8 @@ are still drawn as illustrations.
   rim the AI's 3 px of grace kept - is peeled off too: near-white the AI sees no figure in and that touches what is not figure, three
   passes, then any near-white speck wholly outside the AI's figure *(the user: white pixels left on the new guard and herbalist - 14 and 37
   of them; after it 0 and 1, an eye's white)*. The AI is asked for whenever any near-white is shut in (it was only for 12 px or more).
+- A long sword held out over the next figure (their columns overlap, but they do not touch): each figure is cut as its own pieces, not a
+  rectangle - the four biggest, and every loose strand given to the nearest *(the user: "the sword runs into the next frame")*.
 - A sheet's figures sometimes touch (a spray of drops reaching the next figure): the sheet is then cut at the emptiest columns near
   its quarter lines, and `cut` says so - look at the strip. Very pale things (mist) lose their faintest parts to the white.
 

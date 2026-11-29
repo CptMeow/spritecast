@@ -465,7 +465,7 @@ def render(s, d, only=None):
     with sync_playwright() as pw:
         br = BROWSER.launch(pw)
         pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
-        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
         if animal:
             pg.evaluate('(f) => { window.quadFit = f }', s.get('fit'))                     # ("fit": a mannequin stretched to another animal's proportions)
             info = pg.evaluate('([u, p, l]) => window.loadQuad(u, p, l)', ['http://spritecast.local/asset/rig.glb', s['pitch'], s['light']])
@@ -489,13 +489,34 @@ def render(s, d, only=None):
         for x in [x for x in DIRS if x not in rdirs]:                         # (a side view's mirrored facing: not rendered - nothing kept of it)
             for n_ in ['walk'] + list(s['actions']):
                 if not only or n_ in only: info['head'].pop(f'{n_}-{x}', None); info['floor'].pop(f'{n_}-{x}', None)
+        def clear_of_body(h):
+            # THE SWORD NEVER THROUGH THE BODY (the user): over the whole walk, 24 moments, the blade's least distance from the body (not the holding
+            # hand and forearm). Where it goes into a leg, it is turned out from the hand - about the hand's x or y, 5° at a time, up to 45° - and the
+            # least turn that keeps it a hundredth of the height clear in every moment is kept (the grip as given if it is clear already)
+            g0 = list(h.get('grip') or [0, 0, 90]); args = lambda: [w['clip'], 'south', 24, w['t0'], w['t1'], s['head_up'], s['shoulder_up'], s['shoulder_wide'], False, {'clear': True}]
+            def least(g):
+                pg.evaluate('([k, o]) => window.setHold(k, o)', [h['kind'], {**h, 'grip': g}]); r = [x for x in pg.evaluate('(a) => window.frames(...a)', args()) if x]
+                return min(r, key=lambda x: x[0]) if r else (1.0, '')
+            m0 = least(g0); best = (m0[0], g0, 0, m0[1])
+            if m0[0] < 0.01:
+                for a_ in range(5, 50, 5):
+                    for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                        g = list(g0); g[ax] += sg * a_; m = least(g)
+                        if m[0] > best[0]: best = (m[0], g, a_, m[1])
+                    if best[0] >= 0.01: break
+            h['grip'] = best[1]; pg.evaluate('([k, o]) => window.setHold(k, o)', [h['kind'], h])
+            ok = best[0] >= 0.01
+            print(f"render: the sword {'clear of the body' if ok else 'STILL TOUCHES the body (' + best[3] + ')'} by {best[0] * 100:+.1f}% of the height at its nearest over the walk"
+                  + (f" - turned {best[2]}° out of the leg it went through ({m0[1]}, {m0[0] * 100:+.1f}%): grip {best[1]}" if best[2] else f" (grip {best[1]})"))
+        HELD = {}                                                            # the held thing as put last (its grip after the walk's clearance)
         def put(hold, name, clip=None, t=0):                                 # a held thing built from shapes (render_char.html HOLDS), at real size, on its hand's bone
             if not hold or (isinstance(hold, dict) and hold.get('in_model')): return False       # (in_model: the rig has it already)
-            h = {'kind': hold} if isinstance(hold, str) else dict(hold)
+            h = {'kind': hold} if isinstance(hold, str) else dict(hold); HELD['h'] = h
             h.setdefault('size', s.get('height_m', 1.7))
             if h['kind'] == 'umbrella': h.setdefault('grip', [0, 0, -90])
             if pg.evaluate('([k, o]) => window.setHold(k, o)', [h['kind'], h]):
                 if h.get('on') == 'back': return True                         # (carried on the back: no hand closes on it)
+                if h['kind'] == 'sword' and h.get('clear', True) and name == 'walk': clear_of_body(h)
                 hi = pg.evaluate('window.holdInfo') or {}; fi = hi.get('fingers') or {}
                 if os.environ.get('SPRITECAST_HOLD_DEBUG'): print('render: hold', json.dumps({k: hi.get(k) for k in ('thumb_rest', 'thumb_got')}))
                 if fi: print(f"render: {name}: the {h.get('hand', 'right')} hand closed on the {h['kind']} - " + ', '.join(f"{k.lower()} {'/'.join(str(v) for v in e['deg'])}° ({'as its neighbours' if e.get('as_neighbours') else 'tip ' + format(e['tip_off_surface'] * 100, '+.1f') + '% of the height off its surface'})" for k, e in fi.items()) + (f"; the thumb on the face opposite the fingers: its last joint {hi['thumb']['joint_to_side'] * 100:.1f}% of the height from its place, its tip {hi['thumb']['tip_to_outer'] * 100:.1f}% from its, never nearer the handle's middle than {hi['thumb']['nearest_to_middle_in_radii']} of its radius" if hi.get('thumb') else ''))
@@ -507,7 +528,7 @@ def render(s, d, only=None):
                     for n, im in enumerate(ims): sh.alpha_composite(im, ((n % len(yaws)) * 360, (n // len(yaws)) * 360))
                     sh.convert('RGB').save(d / f'render/hand-{name}.png'); print(f"render: {name}: the hand from all round → {d / f'render/hand-{name}.png'} - LOOK at it: the fingers on one face of the handle, the thumb on the face opposite, nothing through it")
                 return True
-            print(f"render: {name}: can't hold \"{h['kind']}\" (known: umbrella, pistol, watergun) or the rig has no {h.get('hand', 'right')} hand bone"); return False
+            print(f"render: {name}: can't hold \"{h['kind']}\" (known: umbrella, sword, pistol, watergun) or the rig has no {h.get('hand', 'right')} hand bone"); return False
         carried = (not only) and put(s.get('hold'), 'walk', i['clip'], i['t'])
         pg.evaluate('(w) => { window.wantHeld = w; }', bool(carried))
         for dr in ([] if only else rdirs):                   # (--only <actions>: those alone, the walk's renders kept)
@@ -519,9 +540,18 @@ def render(s, d, only=None):
             if carried:
                 for k, u in enumerate(pg.evaluate('window.heldShots')): save(u, d / f'render/walk-{dr}-{k}-held.png')     # the carried thing alone
                 for k, u in enumerate(pg.evaluate('window.bodyShots')): save(u, d / f'render/walk-{dr}-{k}-body.png')    # the body alone
+            # "stand_grip": the held thing's grip in the standing frame alone - the hand still there, where the walk's swing is not (a 1 m sword turned out of the
+            # legs for the walk pointed at the viewer standing; standing, a grip of its own shows it at its length, down and forward)
+            sg = (HELD.get('h') or {}).get('stand_grip') if carried else None
+            if sg: pg.evaluate('([k, o]) => window.setHold(k, o)', [HELD['h']['kind'], {**HELD['h'], 'grip': sg}])
+            if carried and HELD['h'].get('kind') == 'sword' and dr == rdirs[0]:       # standing, too, never through the body (the user): measured, printed
+                c_ = (pg.evaluate('(a) => window.frames(...a)', [i['clip'], 'south', 1, i['t'], i['t'] + 1e-4, s['head_up'], s['shoulder_up'], s['shoulder_wide'], False, {'clear': True}]) or [None])[0]
+                if c_: print(f"render: standing, the sword {'clear of the body by' if c_[0] >= 0.01 else 'TOUCHES the body (' + c_[1] + ') at'} {c_[0] * 100:+.1f}% of the height"
+                             + (f" (grip {sg})" if sg else ''))
             save(pg.evaluate('(a) => window.frames(...a)', [i['clip'], dr, 1, i['t'], i['t'] + 1e-4, s['head_up'], s['shoulder_up'], s['shoulder_wide'], True])[0], d / f'render/idle-{dr}.png')
             save(pg.evaluate('window.shadowShots')[0], d / f'render/idle-{dr}-s.png')
             if carried: save(pg.evaluate('window.heldShots')[0], d / f'render/idle-{dr}-held.png'); save(pg.evaluate('window.bodyShots')[0], d / f'render/idle-{dr}-body.png')
+            if sg: pg.evaluate('([k, o]) => window.setHold(k, o)', [HELD['h']['kind'], HELD['h']])
         pg.evaluate('() => { window.wantHeld = false; }'); pg.evaluate('() => window.clearHold()')
         if not only and not carried:                         # an earlier render's carried thing is not this one's
             for f in list((d / 'render').glob('walk-*-held.png')) + list((d / 'render').glob('walk-*-body.png')) + list((d / 'render').glob('idle-*-held.png')) + list((d / 'render').glob('idle-*-body.png')): f.unlink()
@@ -536,17 +566,45 @@ def render(s, d, only=None):
             pg.evaluate('(px) => window.setCanvas(px)', canvas)       # (a held thing reaches past the walk's 512 px frame: 768 at the same scale)
             hold = a.get('hold'); shown = put(hold, name, a['clip'], t0)
             pg.evaluate('(w) => { window.wantHeld = w; }', bool(shown))
+            hk = hold if isinstance(hold, str) else (hold or {}).get('kind') if isinstance(hold, dict) else None
+            if shown and not bt and hk in ('sword', 'umbrella') and not (isinstance(hold, dict) and hold.get('on') == 'back'):
+                # THROUGH THE BODY? (the user, of an umbrella cut down past the hips: "did it go through her?") - the held thing's least distance from the
+                # body in every frame of the action (the holding hand and forearm left out), printed; under 0 it is inside the body
+                fd = (action_dirs(s) or ['south'])[0]               # (seen as it is rendered: in front of the body or behind it is the camera's)
+                cl = pg.evaluate('(a) => window.frames(...a)', [a['clip'], fd, n, t0, t1x, a.get('head_up', s['head_up']), s['shoulder_up'], s['shoulder_wide'], False,
+                                                               {'clear': True, 'unclip': True, 'yaw': face_yaw(a, fd), 'pinY': bool(a.get('in_place')), 'stick': bool(a.get('air'))}])
+                un = pg.evaluate('window.heldUnclipped || []')
+                if any(un): print(f"render: {name}: the {hk} turned about the fist out of the body where the clip swung it in - " + ', '.join(f'frame {k + 1} by {v:+d} deg' for k, v in enumerate(un) if v))
+                info.setdefault('held_rel', {})[f'{name}-{fd}'] = [[round(c[0], 4), c[1], round(c[2], 4), round(c[3], 4), round(c[4], 1)] if c else None for c in cl]   # (from the body, its bone, the other hand, depth, which way it points)
+                bad = [(k + 1, c[1]) for k, c in enumerate(cl) if c and c[0] < 0]
+                print(f"render: {name}: the {hk} from the body, frame by frame (% of the height; under 0 inside it): " + ' '.join(f'{c[0] * 100:+.1f}' for c in cl if c)
+                      + (f" - THROUGH THE BODY in frames {[k for k, _ in bad]} ({', '.join(sorted({w_ for _, w_ in bad}))})" if bad else ' - clear in every frame'))
+                print(f"render: {name}: the other hand from it: " + ' '.join(f'{c[2] * 100:+.1f}' for c in cl if c) + ";  in front of the body (+) or behind it (-): "
+                      + ' '.join(f'{c[3] * 100:+.1f}' for c in cl if c))
             tr = effect_of(a.get('trail'), d.parent) if shown else None                      # "trail": what the swing leaves in the air, a sprite of its own
             pg.evaluate('(c) => window.setTrail(c)', tr)
             mine = facing_re(name, r'\d+-t\.png')
             for f in [f for f in (d / 'render').glob('*-t.png') if mine.match(f.name)]: f.unlink()
             adirs = action_dirs(s) + ([] if SIDE else list(s['mirrored']))          # (a side view's mirrored facing: not rendered - `rendered_dirs`)
+            ub = bool(bt and shown and hk in ('sword', 'umbrella') and not (isinstance(hold, dict) and hold.get('on') == 'back'))
+            pg.evaluate('(u) => { window.unclipBlend = u; }', ub)        # (the poses between two moves: the held thing kept out of the body, measured)
             off, cut_ = [], []          # the frames and trail cells touching the picture's edge, as the page saw them (read back from its borders: decoding every 16 MP render again took longer than rendering it)
             for dr in adirs:
                 shots = (pg.evaluate('(a) => window.blendFrames(...a)', [ends[0][0], ends[0][1], ends[1][0], ends[1][1], dr, n, s['head_up'], s['shoulder_up'], s['shoulder_wide'], True, ends[0][2], ends[1][2], face_yaw(ends[0][3], dr), face_yaw(ends[1][3], dr)]) if bt
-                         else pg.evaluate('(a) => window.frames(...a)', [a['clip'], dr, n, t0, t1x, a.get('head_up', s['head_up']), s['shoulder_up'], s['shoulder_wide'], True, {'yaw': face_yaw(a, dr), 'pinY': bool(a.get('in_place')), 'stick': bool(a.get('air'))}]))
+                         else pg.evaluate('(a) => window.frames(...a)', [a['clip'], dr, n, t0, t1x, a.get('head_up', s['head_up']), s['shoulder_up'], s['shoulder_wide'], True, {'yaw': face_yaw(a, dr), 'pinY': bool(a.get('in_place')), 'stick': bool(a.get('air')),
+                                                                                    'unclip': hk in ('sword', 'umbrella') and not (isinstance(hold, dict) and hold.get('on') == 'back')}]))
                 for k, u in enumerate(shots):
                     save(u, d / f'render/{name}-{dr}-{k}.png')
+                if ub:
+                    un, cl = pg.evaluate('window.heldUnclipped || []'), pg.evaluate('window.blendClear || []')
+                    if any(un): print(f"render: {name} {dr}: the {hk} turned about the fist out of the body - " + ', '.join(f'frame {k + 1} by {v:+d} deg' for k, v in enumerate(un) if v))
+                    info.setdefault('held_rel', {})[f'{name}-{dr}'] = [[round(c[0], 4), c[1], round(c[2], 4), round(c[3], 4), round(c[4], 1)] if c else None for c in cl]
+                    bad = [(k + 1, c[1]) for k, c in enumerate(cl) if c and c[0] < 0]
+                    print(f"render: {name} {dr}: the {hk} from the body, frame by frame (% of the height; under 0 inside it): " + ' '.join(f'{c[0] * 100:+.1f}' for c in cl if c)
+                          + (f" - THROUGH THE BODY in frames {[k for k, _ in bad]} ({', '.join(sorted({w_ for _, w_ in bad}))})" if bad else ' - clear in every frame'))
+                nud = pg.evaluate('window.heldNudged || []')
+                if any(nud): print(f"render: {name} {dr}: the held stick turned over the other hand where the two met in the picture - frame{'s' if sum(1 for v in nud if v) > 1 else ''} "
+                                   + ', '.join(f'{k + 1} by {v:+d} deg' for k, v in enumerate(nud) if v))
                 off += [f'{name}-{dr}-{k}.png' for k, e in enumerate(pg.evaluate('window.edgeShots') or []) if e]
                 info['head'][f'{name}-{dr}'] = pg.evaluate('window.headShots')
                 info.setdefault('floor', {})[f'{name}-{dr}'] = pg.evaluate('window.floorLows')
@@ -882,7 +940,7 @@ def sit_render(s, d):
     seats, o = {}, s.get('sit') or {}
     with sync_playwright() as pw:
         br = BROWSER.launch(pw); pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
-        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
         pg.evaluate('([u, p, l]) => window.load(u, p, l)', ['http://spritecast.local/asset/rig.glb', s['pitch'], s['light']])
         for dr in DIRS:
             save(pg.evaluate('(a) => window.sitFrames(...a)', [dr, s['head_up'], s['shoulder_up'], s['shoulder_wide'], o, True]), d / f'render/sit-{dr}.png')
