@@ -466,6 +466,21 @@ def render(s, d, only=None):
         br = BROWSER.launch(pw)
         pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
         pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # ("sun_disc": degrees - a bigger sun, the shadow spreading soft)
+        if animal and s.get('plan'):         # another body plan's mannequin ("plan": "lizard"): its own rig, its own walk made on its bones
+            pg.evaluate('(f) => { window.planFit = f }', s.get('fit'))                     # ("fit": its legs and its body fitted to a design)
+            info = pg.evaluate('([u, k, p, l]) => window.loadPlan(u, k, p, l)', ['http://spritecast.local/asset/rig.glb', s['plan'], s['pitch'], s['light']])
+            print('render: a', s['plan'], 'mannequin -', json.dumps({k: info[k] for k in ('bones', 'height', 'length')}))
+            if s.get('fit'): print('render: fitted -', json.dumps(pg.evaluate('window.planFitted')))
+            info['feet'] = {}                # the near feet in each walk frame, px of the render, and whether each is down - the step is measured on them
+            for dr in rdirs:
+                for k, u in enumerate(pg.evaluate('(a) => window.planFrames(...a)', [dr, s['frames'], False, True])): save(u, d / f'render/walk-{dr}-{k}.png')
+                info['feet'][dr] = pg.evaluate('window.planFeet')
+                for k, u in enumerate(pg.evaluate('window.shadowShots')): save(u, d / f'render/walk-{dr}-{k}-s.png')
+                save(pg.evaluate('(a) => window.planFrames(...a)', [dr, s['frames'], True, True])[0], d / f'render/idle-{dr}.png')
+                save(pg.evaluate('window.shadowShots')[0], d / f'render/idle-{dr}-s.png')
+            br.close(); info['px'] = s['render_px']; (d / 'render/render.json').write_text(json.dumps(info, indent=1))
+            return print(f"render: {d / 'render'} - look at them (walk-{FRONT}-*) before `draw`")
         if animal:
             pg.evaluate('(f) => { window.quadFit = f }', s.get('fit'))                     # ("fit": a mannequin stretched to another animal's proportions)
             info = pg.evaluate('([u, p, l]) => window.loadQuad(u, p, l)', ['http://spritecast.local/asset/rig.glb', s['pitch'], s['light']])

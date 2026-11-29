@@ -19,7 +19,9 @@ Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na m
 
 <p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual: um design, uma caminhada e o aceno do Mixamo, sobre o manequim de mulher.</i></p>
 
-<p align="center">Manequins hoje: um homem, uma mulher, um menino, uma menina, uma criança e um animal de quatro patas que se ajusta a qualquer corpo. <b>Mais tipos virão, um a um.</b></p>
+<p align="center"><img src="docs/lizard-walk.gif" alt="Um manequim cinza de lagarto com as patas coloridas caminha por um campo ensolarado, e atrás dele segue um varano desenhado sobre ele" width="100%"><br><i><b>Novo na 0.33: um lagarto.</b> Patas abertas para os lados, cauda longa, o corpo ondulando em S - ajustado ao design (aqui um varano: patas x1,2, corpo x1,16).</i></p>
+
+<p align="center">Manequins hoje: um homem, uma mulher, um menino, uma menina, uma criança, um animal de quatro patas que se ajusta a qualquer corpo e um lagarto. <b>Mais tipos virão, um a um.</b></p>
 
 <p align="center">
 <a href="#o-que-você-pode-fazer">O que você pode fazer</a> ·
@@ -33,9 +35,9 @@ Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na m
 <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a>
 </p>
 
-![Só o GPT: uma direção, sempre a mesma perna na frente, sem sombra. SpriteCast: o mesmo personagem andando em oito direções no chão do jogo, cada uma com sua sombra; uma fileira de ações a partir do mesmo 3D, o golpe espirrando água; em pixel art; e, para um jogo de rolagem lateral, um javali, um cervo, um guarda e uma herborista, cada um andando ao lado do manequim sobre o qual foi desenhado](docs/hero.pt-BR.gif)
+![Só o GPT: uma direção, sempre a mesma perna na frente, sem sombra. SpriteCast: o mesmo personagem andando em oito direções no chão do jogo, cada uma com sua sombra; uma fileira de ações a partir do mesmo 3D, o golpe espirrando água; em pixel art; e, para um jogo de rolagem lateral, um lobo de pedra, um cervo, um guarda, uma herborista, a heroína e um lagarto, cada um andando ao lado do manequim sobre o qual foi desenhado](docs/hero.pt-BR.gif)
 
-<p align="center"><i>O mesmo modelo de imagem, a mesma folha de personagem. À esquerda: o GPT, quando pedimos uma caminhada, do jeito que saiu. À direita: o que o 3D acrescenta.<br>Embaixo: as criaturas e as pessoas de um jogo de rolagem lateral, cada uma ao lado do manequim liso sobre cujo andar foi desenhada.</i></p>
+<p align="center"><i>O mesmo modelo de imagem, a mesma folha de personagem. À esquerda: o GPT, quando pedimos uma caminhada, do jeito que saiu. À direita: o que o 3D acrescenta.<br>Embaixo: as criaturas e as pessoas de um jogo de rolagem lateral - a heroína também -, cada uma ao lado do manequim liso sobre cujo andar foi desenhada.</i></p>
 
 ![um carrinho de lámen de rua como modelo 3D visto de quatro lados, e os mesmos quatro lados como sprites em pixel art ao lado do pequeno personagem em pixel](docs/pixel-props.pt-BR.png)
 
@@ -63,7 +65,7 @@ todo frame é a mesma pessoa, e ela anda de verdade.
 | | você dá | você recebe | aprox. |
 |---|---|---|---|
 | **Uma personagem que anda** | uma ilustração | caminhada em 8 direções, poses paradas, uma sombra por quadro | **$2.9** (desenho $2.1 + Tripo $0.75) |
-| **Uma personagem que anda, sobre um manequim 3D** | uma descrição e uma imagem do seu jogo | uma caminhada em 8 direções vista de cima (ou de lado), desenhada sobre o manequim 3D do SpriteCast, sem fazer um modelo 3D dela | **$0.54** ($0.06 o design + $0.06 por direção; em pixel art ~$1.2) |
+| **Uma personagem que anda, sobre um manequim 3D** | uma descrição e uma imagem do seu jogo | uma caminhada em 8 direções vista de cima (ou de lado), desenhada sobre o manequim 3D do SpriteCast, sem fazer um modelo 3D dela | **$0.54** ($0.06 o design + $0.06 por direção) |
 | **Outra ação** | um nome (Tripo: rápido) ou um FBX do Mixamo (mais natural) | correr, pular, cortar, arremessar... em 8 direções | **$0.8-1.5** por ação (desenho $0.7-1.4 + Tripo $0.10; um FBX: grátis) |
 | **Pixel art** | uma personagem que anda | sprites com cerca de 100 px de altura | **$1.35** uma caminhada em 8 direções ($0.075 por folha) |
 | **Um animal** | uma ilustração | caminhada de quatro patas em 8 direções | **$2.8** (desenho $2.5 + Tripo $0.30) |
@@ -81,7 +83,7 @@ Esses são os valores que cada script mostra antes de gastar; as contas vieram u
 
 ## O que você pode fazer
 
-![um guarda do castelo andando em 8 direções visto de cima, cada uma ao lado do manequim liso sobre cujo andar ele foi desenhado](docs/mannequin-walk.gif)
+![um guarda do castelo andando em 8 direções visto de cima, cada uma ao lado do manequim liso sobre cujo andar ele foi desenhado, cada um com sua sombra](docs/mannequin-walk.gif)
 
 <p align="center"><b><a href="#sem-tripo-um-andar-sobre-o-manequim-3d-do-spritecast">Sem Tripo</a></b>: uma caminhada em 8 direções desenhada sobre o manequim 3D do SpriteCast a partir de um design, uns $0.55, sem fazer um modelo 3D da personagem.</p>
 
@@ -222,7 +224,7 @@ Mais opções (várias roupas, o vídeo de prévia, Meshy, a personagem de exemp
 
 ### Sem Tripo: um andar sobre o manequim 3D do SpriteCast
 
-![um guarda do castelo andando em 8 direções visto de cima, cada uma ao lado do manequim liso sobre cujo andar ele foi desenhado](docs/mannequin-walk.gif)
+![um guarda do castelo andando em 8 direções visto de cima, cada uma ao lado do manequim liso sobre cujo andar ele foi desenhado, cada um com sua sombra](docs/mannequin-walk.gif)
 
 O SpriteCast vem com manequins 3D lisos: um homem, uma mulher, uma criança e um cachorro, carecas e cinza, com o braço direito (no cachorro, a pata
 dianteira direita) em vermelho e a perna direita em amarelo, o braço esquerdo em azul e a perna esquerda em verde. O `creature.py` renderiza andando, com a câmera do jogo, aquele que a sua descrição nomeia (grátis), e o
@@ -234,21 +236,29 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # grátis: 
 ```
 - `"view": "above"`: 8 direções (ou 4) vistas de cima, para um jogo isométrico ou top-down. `"view": "side"` (o padrão): uma direção
   para um jogo de rolagem lateral ([abaixo](#um-jogo-de-rolagem-lateral-uma-direção-e-monstros-desenhados-em-2d)).
-- `"pixel": 96`: em pixel art: o manequim reduzido a pixels de sprite e desenhado por cima nessa grade (duas imagens por direção).
+- Pixel art: não no manequim - faça o modelo 3D próprio da personagem no Tripo (abaixo).
 - O guarda acima foi desenhado a partir de um único design visto de lado: o mesmo homem nas oito direções - a capa, as fivelas e as
-  chaves -, as do norte de costas. Cada quadro vem com uma âncora (o chão sob ele) e quanto um passo o leva, para os pés não deslizarem.
+  chaves -, as do norte de costas. Cada quadro vem com uma âncora (o chão sob ele) e quanto um passo o leva, para os pés não deslizarem - e a sua **sombra**: a sombra 3D do próprio manequim, renderizada
+  com um sol maior (4,5°) para ser nítida nos pés e se abrir suave mais longe - a capa e o cabelo, que o manequim careca não tem, ficam dentro dessa suavidade. Ela é suave porque a forma
+  da personagem não é a do manequim; para uma sombra mais nítida que siga a personagem exatamente, faça o modelo 3D próprio dela no Tripo desde
+  o começo - embora não tenhamos certeza de que uma sombra importe tanto.
+- **O tamanho do sol** (`"sun_disc"`, **4,5° por padrão**): se a silhueta da personagem se parece com a do manequim (roupa justa, cabelo curto), um sol
+  menor basta - `"sun_disc": 2`, ou o 0,27 do sol real - e a sombra fica mais nítida. Abaixo, a mesma sombra em quatro tamanhos: em cima
+  a do manequim, embaixo o guarda de capa - a 0,27° a sombra é a do manequim careca; a 4,5° (o padrão) a capa fica dentro dela.
 
-<details><summary>em pixel art: o manequim reduzido a pixels de sprite, e o guarda desenhado sobre ele</summary>
+  ![a sombra do mesmo quadro da caminhada com um sol de 0,27, 2, 4,5 e 8 graus: em cima sob o manequim, embaixo sob o guarda de capa - a sombra nítida do sol pequeno é a do manequim careca, a de 4,5 graus é suave o bastante para conter a capa](docs/shadow-sun-sizes.png)
 
-![o manequim andando em pixel art, e o guarda desenhado em pixel art sobre as poses dele](docs/mannequin-pixel.gif)
+**Quando fazer o próprio modelo 3D: pixel art.** O manequim é para sprites pintados - de lado ou de cima, uma arma na mão, ataques do
+Mixamo. Para pixel art, de lado ou de cima, faça o modelo 3D próprio da personagem no Tripo ([acima](#personagens-que-andam)) e desenhe com
+`pixelart.py` - o nosso jogo [Rain Girl](https://sunghwan0112.github.io/rain-girl/) foi feito exatamente assim. Reduzido a pixels de sprite,
+o manequim deixa ao modelo de imagem pouco demais para seguir: o que ele segura vira uma linha de um pixel (num teste o 3D levantava o
+guarda-chuva para a frente e três quadros de oito o desenharam pendurado), e as pernas de uma caminhada saíram erradas.
+
+<details><summary>pixel art feito sobre o modelo 3D próprio da personagem: Rain Girl com o guarda-chuva em quatro direções</summary>
+
+![Rain Girl andando em pixel art em quatro direções vistas de cima, com o guarda-chuva na mão e a sombra do próprio modelo 3D - desenhada sobre o modelo dela do Tripo, como no jogo](docs/pixel-iso-tripo.gif)
 
 </details>
-
-**Quando fazer o próprio modelo 3D.** Sobre um manequim, as caminhadas saem bem, e outros movimentos (um pulo, levar um golpe) quase
-sempre, desenhados como uma folha de momentos. Mas para uma personagem que vai segurar uma arma e atacar - como a Rain Girl brandindo o
-guarda-chuva - ou que precisa de muitas ações (um combo, um clipe do Mixamo, o efeito de um golpe), recomendamos fazê-la no Tripo desde o
-começo ([acima](#personagens-que-andam)): o rig leva o objeto em cada quadro e cada ação vem do movimento real do mesmo modelo, então ela fica coerente em
-todas as poses, e cada ação nova é só mais um clipe no mesmo rig.
 
 ### Animais de quatro patas
 
@@ -289,6 +299,7 @@ ele faça (levar um golpe, se desfazer, um pulo) como uma folha de quatro moment
   ajustado, cada um manteve o seu porte. Os 8 quadros de um lobo de pedra saíram a menos de 3 px do lugar do manequim.
 - **Uma pessoa.** O design é desenhado em pé como o manequim está, e depois andando sobre as poses dele. Um guarda de capa e uma
   herborista de saia mantiveram fivelas, chaves e trança nos 8 quadros.
+- **O pixel art** não é desenhado no manequim: faça o modelo 3D próprio da personagem no Tripo ([por quê](#sem-tripo-um-andar-sobre-o-manequim-3d-do-spritecast)).
 - **No jogo** o quadro do andar é lido da distância percorrida (`step` px por passo inteiro), assim patas e pés não escorregam.
 
 <details><summary>um javali e um cervo: o design, o andar desenhado no cachorro como ele era, e no cachorro com as proporções deles</summary>
@@ -301,8 +312,8 @@ ele faça (levar um golpe, se desfazer, um pulo) como uma folha de quatro moment
 
 </details>
 
-O que se apoia com as pernas para os lados (um lagarto, uma aranha) ainda não tem manequim: uma salamandra saiu em pé sobre pernas
-de cachorro.
+O que se apoia com as pernas para os lados já tem manequim: um lagarto (`"mannequin": "lizard"`, ajustado ao comprimento de perna e à
+altura do corpo do design, como o cachorro). As oito pernas de uma aranha, ainda não.
 
 **Um manequim ou o próprio modelo 3D?** Como para qualquer personagem: [quando fazer o próprio modelo 3D](#sem-tripo-um-andar-sobre-o-manequim-3d-do-spritecast).
 Detalhes: [reference/creature.md](skills/spritecast/reference/creature.md).

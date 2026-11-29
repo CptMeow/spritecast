@@ -3,7 +3,8 @@
 A monster or an animal for a platformer or a side-view RPG, with no 3D model of it made: one design in the look of a picture of the
 user's, then its animations drawn from that design. A four-legged one's **walk** is drawn on the poses of a plain **mannequin** - a
 grey dog with no coat and no tail, its near legs red (fore) and yellow (hind), its far legs blue and green, a black dot on each side of its head for an
-eye - that has first been given the design's own proportions. Every other animation (struck, falling apart, a hop, a drift) is a **sheet of four moments said in words**.
+eye - that has first been given the design's own proportions. One whose legs stand out to the SIDES (a lizard, a newt, a crocodile) walks on a grey
+**lizard** coloured the same way (`"mannequin": "lizard"`, [below](#a-lizard-mannequin-lizard)). Every other animation (struck, falling apart, a hop, a drift) is a **sheet of four moments said in words**.
 
 Frames face right; a game flips them. `scripts/creature.py`, steps `design`, `mannequin`, `walk`, `sheet`, `cut`, `preview`.
 The same walk can be seen from above in 8 facings for an isometric or top-down game (`"view": "above"`), and drawn as pixel art
@@ -28,7 +29,7 @@ The same walk can be seen from above in 8 facings for an isometric or top-down g
 | `what` | the creature, part by part, and how it stands. A walker: "standing on its four legs" |
 | `height` | how tall the walk's FIRST frame is in the game, px (the heroine beside it: 144) - and a sheet's first frame, when the sheet gives none |
 | `frames` | the walk's frames: 8 (default; two rows of four on the sheet), 6 or 4. A four-legged walk in 4 frames is the same four leg shapes handed round the legs - it reads as flicker; use 8 |
-| `mannequin` | `"dog"` (any animal on four legs), `"man"`, `"woman"`, `"boy"`, `"girl"` (about twelve, between the child and the grown-ups), `"child"` (a little one) - all come with SpriteCast - an animal's `.glb` of your own, or `false`: no walk of this kind - a blob, a cloud, a thing that hops: `sheets` only. **Left out, it is chosen from `what`**: the first of its words that names a man (or "he", "his"), a woman ("she", "her"), a boy or a girl (a lad, a schoolgirl ...), a child (a kid, a toddler, a little girl) or an animal on four legs (a wolf, a boar, a horse ...), and an age moves it - under 10 a child, 10 to 16 a boy or a girl, from 17 a man or a woman ("a girl of about ten": the girl; "a young woman of 15": the girl); `mannequin` prints which word chose it. Words that name none of them (a slime, a ghost) stop `mannequin`: give it |
+| `mannequin` | `"dog"` (any animal on four legs, on straight legs under its body), `"lizard"` (legs out to the sides, a long tail), `"man"`, `"woman"`, `"boy"`, `"girl"` (about twelve, between the child and the grown-ups), `"child"` (a little one) - all come with SpriteCast - an animal's `.glb` of your own, or `false`: no walk of this kind - a blob, a cloud, a thing that hops: `sheets` only. **Left out, it is chosen from `what`**: the first of its words that names a man (or "he", "his"), a woman ("she", "her"), a boy or a girl (a lad, a schoolgirl ...), a child (a kid, a toddler, a little girl) or an animal on four legs (a wolf, a boar, a horse ...) or a lizard (a gecko, a newt, a crocodile ... - an animal named wins over "four-legged" or "paws"), and an age moves it - under 10 a child, 10 to 16 a boy or a girl, from 17 a man or a woman ("a girl of about ten": the girl; "a young woman of 15": the girl); `mannequin` prints which word chose it. Words that name none of them (a slime, a ghost) stop `mannequin`: give it |
 | `sword` | a person: `"small"` (a short sword, 0.55 m), `"medium"` (0.9 m) or `"large"` (1.3 m), or `{"size": .., "length": m, "grip_len": m, "hand": "right", "grip": [x, y, z], "stand_grip": [x, y, z], "clear": false}` (an umbrella held as a sword: `"length": 0.75`) - see A sword in the hand |
 | `actions` | a person, side view: `{"downward": {"fbx": "a Mixamo FBX", "frames": 8, "t0": .., "t1": .., "fps": .., "words": "what the move is"}}`; or `"glb": "rig.glb#clip"`, or `"between": [from, to]`; with `"loop"`, `"air"`, `"in_place"`, `"face": "away"`, `"hold": "back"` / `false`, `"trail"`, `"frame_words"` - see Actions on the mannequin |
 | `view` | `"side"` (default: a side-scrolling game, frames facing right) or `"above"`: a game seen from above (`"pitch"` 30°), every facing drawn - see Seen from above |
@@ -63,6 +64,24 @@ a facing - and a sheet - `walk-guide-<facing>[-<sheet>].png`), `<sheet>-drawn.pn
 5. **`preview`** (free): `out/preview.gif` - the walk moving at its own step over marked ground, then each sheet.
 
 Run a paid step without `--yes` first: it prints the cost. Say the total and wait for a yes. `--again` draws a step anew.
+
+## A lizard mannequin (`"lizard"`)
+For what stands with its legs out to the sides of a low body - a lizard, a gecko, a newt, a salamander, a crocodile. The same steps as the dog:
+`design` (PAID) → `mannequin` (free) → `walk` (PAID).
+- **Fitted to the design.** `mannequin` measures the design and the plain lizard alike - the body is what is left when everything thinner than
+  0.6 of its thickest part is peeled off (the legs, the tail's end), the piece round that thickest point - and gives the lizard the design's leg
+  length (how high its belly is off the ground, to its whole length) and body depth. The mesh and the bones are moved in the rest pose and bound
+  again, so the walk is made on the fitted figure. It prints `the design asks for {legs, body_y}` (a monitor lizard: legs x1.2, body x1.16);
+  `mannequin/plain-build.json` keeps the plain lizard's measures. Look at `walk-guide.png` beside the design.
+- **Its walk** is made on its own bones (render_char.html `planPose`) - Tripo's walk preset folded its hind half. A trot: a fore leg with the
+  hind leg of the other side, each swung about the vertical. The body bends in an S - the shoulders one way, the hips the other - so each
+  girdle's turn adds to its legs' stride (swayed together, the hind paw went a third of the fore's), and each leg is swung by the angle that
+  gives every foot one stride (a leg standing out farther needs less). The step is measured on the near feet in the frames they are down in.
+- The prompt says the body plan (legs to the sides, bent at knee and elbow, a long tapering tail), the four colours, and that the
+  mannequin has the creature's own proportions; the tail is drawn as the design has it, swaying as the mannequin's does.
+- As pixel art, `"pixel"` is the lizard's LENGTH in sprite pixels (a person's is the height): 64 long is three sheets of three frames.
+- **Eight legs did not work.** A spider was tried the same way (fitted, a wave gait with six feet always down): the image model keeps no count
+  of eight legs - from frame to frame feet came and went. A spider's movement is a sheet.
 
 ## A person (`"mannequin": "man" | "woman" | "boy" | "girl" | "child"`)
 The mannequins are bald and plain: the right arm red and the right leg yellow, the left arm blue and the left leg green *(the user: with
@@ -184,7 +203,8 @@ An animal from above: the fitted dog renders in all eight facings with its step 
 x1.76, 110 px of the render a step); none has been drawn from above yet - draw one facing first and look.
 
 ## Pixel art (`"pixel": 96`)
-The walk drawn as pixel art, as `pixelart.py` draws a character over its render: the mannequin's frames reduced to sprite pixels (the
+Recommend the character's own 3D model instead, from the side or from above ([below](#pixel-art-the-characters-own-3d-model)); this runs
+when the user asks for it on the mannequin. The walk drawn as pixel art, as `pixelart.py` draws a character over its render: the mannequin's frames reduced to sprite pixels (the
 figure standing `pixel` px tall), laid out as a few frames a sheet in squares of Z px (one sprite pixel), and the image model asked to
 draw the design (an illustration - image 2: its face, hair, outfit and colours, not its style) as pixel art ON that grid; a second
 sheet goes on from the first. Each facing has its own sheets: four frames a sheet where they fit, the squares made smaller down to 6 px
@@ -201,6 +221,25 @@ overlap 0.72-0.86; the face, beard, cloak and boots read well, the buckles and k
 height (747-766 px) but their squares read 8.09 and 8.59 px; sized by how the SHAPE fits (pixelart.py's way) the second came out 6 %
 larger and was made smaller still - its sprites 84 px beside the first's 90-94. By height: 89-94 px, all eight. Other moves (`sheet`)
 are still drawn as illustrations.
+
+**The pixel design first (`pixeldesign`, PAID ~$0.07)** *(the user: "make the pixel art with GPT first and have it draw in that style")*: the
+character drawn ONCE as pixel art, standing as the mannequin stands, at the walk's size and on its grid, from the design → `design-pixel.png`.
+With it there, `walk` draws every sheet AS IT (image 2: "the same outline, colours, shading, face, hair and clothes") instead of reading the
+illustration again on every sheet. The rain girl at 96 px: from the illustration, the second sheet had a face of its own and one frame a back
+leg bent the wrong way; from her pixel design, the same face in all eight, each 91 px tall. `design` → `mannequin` → `pixeldesign` (look at
+it) → `walk`.
+
+**Actions as pixel art**: with `"pixel"` and `"actions"` (side view), `mannequin` lays each action out in sprite pixels as the walk
+(`<name>-guide-east-<sheet>.png`), `action SPEC <name>` draws its sheets as the pixel design (~$0.07 a sheet; the rain girl's downward cut: 3) and
+cuts them at the walk's size and in the walk's palette (`pixel-palette.npz`, written by the walk's cut) -> `out/<name>.png`. An action's
+frames are laid across where the whole shape covers the guide best (an umbrella overhead tops the head), down by the lowest point. The
+swing's trail is not drawn in pixel art yet.
+
+A person's frames are laid by the HEAD and the GROUND - the head over the mannequin's head, the lowest point (a foot) on its ground line - not
+where the whole shape covers the guide best: an umbrella held out ahead, drawn at another angle than the stick, pulled the rain girl's last
+three frames 3-4 px forward and one 3 px off the ground (her walk lurched), while the mannequin's head kept within a pixel. Each sprite is
+laid on the guide made the size it was drawn at (laid on it as it was, a sprite 1.24x the guide's size sat anywhere in the 24 %). When the
+first sheet is drawn anew the size the others are brought to is its again (`pixel-state.json` was kept from the old drawing).
 
 ## In the game
 - **The walk's frame is read off the distance walked**: `frame = floor(walked / step * n) % n`, `step` from `creature.json`. The paws
@@ -219,6 +258,38 @@ are still drawn as illustrations.
 - A sheet's four frames are the game's to time: struck → staggering while it is stunned, the last two when it is beaten.
 - Strips stand on the bottom of their cells (`align: bottom`; 2 px of margin) or hang from the top (`top`).
 
+## What `cut` finishes, as charpipe.py's `finish` does for a character over its own 3D model
+- **The engines' files for every set**: `out/character.json` - a side view (painted or pixel art, a person or a creature: east as cut, west
+  its mirror, every cell even about its anchor) or from above (every facing on one cell) - so `export.py <name>/out` packs it for Godot,
+  Phaser, Unity and Aseprite. (It was a side-view painted person's only.)
+- **Shadows from above** (`frame_shadow`): the mannequin's own 3D shadow (charpipe.py's render, `walk-<facing>-<k>-s.png`), rendered from a
+  sun `"sun_disc"` wide - 4.5 degrees (the real sun's 0.27 gives a sharp edge; 64 points across a wide one, not 16, or it shows stripes) -
+  and laid under each drawn frame by the cut's own scale (`render_scale` in creature.json), its ground on the anchor. From the big sun it is
+  sharp at the feet and spreads soft further out, so a cloak or the hair, not on the bald mannequin, sit inside its softness *(the user:
+  "render the mannequin's shadow with a bigger light and use that")*. Soft BECAUSE the character's shape is not the mannequin's: for a sharper
+  shadow that follows the character exactly, recommend its own 3D model with Tripo from the start (charpipe.py) - while saying we are not
+  sure a shadow matters that much *(the user)*. If the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller sun is fine
+  (`"sun_disc": 2`, or 0.27) and sharper - docs/shadow-sun-sizes.png shows one shadow at 0.27, 2, 4.5 and 8 degrees. A facing flipped from its pair has no render of its own: its drawing is
+  cast as the light falls instead (the light read off the 3D shadow: `shadow_fit`). Pixel art's cut at half: crisp. **A side view casts none**
+  (its camera at the ground's level, as charpipe.py casts none there).
+- **The held thing against the 3D** (charpipe.py's `held_cover`): the magenta stick's part off the body in the guide, and the share of it the
+  drawing covers (a little slack, and the drawing may lie up to 6 % of the figure's height off the stick's place: a knight's sword longer
+  than the stick, a hand drawn a few px aside - with no such slack every frame of the rain girl's cuts was named though each pointed as the
+  3D's) - frame by frame, for the walk, each action and pixel art; a frame under 0.5 is named (`walk --again`, `action <name> --again`).
+  It names the iso pixel umbrella hanging down in frames 6-8 (0.17, 0.08, 0.07) where the 3D swung it forward, and none of the castle
+  game's 3 looks x 9 moves.
+- **A person's heads evened**: over a walk's frames (CL.steady), over the rows of a sheet seen from above (each row's figures to the facing's
+  size first) and over the facings (`heads_over_facings`: each facing's head against the mannequin's in the same frames, brought to their
+  middle, at most 10 % - the guard's: south x0.90 ... west x1.03).
+
+## Pixel art: the character's own 3D model
+The mannequin is for painted sprites, from the side and from above. Pixel art - from the side or from above - is made over the character's
+own 3D model (the user, 2026-11-29: "pixel style, all of it, with Tripo for now"). From above it broke: reduced to sprite pixels, the held thing is a line one pixel wide, and the image model does not follow its angle - the rain girl's
+umbrella hung down in three frames of eight where the 3D swung it forward, drawn from the illustration or from her pixel design alike (a
+painted guard from above followed his sword in every frame). From the side the walk's legs came out wrong in places, redrawn
+before they held. For pixel art, make the character's own 3D model (`charpipe.py`) and draw it with `pixelart.py` - the Rain Girl game was
+made that way. `mannequin` says so when a spec asks for `"pixel"` (`"pixel_ok": true` to go on quietly).
+
 ## What was measured (one game, GPT Image 2.6)
 - **The mannequin is followed closely** (a guide of stick skeletons was built too and never drawn from): the stone wolf's 8 frames came out at the mannequin's
   places within 3 px, near legs light, far legs dark, the same wolf in every frame.
@@ -228,8 +299,11 @@ are still drawn as illustrations.
 - **The mannequin's tail leaked**: a stag with a short scut got a wolf's brush. The mannequin is rendered without a tail.
 - **One mannequin per way of standing.** The dog serves what stands on straight legs under its body (wolf, boar, stag). A salamander -
   low, its legs out to the sides - came out standing tall on straight dog legs, and its build cannot be read off the design either
-  (the feet are not under the body). A sprawler needs its own mannequin AND its own gait; neither exists yet - draw such a creature's
-  movement as a `sheet`.
+  (the feet are not under the body). A sprawler needed its own mannequin AND its own gait: the lizard (0.33). A monitor lizard on it: four
+  legs and its tail in all 8 frames, its overlap with the mannequin 0.75-0.82.
+- **An unfitted mannequin's build is what gets drawn.** A tarantula with short thick legs drawn on the plain spider came out with the
+  spider's long arched legs; a cave spider's pea of a body grew to the spider's belly. Fitted (legs x0.73, thicker x1.9), the tarantula
+  kept its own.
 - A head carried under the back's line (a boar's): the mannequin's neck is only made as low as it goes; the head is the design's.
 - **The cut-out.** The paper's white joined to the picture's edge goes (so a spray of drops, a wisp of mist, scattered leaves stay - an AI
   cut-out alone drops loose pieces), and the paper SHUT IN between limbs goes too: it is the white where SpriteCast's AI cut-out (BiRefNet,
@@ -256,6 +330,11 @@ its skeleton is found from the mesh and it walks in SpriteCast's animal gait (ch
 `man.glb`, `woman.glb`, `child.glb` the same way ("a featureless sculpted figure of an adult MAN ... COMPLETELY BALD ... a simple blank
 face ... no clothes and no anatomy drawn: a smooth, plain, modest doll-like body", front / side / back in an A-pose), then Tripo's model
 and rig with its walk and standing clip (75 credits each). `isoprop.py`'s standing person is the same three figures, posed.
+
+`lizard.glb`: a turnaround of a plain grey lizard ("a featureless sculpted figure ... an egg of a head", front and back only - a side view
+drawn with them disagreed with the front), Tripo's multiview model (20 credits) and its quadruped rig (25 credits). Two stubs under the belly
+that read as an extra hind leg were pressed into the body and the bones that held them taken off; no walk clip is kept - the walk is
+made in render_char.html. (Tripo's own walk for it, 10 credits, folded its hind half.)
 
 Another build that also stands on straight legs does not need another mannequin - fitting covers it. For your own: an animal project
 (`"kind": "animal"`) whose turnaround is a plain figure like that one → `charpipe.py model` → `"mannequin": "path/to/model.glb"` in

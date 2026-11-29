@@ -3,6 +3,60 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.33.0 — 2026-11-29 — a lizard mannequin
+
+- **A lizard** (`"mannequin": "lizard"`) for what stands with its legs out to the sides - a lizard, a newt, a crocodile *(the user: "more
+  mannequins, one kind at a time")*. A plain grey lizard made with Tripo (a multiview model and its quadruped rig), coloured as the dog -
+  the near legs red and yellow, the far ones blue and green - with a flat eye on each side of its egg of a head. Its walk is made on its own
+  bones: a trot with the body bending in an S, the shoulders one way and the hips the other - Tripo's own walk folded its hind half. Two stubs
+  under its belly that read as a second hind leg were pressed into the body *(the user: "the lizard has two right hind legs")*.
+- **Fitted to the design**: `mannequin` measures the design and the plain lizard the same way and gives the lizard the design's leg length and
+  body depth (a monitor lizard: legs x1.2, body x1.16), moving its mesh and bones and binding them again - the image model draws the
+  mannequin's build *(the user: "I want to know how far our code goes")*.
+- **The step on its feet**: each leg swung by the angle that gives every foot one stride, the parent's turn taken off, and the step measured
+  on the near feet in the frames they are down in - the first lizard's hind paw went a third of its fore paw's.
+- **As pixel art** (`"pixel"`): a lizard's is its LENGTH in sprite pixels, not its height - long and low, 64 px tall it came out about 200 long,
+  one frame a sheet, eight pictures for a walk; 64 long is three.
+- **The pixel design first** (`creature.py pixeldesign`, ~$0.07) *(the user: "make the pixel art with GPT first and have it draw in that
+  style")*: the character drawn once as pixel art, standing as the mannequin stands, on the walk's grid; then every sheet of the walk is drawn
+  as it, not from the illustration again - the rain girl's face the same in all eight frames, no leg bent the wrong way.
+- **A painted walk seen from above: each row of the sheet brought to one size** *(the user: "the legs go lower and higher")*: the image model drew
+  the guard's second row 7 % larger than his first - his head jumped 10 px up mid-walk while his feet kept to the mannequin's. Each row's
+  figures are now measured against the mannequin's and brought to the facing's size; his head within 4 px over the eight frames, as the 3D's.
+- **A person's heads evened over a painted walk drawn on the mannequin** *(the user: "the head changes size too - isn't it in our skill?")*: it was
+  in `charpipe.py`'s finish for a character with its own 3D model, never in `creature.py`. The same evening (CL.steady: each head measured
+  against the others and scaled about the neck) now runs on the mannequin's walks, side view and from above - measured as each row will be
+  sized. The guard's head: 32-33 px tall in all eight frames.
+- **What the 3D route's `finish` does, done for the mannequin** *(the user: "what else does the 3D get that the mannequin does not?")*:
+  `creature.py cut` now writes `character.json` for every set - side or from above, painted or pixel, people and creatures - so `export.py`
+  packs them all for the engines (it was a side-view painted person's only); from above each frame gets a **shadow**: the mannequin's own 3D
+  shadow rendered from a bigger sun (`"sun_disc"`, 4.5 degrees - sharp at the feet, spreading soft further out, a cloak or hair inside its
+  softness) laid under the drawing *(the user: "render the mannequin's shadow with a bigger light and use that")*; none in a side view, as the 3D route casts none; the **held
+  thing** is checked against the 3D frame by frame (it names the iso pixel umbrella's three wrong frames and none of the castle game's
+  cuts - a sword drawn longer than the stick, or a few px aside, still counts); a person's heads are evened over
+  the facings too. The README's characters and the castle game's heroine and townspeople cut again with all of it.
+- **Pixel art: the character's own 3D model, from the side or from above** *(the user: "pixel style, all of it, with Tripo for now")*: the
+  mannequin is for painted sprites; pixel art is made with `charpipe.py` + `pixelart.py`, as the Rain Girl game was made. Shrunk to sprite
+  pixels the mannequin leaves the image model too little to follow - from above a held umbrella hung down in three frames of eight, from the
+  side a walk's legs came out wrong. `mannequin` says so for any `"pixel"` spec (`"pixel_ok": true` to go on quietly); the pixel art below
+  still runs on the mannequin when asked for. The README's pixel example is now Rain Girl from the game, drawn over her Tripo model, with her
+  3D shadows (docs/pixel-iso-tripo.gif), not the guard on the mannequin; docs/mannequin-pixel.gif is gone, and the side-scroller section no
+  longer says a lizard has no mannequin.
+- **Actions as pixel art** *(the user: "why was it blocked? let it draw them")*: an action (a Mixamo move on the mannequin) laid out in sprite
+  pixels as the walk is, drawn sheet by sheet as the pixel design, read back at the WALK's size and in the walk's palette - the rain girl's
+  downward cut, 8 frames in 3 sheets, the same girl and colours as her walk, her feet within 3 px of the ground in all eight. An action rendered
+  on a bigger canvas (room for a raised umbrella or a trail) has its ground found from the canvas's middle - from its own height it came out
+  256 sprite px tall. A move too tall for squares of 6 px gets squares of 5. (The swing's trail is not drawn in pixel art yet.)
+- **Pixel art's frames steady**: each sprite laid on its guide made the size it was drawn at (a sprite drawn 1.24x could sit anywhere in the
+  24 %: the rain girl's feet came out 5-7 sprite px under the others' in three frames of eight); a person's laid by the head and the ground,
+  not the whole shape (an umbrella held out ahead pulled three frames forward and one off the ground - the walk lurched); the size the sheets
+  are brought to taken anew when the first sheet is drawn anew.
+- `"what"` naming a lizard, a gecko, a newt, a salamander or a crocodile chooses it; a named animal wins over "four-legged" or "paws".
+- **Tried and left out: a spider.** Fitted the same way, and walked in a wave so six feet were always down, the image model still drew feet
+  that came and went from frame to frame - it keeps no count of eight legs *(the user: "too many legs to generalize - just the lizard")*.
+- Docs: the banner and the hero GIFs redrawn on the mannequin over a sunny meadow, the lizard at the end of the hero's side-scroller row; the
+  castle-wall clip of Rain Girl levelling up.
+
 ## 0.32.0 — 2026-11-28 — drawn on a mannequin
 
 The big one: every move drawn over SpriteCast's own posed 3D mannequin, with no Tripo and no 3D model of the character. The image model follows

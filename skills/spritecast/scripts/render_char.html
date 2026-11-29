@@ -73,12 +73,16 @@ function flatMaterial() {
 // sharp edge) and 48 across the sky from 20 degrees up (more of its light from high up), and what each hides is added up. So the
 // shadow is deep where the feet stand and under the body, and pale out where only a hand or the head stood in the way of some sky.
 // -> a picture whose alpha is the share of the light taken, 0-1. window.shadowFlat = true: the one hard shape, as before.
-const SUN_PART = 0.65, SKY_PART = 0.35, SUN_DISC = 0.27 * Math.PI / 180;
+let SUN_PART = 0.65, SKY_PART = 0.35, SUN_DISC = 0.27 * Math.PI / 180;
+// A BIGGER LIGHT ("sun_disc", degrees across): the sun's disc made wider, the shadow spreading the further it falls from what casts it - sharp
+// at the feet, soft at the head's end (the user: "render the mannequin's shadow with a bigger light, and use that"). 0.27 is the real sun's
+window.setSunDisc = (deg) => { SUN_DISC = (deg || 0.27) * Math.PI / 180; return deg; };
 function lightDirs() {
   const g = (n) => Array.from({ length: n }, (_, i) => [Math.sqrt((i + 0.5) / n), i * Math.PI * (3 - Math.sqrt(5))]);
   const s = new THREE.Vector3(-SHADOW[0], 1, -SHADOW[1]).normalize(), a = new THREE.Vector3().crossVectors(s, new THREE.Vector3(0, 0, 1)).normalize(), b = new THREE.Vector3().crossVectors(s, a);
   const out = [];
-  for (const [r, t] of g(16)) { const k = r * Math.tan(SUN_DISC), d = s.clone().addScaledVector(a, k * Math.cos(t)).addScaledVector(b, k * Math.sin(t)); out.push([-d.x / d.y, -d.z / d.y, SUN_PART / 16]); }
+  const NS = SUN_DISC > 1.5 * Math.PI / 180 ? 64 : 16;          // (a wide sun: more points across it - 16 left stripes in a 6-degree shadow)
+  for (const [r, t] of g(NS)) { const k = r * Math.tan(SUN_DISC), d = s.clone().addScaledVector(a, k * Math.cos(t)).addScaledVector(b, k * Math.sin(t)); out.push([-d.x / d.y, -d.z / d.y, SUN_PART / NS]); }
   const sky = g(48).map(([r, t]) => { const el = 20 * Math.PI / 180 + (Math.PI / 2 - 20 * Math.PI / 180) * (1 - r * r); return [Math.cos(el) * Math.cos(t), Math.sin(el), Math.cos(el) * Math.sin(t), Math.sin(el)]; });
   const W = sky.reduce((q, d) => q + d[3], 0);
   for (const [x, y, z, w] of sky) out.push([-x / y, -z / y, SKY_PART * w / W]);
@@ -1130,6 +1134,125 @@ window.quadFrames = (dir, n, idle = false, shadows = false) => {
     if (shadows) {
       window.shadowShots.push(shadowShot());
     }
+  }
+  return out;
+};
+// ---- another body plan: a LIZARD (four legs standing out to the sides, a long tail) ----------------------------------------------------------
+// Tripo made the mannequin (a plain grey lizard drawn as a turnaround: no species of its own, an egg of a head) and rigged it (its quadruped rig);
+// the walk is made here on its bones - Tripo's walk preset folded its hind half. Coloured as the dog: the near legs warm (fore red, hind yellow),
+// the far legs cool (fore blue, hind green), the rest grey; a flat eye on each side of the head. It faces +x; the side view turns it by its facing
+// less 90. (An eight-legged spider was tried the same way and left out: its legs came and went from frame to frame in the drawing - the image model
+// keeps no count of eight legs.)
+const PLAN_SPEC = {
+  lizard: { head: 'tripoHead_0', eye: [0.62, 0.62], tail: true,
+    colours: { tripo0_Right_Limb_0: 'R', tripo0_Right_Limb_1: 'R', tripo0_Right_Limb_2: 'R', tripo0_Left_Limb_0: 'B', tripo0_Left_Limb_1: 'B', tripo0_Left_Limb_2: 'B',
+               bone_21: 'Y', bone_22: 'Y', bone_23: 'Y', bone_17: 'G', bone_18: 'G', bone_19: 'G' },
+    // its legs: [the bone where it joins the body, its side (+1 its right, the near side), its place in the trot (radians), a fore leg?] - a fore leg
+    // with the hind leg of the other side
+    legs: [['tripo0_Right_Limb_0', 1, 0, true], ['bone_17', -1, 0, false], ['tripo0_Left_Limb_0', -1, Math.PI, true], ['bone_21', 1, Math.PI, false]] },
+};
+let PL = null;
+// FITTED TO THE DESIGN (window.planFit, creature.py plan_fit - each a ratio of the design's build to the plain mannequin's, measured alike on both
+// pictures): "legs" - every leg as much longer or shorter (scaled about where it joins the body), "thick" - and thicker or thinner round its own line,
+// "body_y" - the body (the head, the tail) as much deeper and wider about its middle, the legs carried with the places they join it. The figure is
+// remade in its rest pose - its mesh and its bones moved, and bound to them again - so the walk is made on the fitted one. (Unfitted, the image model
+// draws the mannequin's build: a tarantula's short thick legs came out long, as the mannequin's.)
+function fitPlan(inner, kind, P_, F) {
+  const V3 = THREE.Vector3, B = {}; let mesh = null; inner.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; }); inner.updateMatrixWorld(true);
+  const bones = mesh.skeleton.bones, idx = new Map(bones.map((b, i) => [b, i])), sl = F.legs || 1, st = F.thick || 1, sy = F.body_y || 1;
+  const chainOf = new Int32Array(bones.length).fill(-1), chains = P_.legs.map(([r], c) => {
+    B[r].traverse((o) => { if (o.isBone && idx.has(o)) chainOf[idx.get(o)] = c; });
+    const line = []; let b = B[r]; while (b) { line.push(b.getWorldPosition(new V3())); b = b.children.find((x) => x.isBone); }
+    return { root: line[0].clone(), line };
+  });
+  const geo = mesh.geometry, P = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, M = mesh.matrixWorld, Mi = M.clone().invert();
+  const rest = [], wc = []; const lo = new V3(Infinity, Infinity, Infinity), hi = new V3(-Infinity, -Infinity, -Infinity);
+  for (let i = 0; i < P.count; i++) {
+    const v = new V3().fromBufferAttribute(P, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(M); rest.push(v);
+    const w = new Float32Array(chains.length); for (let k = 0; k < 4; k++) { const c = chainOf[SI.getComponent(i, k)]; if (c >= 0) w[c] += SW.getComponent(i, k); } wc.push(w);
+    if (w.reduce((a, b) => a + b, 0) < 0.5) { lo.min(v); hi.max(v); }
+  }
+  const cy = (lo.y + hi.y) / 2, cz = (lo.z + hi.z) / 2, body = (p) => new V3(p.x, cy + sy * (p.y - cy), cz + sy * (p.z - cz));
+  const near = (line, p) => { let best = line[0], bd = Infinity; for (let j = 0; j + 1 < line.length; j++) { const a = line[j], ab = line[j + 1].clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / Math.max(ab.lengthSq(), 1e-12))), q = a.clone().addScaledVector(ab, t), d = q.distanceToSquared(p); if (d < bd) { bd = d; best = q; } } return best; };
+  const leg = (c, p, onLine) => { const { root, line } = chains[c], r2 = body(root), c0 = onLine ? p : near(line, p); return r2.clone().addScaledVector(c0.clone().sub(root), sl).addScaledVector(p.clone().sub(c0), sl * st); };
+  for (let i = 0; i < P.count; i++) {
+    const p = rest[i], w = wc[i], wl = w.reduce((a, b) => a + b, 0), q = body(p).multiplyScalar(1 - wl);
+    for (let c = 0; c < chains.length; c++) if (w[c] > 0) q.addScaledVector(leg(c, p, false), w[c]);
+    q.applyMatrix4(Mi); P.setXYZ(i, q.x, q.y, q.z);
+  }
+  P.needsUpdate = true; geo.computeBoundingBox(); geo.computeBoundingSphere();
+  const to = new Map(bones.map((b, i) => { const p = b.getWorldPosition(new V3()); return [b, chainOf[i] >= 0 ? leg(chainOf[i], p, true) : body(p)]; }));
+  const order = []; inner.traverse((o) => { if (o.isBone && to.has(o)) order.push(o); });          // (parents before their children)
+  for (const b of order) { b.parent.updateMatrixWorld(true); b.position.copy(b.parent.worldToLocal(to.get(b).clone())); b.updateMatrixWorld(true); }
+  inner.updateMatrixWorld(true); mesh.bind(mesh.skeleton);
+  return { legs: sl, thick: st, body_y: sy };
+}
+const planTurn = (b, axis, deg) => { if (!b) return; b.parent.updateWorldMatrix(true, false); const pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
+  b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(pq.clone().invert()).normalize(), deg * Math.PI / 180)); b.updateMatrixWorld(true); };
+window.loadPlan = async (url, kind, pitch = 30, light = 'right') => {
+  if (light === 'left') SHADOW = [0.42, -0.78];
+  PITCH = pitch * Math.PI / 180; aim(); const P_ = PLAN_SPEC[kind]; if (!P_) throw new Error('no body plan ' + kind);
+  const g = await new GLTFLoader().loadAsync(url), inner = g.scene; root = new THREE.Group(); root.add(inner); scene.add(root); root.updateMatrixWorld(true);
+  window.planFitted = window.planFit ? fitPlan(inner, kind, P_, window.planFit) : null;
+  let box = new THREE.Box3().setFromObject(inner); const S = 0.72 / Math.max(box.max.y - box.min.y, box.max.x - box.min.x);     // (as the dog: the bigger of height and length 0.72)
+  inner.scale.setScalar(S); root.updateMatrixWorld(true); box = new THREE.Box3().setFromObject(inner);
+  inner.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2); root.updateMatrixWorld(true);
+  const B = {}, REST = {}; let mesh = null; inner.traverse((o) => { if (o.isBone) { B[o.name] = o; REST[o.name] = o.quaternion.clone(); } if (o.isSkinnedMesh) mesh = o; });
+  const ramp = new THREE.DataTexture(new Uint8Array([90, 160, 230]), 3, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  const RGB = { grey: [0.52, 0.54, 0.58], R: [0.78, 0.20, 0.17], B: [0.16, 0.34, 0.80], Y: [0.96, 0.74, 0.12], G: [0.14, 0.62, 0.30] };
+  const bc = mesh.skeleton.bones.map((b) => RGB[P_.colours[b.name] || 'grey']), geo = mesh.geometry, Pp = geo.attributes.position, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, col = new Float32Array(Pp.count * 3);
+  for (let i = 0; i < Pp.count; i++) { const c = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k), rgb = bc[SI.getComponent(i, k)]; for (let j = 0; j < 3; j++) c[j] += w * rgb[j]; } col.set(c, i * 3); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); mesh.material = mesh.userData.toon = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: ramp });
+  mesh.userData.flat = flatMaterial(); mesh.frustumCulled = false;
+  // the eyes: two flat dots on the head's sides, eye[0] of the way forward along it and eye[1] of the way up
+  const head = B[P_.head], hi = mesh.skeleton.bones.map((b) => b === head || b.parent === head), M = mesh.matrixWorld, v = new THREE.Vector3(), hv = [];
+  for (let i = 0; i < Pp.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (hi[SI.getComponent(i, k)]) w += SW.getComponent(i, k); if (w > 0.6) { v.fromBufferAttribute(Pp, i); mesh.applyBoneTransform(i, v); hv.push(v.clone().applyMatrix4(M)); } }
+  if (head && hv.length) {
+    const bb = new THREE.Box3().setFromPoints(hv), ex = bb.min.x + P_.eye[0] * (bb.max.x - bb.min.x), ey = bb.min.y + P_.eye[1] * (bb.max.y - bb.min.y), hh = bb.max.y - bb.min.y;
+    const row = hv.filter((p) => Math.abs(p.x - ex) < 0.12 * hh && Math.abs(p.y - ey) < 0.12 * hh), em = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    for (const s of [-1, 1]) { const z = row.reduce((m, p) => Math.max(m, s * p.z), -1) * s, Rr = 0.13 * hh, gg = new THREE.SphereGeometry(Rr, 16, 8); gg.scale(1, 1, 0.25);
+      const e = new THREE.Mesh(gg, em); e.position.set(ex, ey, z - s * 0.1 * Rr); e.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, s));
+      e.userData.toon = em; e.userData.flat = flatMaterial(); e.userData.eye = true; scene.add(e); head.attach(e); }
+  }
+  // the near legs' feet (its right side's - red the fore, yellow the hind) are followed to measure the step: the bone at each foot's tip
+  const tip = (nm) => { let b = B[nm]; while (b.children.find((c) => c.isBone)) b = b.children.find((c) => c.isBone); return b; };
+  // A LEG'S SWING about the vertical carries its foot forward by as much as the foot stands out to the side (its sideways distance from the hip): a leg under
+  // the body hardly moves it. Each leg is swung by an angle that gives every foot ONE stride - else one foot or the other slides. (`k`: the swing for a foot
+  // out to the side by the legs' mean, scaled by mean / its own, within half and twice)
+  const swing = P_.legs.map(([r, s, off, fore]) => ({ r, s, off, fore }));
+  for (const w of swing) { w.rest = B[w.r].parent.getWorldQuaternion(new THREE.Quaternion()); w.foot = tip(w.r); w.side = Math.abs(w.foot.getWorldPosition(new THREE.Vector3()).z - B[w.r].getWorldPosition(new THREE.Vector3()).z); }
+  const mean = swing.reduce((m, w) => m + w.side, 0) / swing.length; for (const w of swing) w.k = Math.min(2, Math.max(0.5, mean / Math.max(w.side, 1e-4)));
+  PL = { kind, B, REST, swing, near: swing.filter((w) => w.s > 0).map((w) => ({ foot: w.foot, leg: w.fore ? 'fore' : 'hind', off: w.off })) };
+  box = new THREE.Box3().setFromObject(root);
+  return { footY: 0.5 + 0.5 * Math.cos(PITCH) / VIEW_H, bones: Object.keys(B).length, tail: P_.tail, faced: 0, plan: kind, height: +(box.max.y - box.min.y).toFixed(3), length: +(box.max.x - box.min.x).toFixed(3) };
+};
+// THE WALK: frame k of n (k < 0: standing). A trot - a fore leg with the hind leg of the other side, each swung forward about the vertical while lifted
+// (lifted while cos(phase) > 0) and back while on the ground.
+function planPose(k, n) {
+  const { B, REST } = PL; for (const nm in REST) B[nm].quaternion.copy(REST[nm]); root.rotation.y = 0; root.position.y = 0; root.updateMatrixWorld(true);
+  if (k < 0) return;
+  const ph = 2 * Math.PI * k / n, AY = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0);
+  // THE BODY IN AN S: the shoulders turned with the near fore leg forward as it is set down, the hips the other way (the near hind leg forward as IT is set
+  // down, half a step later) - each girdle's turn adds to its legs' stride. (The hips first swayed with the shoulders: the near hind paw's stride went to a third
+  // of the fore's.) The head kept to the path, the tail answering the hips. Tripo's lizard: the hips are tripo1_Left_Limb_0, the tail runs on from bone_13
+  const bend = 12 * Math.sin(ph); planTurn(B.tripoSpine_0, AY, bend); planTurn(B.tripoHead_0, AY, -bend * 0.7); planTurn(B.tripo1_Left_Limb_0, AY, -bend);
+  ['bone_13', 'tripoTail_0', 'tripoTail_1'].forEach((nm, i) => planTurn(B[nm], AY, [14, 8, 6][i] * Math.sin(ph - 0.5 - 0.5 * i)));
+  // each leg's swing is its foot's turn in the WORLD: what the body's bend or the tail's sway already turned it by (its parent's turn about the vertical
+  // since rest) is taken off - Tripo hung the lizard's hind legs on its tail's chain, and the tail's sway took two thirds of their stride away
+  for (const w of PL.swing) {
+    const p = ph + w.off, sw = Math.sin(p), lift = Math.max(0, Math.cos(p)), dq = B[w.r].parent.getWorldQuaternion(new THREE.Quaternion()).multiply(w.rest.clone().invert());
+    const had = 2 * Math.atan2(dq.y, dq.w) * 180 / Math.PI; planTurn(B[w.r], AY, w.s * 28 * w.k * sw - had); planTurn(B[w.r], AX, -w.s * 22 * lift);
+  }
+}
+window.planFrames = (dir, n, idle = false, shadows = false) => {
+  window.shadowShots = []; window.planFeet = []; const out = [];
+  for (let k = idle ? -1 : 0; k < (idle ? 0 : n); k++) {
+    planPose(k, n); root.rotation.y = (FACING[dir] - 90) * Math.PI / 180; root.updateMatrixWorld(true);
+    renderer.render(scene, cam); out.push(renderer.domElement.toDataURL('image/png'));
+    const W = renderer.domElement.width, H = renderer.domElement.height;
+    window.planFeet.push(PL.near.map(({ foot, leg, off }) => { const v = foot.getWorldPosition(new THREE.Vector3()).project(cam);
+      return { leg, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, down: k >= 0 && Math.cos(2 * Math.PI * k / n + off) <= 1e-6 }; }));
+    if (shadows) window.shadowShots.push(shadowShot());
   }
   return out;
 };

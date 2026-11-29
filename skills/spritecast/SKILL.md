@@ -1,6 +1,6 @@
 ---
 name: spritecast
-description: Make 2D game sprites at their real size and exact camera angle, in the user's art style, from a 3D guide that an image model redraws. Use when the user asks for an isometric or top-down prop, furniture or object sprite (painted or pixel art, from any side, with its shadow); a standing NPC from a description; a character walking in 8 or 4 facings from one illustration, or its run, jump, attack, throw or a Mixamo FBX clip; pixel-art sprites or a sprite sheet of a character; a seated or sitting character, or one put on a chair or bench; a character for a side-scrolling game or platformer; monsters, enemies, animals or townspeople drawn straight in 2D on a mannequin's walk with no 3D model each (side view, from above in 8 facings, or pixel art); a four-legged animal's walk; a swing's effect, a meadow ground, or files for Godot, Unity, Phaser or Aseprite; or fixing a sprite by hand - pixel sprites in a local editor, a cut-out, a halo or what covers what on a touch-up page.
+description: Make 2D game sprites at their real size and exact camera angle, in the user's art style, from a 3D guide that an image model redraws. Use when the user asks for an isometric or top-down prop, furniture or object sprite (painted or pixel art, from any side, with its shadow); a standing NPC from a description; a character walking in 8 or 4 facings from one illustration, or its run, jump, attack, throw or a Mixamo FBX clip; pixel-art sprites or a sprite sheet of a character; a seated or sitting character, or one put on a chair or bench; a character for a side-scrolling game or platformer; monsters, enemies, animals or townspeople drawn straight in 2D on a mannequin's walk with no 3D model each (side view, from above in 8 facings, or pixel art); a four-legged animal's or a lizard's walk; a swing's effect, a meadow ground, or files for Godot, Unity, Phaser or Aseprite; or fixing a sprite by hand - pixel sprites in a local editor, a cut-out, a halo or what covers what on a touch-up page.
 license: MIT
 compatibility: Claude Code (runs Python, Playwright and a local Chrome/Chromium on the user's machine; calls the OpenAI Images API with the user's own key)
 ---
@@ -58,7 +58,7 @@ below and read its reference file before the first step** - this file says what 
 | a character that walks in 8 or 4 facings; its run, jump, attack | `charpipe.py` | character.md | OpenAI + Tripo | `turnaround`, `3d`, `draw`, `redraw` |
 | a four-legged animal walking in 8 facings | `charpipe.py`, `"kind": "animal"` | character.md "Animals" | OpenAI + Tripo | the same |
 | a side-scrolling game's hero - many moves, a thing in the hand | `charpipe.py`, `"view": "side"` | character.md | OpenAI + Tripo | the same, 3 sheets a walk |
-| monsters, animals, townspeople with no 3D model each - a side-scrolling game's, or walking in 8 facings seen from above, or as pixel art | `creature.py` | creature.md | OpenAI | `design`, `walk`, `sheet` |
+| monsters, animals, townspeople with no 3D model each - a side-scrolling game's, or walking in 8 facings seen from above (painted; pixel art: `charpipe.py` + `pixelart.py`) | `creature.py` | creature.md | OpenAI | `design`, `walk`, `sheet` |
 | pixel art of a character; of a prop | `pixelart.py`; `proppixel.py` | pixel.md | OpenAI (Tripo for a prop seen from several sides) | the sheets |
 | an isometric prop that moves (a ghost's arms); see-through; wind; a lamp's light; where it blocks | `proprig.py` + `propanim.py`; spec keys; `propshade.py`, `lightedit.py` | pixel.md | OpenAI for `propanim.py` only | `propanim.py`'s sheets |
 | a character sitting, or put on the user's chair | `charpipe.py sit`, `seat.py` | sitting.md | OpenAI | `sit --draw` |
@@ -168,6 +168,8 @@ For what a game needs many of, no 3D model of each is made. A spec with `"style"
   show it) → `mannequin` (free: SpriteCast's plain dog is given the design's leg length, body depth and neck, and its walk laid out as
   `walk-guide.png` - **look at it beside the design before paying**: on a mannequin that was not fitted every creature came out with
   a dog's legs) → `walk` (PAID: 8 frames on those poses).
+- **One with its legs out to the sides** (a lizard, a gecko, a newt, a crocodile; `"mannequin": "lizard"`): the same steps on the grey
+  lizard - fitted to the design's leg length and body depth, walking in a trot with its body bending in an S.
 - **A person** (`"mannequin": "man" | "woman" | "boy" | "girl" | "child"`): `mannequin` FIRST (free: the bald figure walking, and standing in the view
   the design is drawn in) → `design` (PAID: the character drawn standing as the mannequin stands, of its build) → `walk` (PAID). No
   fitting for people. Every mannequin has EYES - two black dots on a person's face, one on each side of an animal's head - and each action's prompt
@@ -186,14 +188,24 @@ For what a game needs many of, no 3D model of each is made. A spec with `"style"
 - **Seen from above** (`"view": "above"`, an isometric or top-down game): the walk in 8 facings (`"facings"`: 4, `"cardinal"`), ONE
   PAID picture a facing (~$0.06 each; `walk --only south-east` first, show it, then the rest), the design may be the side view's.
   `out/walk-<facing>.png`, `out/stand-<facing>.png`, an `anchor` (the ground under the figure) and a `[across, down]` step each.
-- **As pixel art** (`"pixel": 96`, the figure's sprite pixels; with either view): the mannequin reduced to sprite pixels, drawn over
-  as pixel art and read back on its grid - two PAID sheets a facing (~$0.07 each). Other moves (`sheet`) stay illustrations.
+- **Pixel art - from the side or from above: the character's own 3D model** (Tripo: `charpipe.py` + `pixelart.py`, as the Rain Girl game
+  was made), not the mannequin - the user's call: the mannequin is for painted sprites. Shrunk to sprite pixels it leaves the image model
+  too little to follow (a held umbrella a line one pixel wide hung down in three frames of eight where the 3D swung it forward; a walk's
+  legs came out wrong). `"pixel": 96` still runs on the mannequin (`pixeldesign` first, two PAID sheets a facing ~$0.07 each, actions in
+  the side view ~3 sheets; `mannequin` prints a NOTE) - only when the user asks for it after hearing this.
+- **What `cut` gives as the 3D route's `finish` does**: `out/character.json` for every set (side or from above, painted or pixel, a
+  person or a creature: `export.py` packs it); from above, each frame's **shadow**: the mannequin's own 3D shadow rendered from a bigger sun
+  (`"sun_disc"`, 4.5 degrees: sharp at the feet, soft further out) laid under the drawing - soft because the character's shape is not the
+  mannequin's; a sharper one that follows the character: its own Tripo model from the start, though a shadow may not matter that much (say
+  so if asked); a character whose silhouette is close to the mannequin's (fitted clothes, short hair) can take a smaller, sharper sun
+  (`"sun_disc": 2`); none in a side view, as charpipe.py casts none; the **held thing** checked against the 3D frame by frame (a frame drawing it
+  elsewhere is named: look, `--again`); a person's heads evened over the frames, the rows of a sheet and the facings.
 - `cut` names a person's walk frame overlapping the mannequin under `"redo_below"` (0.5): look at it; `walk --again` (`--only` a
   facing). An animal has no threshold: ALWAYS look at its strip and `preview.gif` yourself, and show them.
 - **Anything else it does** - struck, falling apart, a hop, a drift: `sheet <spec> <kind>` (PAID each), four moments said in words
   (FIRST ... FOURTH). A creature with no such walk (a blob, a cloud; `"mannequin": false`) is sheets only - then give each sheet its
-  own `"height"`. What stands another way (a lizard, a spider) has no mannequin yet: its movement is a sheet.
-- `preview` (free) → `out/preview.gif`. Hand over `out/*.png` and `out/creature.json` (`export.py` does not read these) and say: show
+  own `"height"`. What stands another way (a spider, a snake, a bird) has no mannequin: its movement is a sheet.
+- `preview` (free) → `out/preview.gif`. Hand over `out/` (`export.py <name>/out` for the engines) and say: show
   the walk's frame for the DISTANCE walked (`step` px a whole step), so the feet do not slide.
 - The game's main character - many actions, a thing in the hand - is still `charpipe.py` with `"view": "side"`: a mannequin gives a
   walk, not a rig of the character.
@@ -251,8 +263,8 @@ show the renders. `sit CHAR.json --draw` (two sheets in eight facings, one in fo
 ## Into the user's engine
 A finished character, and the user names their engine: `export.py <name>/out` (free) → `out/export/godot/` (a scene for Godot 4),
 `phaser/` (an ES module for Phaser 3), `aseprite/` (one file an action, a tag a facing), `unity/` (copy into `Assets/`: the prefab and
-clips build themselves). A swing's effect goes along as a third sprite. Not read yet: a character's pixel set (give the numbers in
-`pixel.json`) and `creature.py`'s strips (`creature.json`).
+clips build themselves). A swing's effect goes along as a third sprite. `creature.py`'s sets too (its `cut` writes `character.json`,
+shadows and all). Not read yet: a character's pixel set from `pixelart.py` (give the numbers in `pixel.json`).
 
 ## Touching up by hand - [reference/touchup.md](reference/touchup.md)
 `touchup.py SPEC.json` (free) is a local page where the user paints fixes: red clears (paper between limbs, a halo), green brings

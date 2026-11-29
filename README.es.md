@@ -19,7 +19,9 @@ Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la 
 
 <p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando y saluda con la mano - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual: un diseño, un paseo y el saludo de Mixamo, sobre el maniquí de mujer.</i></p>
 
-<p align="center">Maniquíes hoy: un hombre, una mujer, un niño, una niña, un niño pequeño y un animal de cuatro patas que se ajusta a cualquier complexión. <b>Vendrán más tipos, uno a uno.</b></p>
+<p align="center"><img src="docs/lizard-walk.gif" alt="Un maniquí gris de lagarto con las patas de colores camina por un prado soleado, y detrás lo sigue un varano dibujado sobre él" width="100%"><br><i><b>Nuevo en 0.33: un lagarto.</b> Patas abiertas a los lados, cola larga, el cuerpo ondulando en S - ajustado al diseño (aquí un varano: patas x1,2, cuerpo x1,16).</i></p>
+
+<p align="center">Maniquíes hoy: un hombre, una mujer, un niño, una niña, un niño pequeño, un animal de cuatro patas que se ajusta a cualquier complexión y un lagarto. <b>Vendrán más tipos, uno a uno.</b></p>
 
 <p align="center">
 <a href="#lo-que-puedes-hacer">Lo que puedes hacer</a> ·
@@ -33,9 +35,9 @@ Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la 
 <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-![GPT solo: una dirección, siempre la misma pierna delante, sin sombra. SpriteCast: el mismo personaje caminando en ocho direcciones sobre el suelo del juego, cada una con su sombra; una fila de acciones a partir del mismo 3D, el golpe lanzando agua; en pixel art; y para un juego de scroll lateral, un jabalí, un ciervo, un guardia y una herbolaria, cada uno andando junto al maniquí sobre el que se dibujó](docs/hero.es.gif)
+![GPT solo: una dirección, siempre la misma pierna delante, sin sombra. SpriteCast: el mismo personaje caminando en ocho direcciones sobre el suelo del juego, cada una con su sombra; una fila de acciones a partir del mismo 3D, el golpe lanzando agua; en pixel art; y para un juego de scroll lateral, un lobo de piedra, un ciervo, un guardia, una herbolaria, la heroína y un lagarto, cada uno andando junto al maniquí sobre el que se dibujó](docs/hero.es.gif)
 
-<p align="center"><i>El mismo modelo de imagen, la misma hoja de personaje. Izquierda: lo que salió al pedirle a GPT una caminata. Derecha: lo que aporta el 3D.<br>Abajo: las criaturas y la gente de un juego de scroll lateral, cada una junto al maniquí liso sobre cuyo andar se dibujó.</i></p>
+<p align="center"><i>El mismo modelo de imagen, la misma hoja de personaje. Izquierda: lo que salió al pedirle a GPT una caminata. Derecha: lo que aporta el 3D.<br>Abajo: las criaturas y la gente de un juego de scroll lateral - la heroína también -, cada una junto al maniquí liso sobre cuyo andar se dibujó.</i></p>
 
 ![un carrito de ramen callejero como modelo 3D desde cuatro lados, y esos mismos cuatro lados como sprites en pixel art junto al pequeño personaje en píxeles](docs/pixel-props.es.png)
 
@@ -63,7 +65,7 @@ cada fotograma es la misma persona, y de verdad camina.
 | | das | recibes | aprox. |
 |---|---|---|---|
 | **Un personaje que camina** | una ilustración | un paseo en 8 direcciones, vistas de pie, una sombra por fotograma | **$2.9** (dibujo $2.1 + Tripo $0.75) |
-| **Un personaje que camina, sobre un maniquí 3D** | una descripción y una imagen de tu juego | un andar en 8 orientaciones visto desde arriba (o de lado), dibujado sobre el maniquí 3D de SpriteCast, sin hacerle un modelo 3D propio | **$0.54** ($0.06 el diseño + $0.06 por orientación; en pixel art ~$1.2) |
+| **Un personaje que camina, sobre un maniquí 3D** | una descripción y una imagen de tu juego | un andar en 8 orientaciones visto desde arriba (o de lado), dibujado sobre el maniquí 3D de SpriteCast, sin hacerle un modelo 3D propio | **$0.54** ($0.06 el diseño + $0.06 por orientación) |
 | **Otra acción** | un nombre (Tripo: rápido) o un FBX de Mixamo (más natural) | correr, saltar, cortar, lanzar... en 8 direcciones | **$0.8-1.5** por acción (dibujo $0.7-1.4 + Tripo $0.10; un FBX: gratis) |
 | **Pixel art** | un personaje que camina | sprites de unos 100 px de alto | **$1.35** un paseo en 8 direcciones ($0.075 por hoja) |
 | **Un animal** | una ilustración | un paseo a cuatro patas en 8 direcciones | **$2.8** (dibujo $2.5 + Tripo $0.30) |
@@ -81,7 +83,7 @@ Son las cifras que cada script muestra antes de gastar; las facturas han salido 
 
 ## Lo que puedes hacer
 
-![un guardia del castillo caminando en 8 orientaciones visto desde arriba, cada una junto al maniquí liso sobre cuyo andar se dibujó](docs/mannequin-walk.gif)
+![un guardia del castillo caminando en 8 orientaciones visto desde arriba, cada una junto al maniquí liso sobre cuyo andar se dibujó, cada uno con su sombra](docs/mannequin-walk.gif)
 
 <p align="center"><b><a href="#sin-tripo-un-andar-sobre-el-maniquí-3d-de-spritecast">Sin Tripo</a></b>: un andar en 8 orientaciones dibujado sobre el maniquí 3D de SpriteCast a partir de un diseño, unos $0.55, sin hacer un modelo 3D del personaje.</p>
 
@@ -222,7 +224,7 @@ Más opciones (varios atuendos, el vídeo de vista previa, Meshy, el personaje d
 
 ### Sin Tripo: un andar sobre el maniquí 3D de SpriteCast
 
-![un guardia del castillo caminando en 8 orientaciones visto desde arriba, cada una junto al maniquí liso sobre cuyo andar se dibujó](docs/mannequin-walk.gif)
+![un guardia del castillo caminando en 8 orientaciones visto desde arriba, cada una junto al maniquí liso sobre cuyo andar se dibujó, cada uno con su sombra](docs/mannequin-walk.gif)
 
 SpriteCast trae maniquíes 3D lisos: un hombre, una mujer, un niño y un perro, calvos y grises, con el brazo derecho (en el perro, la pata
 delantera derecha) en rojo y la pierna derecha en amarillo, el brazo izquierdo en azul y la pierna izquierda en verde. `creature.py` renderiza caminando, con la cámara del juego, el que nombra tu descripción (gratis), y el modelo de
@@ -234,22 +236,30 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # gratis: e
 ```
 - `"view": "above"`: 8 orientaciones (o 4) vistas desde arriba, para un juego isométrico o cenital. `"view": "side"` (por defecto): una
   orientación para un juego de scroll lateral ([abajo](#un-juego-de-scroll-lateral-una-orientación-y-monstruos-dibujados-en-2d)).
-- `"pixel": 96`: en pixel art: el maniquí reducido a píxeles de sprite y dibujado encima sobre esa cuadrícula (dos imágenes por orientación).
+- Pixel art: no sobre el maniquí - haz el modelo 3D propio del personaje con Tripo (abajo).
 - El guardia de arriba se dibujó a partir de un solo diseño visto de lado: el mismo hombre en las ocho orientaciones - su capa, sus hebillas
   y sus llaves -, las del norte de espaldas. Cada fotograma trae un ancla (el suelo bajo él) y cuánto avanza en un paso, así que los pies
-  no resbalan.
+  no resbalan - y su **sombra**: la sombra 3D del propio maniquí, renderizada con un sol más grande (4,5°) para que sea nítida a sus
+  pies y se abra suave más lejos - su capa y su pelo, que el maniquí calvo no tiene, quedan dentro de esa suavidad. Es suave porque la forma del
+  personaje no es la del maniquí; para una sombra más nítida que siga al personaje exactamente, haz su propio modelo 3D con Tripo desde el
+  principio - aunque no estamos seguros de que una sombra importe tanto.
+- **El tamaño del sol** (`"sun_disc"`, **4,5° por defecto**): si la silueta del personaje se parece a la del maniquí (ropa ceñida, pelo corto), basta un sol
+  más pequeño - `"sun_disc": 2`, o el 0,27 del sol real - y la sombra sale más nítida. Abajo, una misma sombra en cuatro tamaños: arriba
+  la del maniquí, debajo el guardia con su capa - a 0,27° la sombra es la del maniquí calvo; a 4,5° (por defecto) la capa queda dentro.
 
-<details><summary>en pixel art: el maniquí reducido a píxeles de sprite, y el guardia dibujado sobre él</summary>
+  ![la sombra del mismo fotograma de andar con un sol de 0,27, 2, 4,5 y 8 grados: arriba bajo el maniquí, abajo bajo el guardia con capa - la sombra nítida del sol pequeño es la del maniquí calvo, la de 4,5 grados es lo bastante suave para contener la capa](docs/shadow-sun-sizes.png)
 
-![el maniquí caminando en pixel art, y el guardia dibujado en pixel art sobre sus poses](docs/mannequin-pixel.gif)
+**Cuándo hacer su propio modelo 3D: pixel art.** El maniquí es para sprites pintados - de lado o desde arriba, un arma en la mano, ataques
+de Mixamo. Para pixel art, de lado o desde arriba, haz el modelo 3D propio del personaje con Tripo ([arriba](#personajes-que-caminan)) y
+dibújalo con `pixelart.py` - nuestro juego [Rain Girl](https://sunghwan0112.github.io/rain-girl/) se hizo exactamente así. Reducido a
+píxeles de sprite, el maniquí le deja al modelo de imagen demasiado poco que seguir: lo que sostiene queda en una línea de un píxel (en una
+prueba el 3D levantaba el paraguas hacia delante y tres fotogramas de ocho lo dibujaron colgando), y las piernas de un andar salieron mal.
+
+<details><summary>pixel art hecho sobre el modelo 3D propio del personaje: Rain Girl con su paraguas en cuatro orientaciones</summary>
+
+![Rain Girl caminando en pixel art en cuatro orientaciones vistas desde arriba, con el paraguas en la mano y la sombra de su propio modelo 3D - dibujada sobre su modelo de Tripo, como en el juego](docs/pixel-iso-tripo.gif)
 
 </details>
-
-**Cuándo hacer su propio modelo 3D.** Sobre un maniquí, los andares salen bien, y otros movimientos (un salto, recibir un golpe) casi
-siempre, dibujados como una hoja de momentos. Pero para un personaje que va a llevar un arma y atacar - como Rain Girl blandiendo su
-paraguas - o que necesita muchas acciones (un combo, un clip de Mixamo, el efecto de un golpe), recomendamos hacerlo con Tripo desde el
-principio ([arriba](#personajes-que-caminan)): el rig lleva el objeto en cada fotograma y cada acción sale del movimiento real del mismo modelo, así que se
-mantiene coherente en cada pose, y cada acción nueva es un clip más sobre el mismo rig.
 
 ### Animales de cuatro patas
 
@@ -290,6 +300,7 @@ que haga (recibir un golpe, deshacerse, un salto) como una hoja de cuatro moment
   uno conservó su complexión. Los 8 fotogramas de un lobo de piedra salieron a menos de 3 px del lugar del maniquí.
 - **Una persona.** El diseño se dibuja de pie como está el maniquí, y luego andando sobre sus poses. Un guardia con capa y una
   herbolaria con falda conservaron hebillas, llaves y trenza en los 8 fotogramas.
+- **El pixel art** no se dibuja sobre el maniquí: haz el modelo 3D propio del personaje con Tripo ([por qué](#sin-tripo-un-andar-sobre-el-maniquí-3d-de-spritecast)).
 - **En el juego** el fotograma del andar se lee de la distancia recorrida (`step` px por paso completo), así las patas y los pies
   no resbalan.
 
@@ -303,8 +314,8 @@ que haga (recibir un golpe, deshacerse, un salto) como una hoja de cuatro moment
 
 </details>
 
-Lo que se apoya con las patas hacia los lados (un lagarto, una araña) aún no tiene maniquí: una salamandra salió de pie sobre patas
-de perro.
+Lo que se apoya con las patas hacia los lados ya tiene maniquí: un lagarto (`"mannequin": "lizard"`, ajustado al largo de pata y al
+fondo de cuerpo del diseño, como el perro). Las ocho patas de una araña, todavía no.
 
 **¿Un maniquí o su propio modelo 3D?** Como con cualquier personaje: [cuándo hacer su propio modelo 3D](#sin-tripo-un-andar-sobre-el-maniquí-3d-de-spritecast).
 Detalles: [reference/creature.md](skills/spritecast/reference/creature.md).

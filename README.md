@@ -19,7 +19,9 @@ A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses betwee
 
 <p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look: one design, a walk and Mixamo's wave, on the woman mannequin.</i></p>
 
-<p align="center">Mannequins today: a man, a woman, a boy, a girl, a child, and a four-legged animal fitted to any build. <b>More kinds are coming, one by one.</b></p>
+<p align="center"><img src="docs/lizard-walk.gif" alt="A plain grey lizard mannequin with coloured legs walking across a sunny meadow, a monitor lizard drawn on it following behind" width="100%"><br><i><b>New in 0.33: a lizard.</b> Legs out to the sides, a long tail, its body swaying in an S - fitted to the design (here a monitor lizard: legs x1.2, body x1.16).</i></p>
+
+<p align="center">Mannequins today: a man, a woman, a boy, a girl, a child, a four-legged animal fitted to any build, and a lizard. <b>More kinds are coming, one by one.</b></p>
 
 <p align="center">
 <a href="#what-you-can-make">What you can make</a> ·
@@ -33,9 +35,9 @@ A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses betwee
 <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-![GPT alone: one direction, the same leg always in front, no shadow. SpriteCast: the same character walking in eight directions on the game's floor, each with its shadow; a row of actions from the same 3D, the swing throwing water; as pixel art; and for a side-scroller, a boar, a stag, a guard and a herbalist each walking beside the mannequin it was drawn on](docs/hero.gif)
+![GPT alone: one direction, the same leg always in front, no shadow. SpriteCast: the same character walking in eight directions on the game's floor, each with its shadow; a row of actions from the same 3D, the swing throwing water; as pixel art; and for a side-scroller, a stone wolf, a stag, a guard, a herbalist, the heroine and a lizard each walking beside the mannequin it was drawn on](docs/hero.gif)
 
-<p align="center"><i>The same image model, the same character sheet. Left: GPT asked for a walk, as it came out. Right: what the 3D adds.<br>Bottom: a side-scroller's creatures and people, each beside the plain mannequin whose walk it was drawn on.</i></p>
+<p align="center"><i>The same image model, the same character sheet. Left: GPT asked for a walk, as it came out. Right: what the 3D adds.<br>Bottom: a side-scroller's creatures and people - the heroine too - each beside the plain mannequin whose walk it was drawn on.</i></p>
 
 ```
 claude plugin marketplace add Sunghwan0112/spritecast
@@ -59,7 +61,7 @@ every frame is the same person, and she actually walks.
 | | you give | you get | about |
 |---|---|---|---|
 | **A walking character** | one illustration | a walk in 8 facings, standing views, a shadow per frame | **$2.9** (drawing $2.1 + Tripo $0.75) |
-| **A walking character on a 3D mannequin** | a description and a picture from your game | a walk in 8 facings seen from above (or a side view), drawn over SpriteCast's own 3D mannequin - no 3D model made of it | **$0.54** ($0.06 the design + $0.06 a facing; as pixel art ~$1.2) |
+| **A walking character on a 3D mannequin** | a description and a picture from your game | a walk in 8 facings seen from above (or a side view), drawn over SpriteCast's own 3D mannequin - no 3D model made of it | **$0.54** ($0.06 the design + $0.06 a facing) |
 | **Another action** | a name (Tripo: quick), or a Mixamo FBX (more natural) | run, jump, slash, throw... in 8 facings | **$0.8-1.5** an action (drawing $0.7-1.4 + Tripo $0.10; an FBX: free) |
 | **Pixel art** | a character that walks | pixel sprites about 100 px tall | **$1.35** a walk in 8 facings ($0.075 a sheet) |
 | **An animal** | one illustration | a four-legged walk in 8 facings | **$2.8** (drawing $2.5 + Tripo $0.30) |
@@ -77,7 +79,7 @@ These are the figures each script prints before it spends; the bills have come i
 
 ## What you can make
 
-![a castle guard walking in 8 facings seen from above, each beside the plain mannequin whose walk he was drawn on](docs/mannequin-walk.gif)
+![a castle guard walking in 8 facings seen from above, each beside the plain mannequin whose walk he was drawn on, each with its shadow](docs/mannequin-walk.gif)
 
 <p align="center"><b><a href="#no-tripo-a-walk-on-spritecasts-3d-mannequin">No Tripo</a></b>: a walk in 8 facings drawn over SpriteCast's own 3D mannequin, from one design - about $0.55, with no 3D model made of the character.</p>
 
@@ -168,7 +170,7 @@ water before the forest burns.</i></p>
 
 ### The Castle Wall: a side-scroller
 
-<p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><img src="docs/castle-wall-play.gif" alt="The Castle Wall: the rain girl at the castle gate with a guard and a herbalist, a stone wolf on the wall-walk, a storm cloud over a wooden ledge, rain" width="100%"></a></p>
+<p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><img src="docs/castle-wall-play.gif" alt="The Castle Wall: the rain girl cuts a puddle twice at the castle gate, levels up to 5 and puts on a knight's armour, then walks on and cuts again - a guard and a herbalist by the gate, a stone wolf on the wall-walk, rain" width="100%"></a></p>
 
 <p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><b>▶ Play it in your browser</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sunghwan0112/rain-girl-castle-wall">the game's code, and how each picture was made</a><br>No install, no account.</p>
 
@@ -215,7 +217,7 @@ More options (several outfits, the preview video, Meshy, the example character w
 
 ### No Tripo: a walk on SpriteCast's 3D mannequin
 
-![a castle guard walking in 8 facings seen from above, each beside the plain mannequin whose walk he was drawn on](docs/mannequin-walk.gif)
+![a castle guard walking in 8 facings seen from above, each beside the plain mannequin whose walk he was drawn on, each with its shadow](docs/mannequin-walk.gif)
 
 SpriteCast comes with plain 3D mannequins - a man, a woman, a child and a dog: bald and grey, every limb its own colour: the right arm (a dog's right fore leg) red and the right leg yellow, the left arm blue and the left leg green.
 `creature.py` renders the one your description names walking, with the game's camera (free), and the image model draws your
@@ -227,22 +229,30 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # free: the
 ```
 - `"view": "above"`: 8 facings (or 4) seen from above, for an isometric or top-down game. `"view": "side"` (the default): one facing
   for a side-scroller ([below](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d)).
-- `"pixel": 96`: as pixel art - the mannequin reduced to sprite pixels and drawn over on that grid (two pictures a facing).
+- Pixel art: not on the mannequin - make the character's own 3D model with Tripo (below).
 - The guard above was drawn from one design seen from the side: the same man in all eight facings - his cloak, buckles and keys -
   the north ones from behind. Each frame comes with an anchor (the ground under him) and how far a step carries him, so the feet do
-  not slide.
+  not slide - and its **shadow**: the mannequin's own 3D shadow, rendered from a bigger sun (4.5°) so it is sharp at his feet and
+  spreads soft further out - his cloak and hair, not on the bald mannequin, sit inside its softness. It is soft because the character's
+  shape is not the mannequin's; for a sharper shadow that follows the character exactly, make its own 3D model with Tripo from the start -
+  though we are not sure a shadow matters that much.
+- **The sun's size** (`"sun_disc"`, **4.5° by default**): if the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller
+  sun is fine - `"sun_disc": 2`, or the real sun's 0.27 - and gives a sharper shadow. Below, one shadow at four sizes: on top the
+  mannequin's own, under it the guard in his cloak - at 0.27° the shadow is the bald mannequin's; at 4.5° (the default) the cloak sits inside it.
 
-<details><summary>as pixel art: the mannequin reduced to sprite pixels, and the guard drawn on it</summary>
+  ![the same walking frame's shadow from a sun 0.27, 2, 4.5 and 8 degrees wide: on top under the mannequin, below under the guard in his cloak - the small sun's sharp shadow shows the bald mannequin, the 4.5-degree one is soft enough to hold the cloak](docs/shadow-sun-sizes.png)
 
-![the mannequin walking as pixel art, and the guard drawn as pixel art on its poses](docs/mannequin-pixel.gif)
+**When to make its own 3D model instead: pixel art.** The mannequin is for painted sprites - from the side or from above, a weapon in the
+hand, Mixamo attacks. For pixel art, from the side or from above, make the character's own 3D model with Tripo ([above](#walking-characters))
+and draw it with `pixelart.py` - our [Rain Girl](https://sunghwan0112.github.io/rain-girl/) game was made exactly this way. Shrunk to sprite
+pixels, the mannequin leaves the image model too little to follow: what it holds is a line one pixel wide (in a test the 3D swung the
+umbrella forward and three frames of eight drew it hanging down), and a walk's legs came out wrong.
+
+<details><summary>pixel art made over the character's own 3D model: Rain Girl with her umbrella in four facings</summary>
+
+![Rain Girl walking as pixel art in four facings seen from above, her umbrella in her hand and her shadow cast from her own 3D model - drawn over her Tripo model, as in the game](docs/pixel-iso-tripo.gif)
 
 </details>
-
-**When to make its own 3D model instead.** On a mannequin, walks come out well, and other moves (a jump, being struck) mostly do,
-drawn as a sheet of moments. But for a character that will hold a weapon and attack - like Rain Girl swinging her umbrella - or that
-needs many actions (a combo, a Mixamo clip, a swing's effect), we recommend making it with Tripo from the start
-([above](#walking-characters)): the rig carries the held thing in every frame and every action comes from the same model's real
-motion, so it stays consistent in every pose, and each new action is one more clip on the same rig.
 
 ### Four-legged animals
 
@@ -283,6 +293,7 @@ words. About $0.06 a picture.
   frames came out within 3 px of the mannequin's places.
 - **A person.** The design is drawn standing as the mannequin stands, then walking on its poses. A cloaked guard and a herbalist
   in a skirt kept their buckles, keys and braid through all 8 frames.
+- **Pixel art** is not drawn on the mannequin: make the character's own 3D model with Tripo ([why](#no-tripo-a-walk-on-spritecasts-3d-mannequin)).
 - **In the game** the walk's frame is read off the distance walked (`step` px a whole step), so paws and feet do not slide.
 
 <details><summary>a boar and a stag: the design, the walk drawn on the dog as it was, and on the dog given their proportions</summary>
@@ -295,7 +306,8 @@ words. About $0.06 a picture.
 
 </details>
 
-What stands with its legs out to the sides (a lizard, a spider) has no mannequin yet: a salamander came out standing on dog legs.
+What stands with its legs out to the sides has a mannequin now: a lizard (`"mannequin": "lizard"`, fitted to the design's leg length
+and body depth as the dog is). A spider's eight legs, not yet.
 
 **A mannequin or its own 3D model?** As for any character: [when to make its own 3D model](#no-tripo-a-walk-on-spritecasts-3d-mannequin).
 Details: [reference/creature.md](skills/spritecast/reference/creature.md).

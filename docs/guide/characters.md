@@ -65,22 +65,30 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # free: the
 ```
 - `"view": "above"`: 8 facings (or 4) seen from above, for an isometric or top-down game. `"view": "side"` (the default): one facing
   for a side-scroller ([below](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d)).
-- `"pixel": 96`: as pixel art - the mannequin reduced to sprite pixels and drawn over on that grid (two pictures a facing).
+- Pixel art: not on the mannequin - make the character's own 3D model with Tripo (below).
 - The guard above was drawn from one design seen from the side: the same man in all eight facings - his cloak, buckles and keys -
   the north ones from behind. Each frame comes with an anchor (the ground under him) and how far a step carries him, so the feet do
-  not slide.
+  not slide - and its **shadow**: the mannequin's own 3D shadow, rendered from a bigger sun (4.5°) so it is sharp at his feet and
+  spreads soft further out - his cloak and hair, not on the bald mannequin, sit inside its softness. It is soft because the character's
+  shape is not the mannequin's; for a sharper shadow that follows the character exactly, make its own 3D model with Tripo from the start -
+  though we are not sure a shadow matters that much.
+- **The sun's size** (`"sun_disc"`, **4.5° by default**): if the character's silhouette is close to the mannequin's (fitted clothes, short hair), a smaller
+  sun is fine - `"sun_disc": 2`, or the real sun's 0.27 - and gives a sharper shadow. Below, one shadow at four sizes: on top the
+  mannequin's own, under it the guard in his cloak - at 0.27° the shadow is the bald mannequin's; at 4.5° (the default) the cloak sits inside it.
 
-<details><summary>as pixel art: the mannequin reduced to sprite pixels, and the guard drawn on it</summary>
+  ![the same walking frame's shadow from a sun 0.27, 2, 4.5 and 8 degrees wide: on top under the mannequin, below under the guard in his cloak - the small sun's sharp shadow shows the bald mannequin, the 4.5-degree one is soft enough to hold the cloak](../shadow-sun-sizes.png)
 
-![the mannequin walking as pixel art, and the guard drawn as pixel art on its poses](../mannequin-pixel.gif)
+**When to make its own 3D model instead: pixel art.** The mannequin is for painted sprites - from the side or from above, a weapon in the
+hand, Mixamo attacks. For pixel art, from the side or from above, make the character's own 3D model with Tripo ([above](#walking-characters))
+and draw it with `pixelart.py` - our [Rain Girl](https://sunghwan0112.github.io/rain-girl/) game was made exactly this way. Shrunk to sprite
+pixels, the mannequin leaves the image model too little to follow: what it holds is a line one pixel wide (in a test the 3D swung the
+umbrella forward and three frames of eight drew it hanging down), and a walk's legs came out wrong.
+
+<details><summary>pixel art made over the character's own 3D model: Rain Girl with her umbrella in four facings</summary>
+
+![Rain Girl walking as pixel art in four facings seen from above, her umbrella in her hand and her shadow cast from her own 3D model - drawn over her Tripo model, as in the game](../pixel-iso-tripo.gif)
 
 </details>
-
-**When to make its own 3D model instead.** On a mannequin, walks come out well, and other moves (a jump, being struck) mostly do,
-drawn as a sheet of moments. But for a character that will hold a weapon and attack - like Rain Girl swinging her umbrella - or that
-needs many actions (a combo, a Mixamo clip, a swing's effect), we recommend making it with Tripo from the start
-([above](#walking-characters)): the rig carries the held thing in every frame and every action comes from the same model's real
-motion, so it stays consistent in every pose, and each new action is one more clip on the same rig.
 
 ## Four-legged animals
 
@@ -127,6 +135,7 @@ words. About $0.06 a picture.
   frames came out within 3 px of the mannequin's places.
 - **A person.** The design is drawn standing as the mannequin stands, then walking on its poses. A cloaked guard and a herbalist
   in a skirt kept their buckles, keys and braid through all 8 frames.
+- **Pixel art** is not drawn on the mannequin: make the character's own 3D model with Tripo ([why](#no-tripo-a-walk-on-spritecasts-3d-mannequin)).
 - **In the game** the walk's frame is read off the distance walked (`step` px a whole step), so paws and feet do not slide.
 
 <details><summary>a boar and a stag: the design, the walk drawn on the dog as it was, and on the dog given their proportions</summary>
@@ -139,9 +148,8 @@ words. About $0.06 a picture.
 
 </details>
 
-What stands with its legs out to the sides (a lizard, a spider) has no mannequin yet: a salamander came out standing on dog legs.
-**A mannequin or its own 3D model?** As for any character: [when to make its own 3D model](#no-tripo-a-walk-on-spritecasts-3d-mannequin). Details:
-[reference/creature.md](../../skills/spritecast/reference/creature.md).
+What stands with its legs out to the sides has a mannequin now: a lizard (`"mannequin": "lizard"`, fitted to the design's leg length
+and body depth as the dog is). A spider's eight legs, not yet.
 
 ## More actions: run, jump, slash
 
