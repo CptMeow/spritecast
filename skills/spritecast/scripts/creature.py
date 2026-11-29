@@ -340,7 +340,10 @@ def render_once(spec, text, copied=False):
     """the mannequin rendered (charpipe.py render: ~5 minutes for eight facings) - unless its renders are there already, made from this same mannequin.json and rig
     (the guides laid out again for other "frames"... no: those change the json. For another "pixel", "mirror", "facings" or "height" nothing is rendered again)"""
     rj = spec.parent / 'mannequin/render/render.json'
-    if not copied and spec.exists() and spec.read_text() == text and rj.exists() and rj.stat().st_mtime > spec.stat().st_mtime:
+    # (and not older than the renderer: an update that changes how a mannequin is rendered - its eyes in 0.32, its shadow's sun in 0.33 - renders
+    # it anew; by the spec alone the README's stag, wolf and herbalist kept the eyeless renders of the day before - the user: "the woman has no eyes")
+    made_by = max((HERE / f).stat().st_mtime for f in ('render_char.html', 'charpipe.py'))
+    if not copied and spec.exists() and spec.read_text() == text and rj.exists() and rj.stat().st_mtime > max(spec.stat().st_mtime, made_by):
         print('mannequin: its renders are there, of this same mannequin - not rendered again (delete mannequin/render to render it anew)'); return ''
     spec.write_text(text); return charpipe_render(spec)
 
@@ -681,7 +684,7 @@ def cut_walk(s, d):
     if hc: say_held('walk', hc, '`walk --again`'); HELD['east'] = hc
     if s['person']:
         ims, hk = even_heads([f for f, _ in fr]); fr = [(f, f.getbbox()) for f in ims]
-        if max(hk) - min(hk) > 0.02: print(f'  heads evened - each made {[round(c, 2) for c in hk]} times as big')
+        if max(hk) - min(hk) > 0.02: print(f'  heads evened - each made {[round(float(c), 2) for c in hk]} times as big')
     if moved:
         print(f'  each frame moved across to put its head over the mannequin\'s: {moved} px')
         if max(moved) - min(moved) > 40 or max(map(abs, moved)) >= P:
@@ -1027,7 +1030,7 @@ def cut_above(s, d, info, got):
         rowk[x] = [ratio[x] / rr[row[i]] if abs(ratio[x] / rr[row[i]] - 1) > 0.02 else 1.0 for i in range(n)]
         if s['person']:
             fs, hk = even_heads(fs, rowk[x]); out[x] = [(f, (gx + P, gy + P)) for f in fs]
-            if max(hk) - min(hk) > 0.02: print(f'  {x}: heads evened - each made {[round(c, 2) for c in hk]} times as big')
+            if max(hk) - min(hk) > 0.02: print(f'  {x}: heads evened - each made {[round(float(c), 2) for c in hk]} times as big')
         print(f'  {x}: moved {mv} px (across: the head over the mannequin\'s; down: the nearer foot on its); {ratio[x]:.2f}x the mannequin\'s height'
               + (f'; rows drawn {", ".join(f"{v / ratio[x]:.2f}" for _, v in sorted(rr.items()))}x that - each brought to it' if any(k != 1.0 for k in rowk[x]) else ''))
         low_overlap(s, x, iou, f'`walk --only {x} --again`')

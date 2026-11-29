@@ -922,12 +922,15 @@ function plainEyes() {
   // the skin's depth along `axis` (0: forward, 2: across, by `sd`) at (b, c) or (a, b): the outermost point near it, the window widened till it has some
   const skin = (k, x, y, ix, iy, s, hw) => { for (const w of [0.03, 0.05, 0.08]) { const near = P.filter((p) => Math.abs(p[ix] - x) < w * hw && Math.abs(p[iy] - y) < w * hw);
     if (near.length > 2) return near.reduce((m, p) => Math.max(m, s * p[k]), -1e9) * s; } return null; };
-  if (!person) {          // halfway from the back of the head to the nose, two thirds of the way up the head there, on its side
+  if (!person) {          // halfway from the back of the head to the nose, about two thirds of the way up the head there, on its side
     let a0 = 1e9, a1 = -1e9; for (const p of P) { a0 = Math.min(a0, p[0]); a1 = Math.max(a1, p[0]); }
     const L = a1 - a0, ae = a0 + 0.5 * L, sl = P.filter((p) => Math.abs(p[0] - ae) < 0.06 * L);
     let lo = 1e9, hi = -1e9; for (const p of sl) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
-    const be = lo + 0.68 * (hi - lo), R = 0.15 * (hi - lo);
-    for (const sd of [-1, 1]) { const c = skin(2, ae, be, 0, 1, sd, hi - lo); if (c !== null) eye(R, ae, be, c, [ae, (lo + hi) / 2, 0]); }
+    // small and round (the user: the wolf's eye "looks wrong", the stag's a slanted black smear): sized by the head's LENGTH, which a fit does not
+    // stretch - by its height a stag's head, stretched up with its neck, got an eye twice as big - and facing straight out to the side (from the
+    // slice's middle at the eye's own height), so seen from the side it is a dot, not a disc tipped up into a streak
+    const be = lo + 0.62 * (hi - lo), R = Math.min(0.05 * L, 0.1 * (hi - lo));
+    for (const sd of [-1, 1]) { const c = skin(2, ae, be, 0, 1, sd, hi - lo); if (c !== null) eye(R, ae, be, c, [ae, be, 0]); }
     H.userData.eyes = true; root.updateMatrixWorld(true); return;
   }
   let b0 = 1e9, b1 = -1e9; for (const p of P) { b0 = Math.min(b0, p[1]); b1 = Math.max(b1, p[1]); }

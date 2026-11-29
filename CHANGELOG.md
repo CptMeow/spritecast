@@ -3,6 +3,18 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.33.1 — 2026-11-29 — eyes on every mannequin, again
+
+- **A mannequin rendered anew when SpriteCast's renderer changes** *(feedback)* *(the user: "the woman in the README has no eyes - the animals
+  neither")*: `creature.py mannequin` kept its renders while the spec was the same, so an update to how a mannequin is rendered - the eyes in
+  0.32, the shadow's sun in 0.33 - never reached a character made before it; the README's stag, wolf and herbalist walked on eyeless renders.
+  Renders older than `render_char.html` or `charpipe.py` are now made again (free, a few minutes).
+- **An animal's eyes small and round** *(feedback)* *(the user: the wolf's eye "looks wrong")*: sized by the head's LENGTH, which a fit does not
+  stretch - by its height the stag's head, stretched up with its neck, got an eye twice as big - and facing straight out to the side, so seen
+  from the side it is a dot, not a disc tipped up into a black streak.
+- `cut` prints the heads' factors as plain numbers (`1.01`, not `np.float64(1.01)`).
+- README: the first picture's side-scroller row and the man and woman mannequins drawn again, every mannequin with its eyes.
+
 ## 0.33.0 — 2026-11-29 — a lizard mannequin
 
 - **A lizard** (`"mannequin": "lizard"`) for what stands with its legs out to the sides - a lizard, a newt, a crocodile *(the user: "more
