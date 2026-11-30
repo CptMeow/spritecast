@@ -3,6 +3,13 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.6 — 2026-11-30 — the editor in the README
+
+- README: the anime woman's GIF made again over the sunny meadow, with the wave in the frames and order picked in `bodyedit.py`; under it, a few
+  lines on the editor *(the user: "an image model can give a frame that is off - take frames out and add them, and watch; most of the time
+  nothing is wrong, but you check the quality by eye and save money")* and a screenshot of it on the walk (docs/bodyedit.png), in all six languages.
+- `bodyedit.py`: its title in the six languages too.
+
 ## 0.34.5 — 2026-11-30 — a plain eraser, zoom, and the play order
 
 - **`bodyedit.py`: a plain eraser** *(the user: "an eraser too, in sizes")* - round, 1-40 px, dragged over what to take out, its circle shown
