@@ -193,7 +193,7 @@ stick 0.9 % of the height into the leg in its fourth frame: turned 6°, 0.9 % cl
   drawn from the design alone, a hello turned its head away from the turn before it.
 - **What `cut` sets right** (`"body_fix"`, true by default; "feet", false - see "Proportions by hand" below): each frame's feet on the
   mannequin's; a still-legged move's feet kept in their place; the heads sized to the move next to them, the arms left out of the measure; the
-  height kept; a still-legged move stretched joint to joint to the move before it.
+  height kept.
 - `"air": true` (off the ground: the clip's own height kept - a jump), `"in_place": true` (a climb not carried up), `"face": "away"` (seen from
   behind: a ladder - the prompt says so), `"loop": true`, `"hold": "back"` (the stick slung across the back, both hands free) or `false`,
   `"frame_words": {"1": "..."}` (a frame's own words), `"trail": "water"` (the swing's trail, rendered alone from the stick's path ->
@@ -327,8 +327,8 @@ takes the last off; one frame, or every frame of the move.
 every new `cut` again (made with the room over the head the cut had - moved with it if that changes). The moves' carry: `out/moves.json`.
 
 **`"body_fix"`** in the spec - what `cut` sets right by itself before that: `true` (default) the heads sized to the move next to them, the
-height kept, a move whose legs stand still stretched joint to joint to the one before it (each frame's own drawing, from the mannequin's
-shoulders to its waist and from its waist to the ground, its rows paired with the move before's) and its feet kept in their place;
+height kept, and the feet of a move whose legs stand still kept in their place (the body below the head as drawn - lengthening it joint
+to joint to the move before was taken out in 0.34.8: it looked worse than the drawing; set a length by hand in `bodyedit.py`);
 `"feet"` only the feet of a move whose legs stand still (on the ground, in their place) - the rest left to `bodyedit.py`; `false` the cut
 as drawn. A person's frames have 8 % of room over the head either way.
 

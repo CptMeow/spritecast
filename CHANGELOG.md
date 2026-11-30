@@ -3,6 +3,13 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.8 — 2026-11-30 — the body as drawn
+
+- `cut` no longer lengthens a still-legged move joint to joint to the move before it (shoulders to waist, waist to ground) *(the user, after
+  the anime woman cut four ways - all the fixes, all but this one, none, set by hand: "this never worked well - take it out of the skill")*.
+  The rest of `"body_fix"` stays the default: the heads evened and sized to the move next to them, the height kept, a standing move's feet
+  kept in their place. A length that is off is set by hand in `bodyedit.py`.
+
 ## 0.34.7 — 2026-11-30 — the long play keeps going
 
 - Fixed in `bodyedit.py` *(the user: "I took a stop frame out and the walk below stopped playing")*: taking a frame out made the long play

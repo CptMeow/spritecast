@@ -1667,7 +1667,7 @@ def cut_action(s, d, name):
     # ("body_fix": false - the cut as it was before any of the body's fixes, the proportions set by hand with bodyedit.py; "feet" - only the feet of a
     #  move whose legs stand still: on the ground and kept in their place; a stop's and a turn's left as drawn)
     bf = s.get('body_fix', True); fix = bf is True; feet = bf in (True, 'feet')
-    still_feet = bool(s['person'] and feet and legs_still(d, name)); still = still_feet and fix; hips_y, dys = [None] * n, [0] * n
+    still_feet = bool(s['person'] and feet and legs_still(d, name)); dys = [0] * n
     for gi, idx in enumerate(SH):          # (two sheets: the even frames and those between them, back into one move)
       src = sheet_file(d, name, 'drawn', gi)
       if not src.exists(): sys.exit(f'cut: {src.name} is not drawn - `action {name}` (PAID) draws it')
@@ -1679,18 +1679,6 @@ def cut_action(s, d, name):
         # height (a hello drawn 3-4 px off the ground stood up off it after the turn, which stood on it: the user saw her shrink)
         gy_, my_ = np.nonzero(gm.any(1))[0], np.nonzero(m.any(1))[0]; dy = int(np.clip(gy_.max() - my_.max(), -0.04 * np.ptp(gy_), 0.04 * np.ptp(gy_))) if (fix or still_feet) and len(gy_) and len(my_) else 0
         w.paste(cut_out(c, m), (P + dx, dy)); fr[j] = w; dys[j] = dy
-        gl = np.asarray(guide.crop((cx, cy, cx + cw, cy + ch))).astype(int); lg = ((gl[..., 0] > 180) & (gl[..., 1] > 150) & (gl[..., 2] < 120)) | ((gl[..., 1] > gl[..., 0] + 40) & (gl[..., 1] > gl[..., 2] + 10))
-        # (from the mannequin's NECK - the top of its left arm, blue, the shoulder - so the body from the neck to the waist is matched too: started at the
-        #  hips, the user saw the waist-to-calf proportion change; started at the waist, the neck-to-waist; without a blue arm, a quarter of the legs'
-        #  length over the hips: the waist)
-        bl = (gl[..., 2] > gl[..., 0] + 60) & (gl[..., 2] > gl[..., 1] + 25)
-        if lg.any():
-            # (the waist: where the legs' colours begin - they fade up over the belly to it; a quarter of the legs over that, as first taken, was the
-            #  chest, and the shoulders-to-waist piece came out 15 px long and was skipped)
-            ly = np.nonzero(lg.any(1))[0]; waist = int(ly.min())
-            neck = int(np.nonzero(bl.any(1))[0].min()) if bl.any() and np.nonzero(bl.any(1))[0].min() < waist else None
-            hips_y[j] = (neck, waist)
-        else: hips_y[j] = None
         gq = np.asarray(guide.crop((cx, cy, cx + cw, cy + ch))).astype(int); am = Image.new('L', (cw + 2 * P, ch), 0)          # (its arms - red and blue - where the mannequin has them)
         am.paste(Image.fromarray((((gq[..., 0] > gq[..., 1] + 60) & (gq[..., 0] > gq[..., 2] + 60)) | ((gq[..., 2] > gq[..., 0] + 60) & (gq[..., 2] > gq[..., 1] + 25))).astype(np.uint8) * 255), (P, 0)); arms[j] = am
         m2 = np.asarray(w)[:, P:P + cw, 3] > 128; ov[j] = round(float((m2 & gm).sum() / max(1, (m2 | gm).sum())), 2)
@@ -1767,7 +1755,6 @@ def cut_action(s, d, name):
         if any(abs(v - 1) > 0.004 for v in r_):
             cs = [stretch_up(c, v, ay_) if abs(v - 1) > 0.004 else c for c, v in zip(cs, r_)]
             print(f'  {name}: each frame its height again after the heads - stretched up {[round(v, 3) for v in r_]} times')
-    if still and fix: cs = one_lower_body(s, d, name, cs, ams if s['person'] else None, [None if hy is None else tuple(None if v is None else (v - Y0) * G + TOP for v in hy) for hy in hips_y], (root - X0) * G, (info['ground'] - Y0) * G + TOP)
     # ("take": [k, ...] - only those of the drawn frames kept, in that order: the user, "the stop's frames halved" - fewer frames, nothing drawn again)
     tk = s['actions'][name].get('take')
     if tk:
@@ -1801,95 +1788,6 @@ def feet_mid(m):
     if not len(ys): return float('nan')
     band = m[max(ys[0], ys[-1] - max(2, round(0.04 * np.ptp(ys)))):ys[-1] + 1]; xs = np.nonzero(band.any(0))[0]; return (xs[0] + xs[-1]) / 2
 
-
-def warp_lower(c, ref, y0, y1, c_arms=None, ref_arms=None, ease=0.08, carry_top=False):
-    """c's rows from y0 (the neck, or the waist) to y1 (the ground) moved up or down to where ref has the same rows: each row described by how wide
-    the figure is there, its left and right edges and its colour (the arms left out); the two runs of rows paired by dynamic time warping (a row may
-    stretch over a few, within 12 % of the length), the pairing smoothed, c resampled along it. `carry_top`: everything over y0 - the head - moved,
-    not stretched, so its top stands where ref's head's top stands, and the stretch below it begins from there. The columns: untouched"""
-    A, R = np.asarray(c).astype(float), np.asarray(ref).astype(float); H = A.shape[0]; y1 = min(y1, H - 1)
-    if y1 - y0 < 20: return c
-    def top_of(X, arms):
-        al = X[..., 3] > 128
-        if arms is not None: al = al & ~ndimage.binary_dilation(arms, iterations=3)
-        ys = np.nonzero(al.any(1))[0]; return int(ys[0]) if len(ys) else None
-    dv = 0
-    def feats(X, arms, a, b):
-        al = X[a:b + 1, :, 3] > 128
-        if arms is not None: al &= ~ndimage.binary_dilation(arms, iterations=3)[a:b + 1]
-        n_ = al.sum(1).astype(float); W = X.shape[1]
-        left = np.array([np.argmax(r) if r.any() else W / 2 for r in al], float); right = np.array([W - 1 - np.argmax(r[::-1]) if r.any() else W / 2 for r in al], float)
-        col = np.array([X[a + i, al[i], :3].mean(0) if al[i].any() else (255, 255, 255) for i in range(len(al))]) / 255
-        return np.column_stack([n_ / 120, left / 120, right / 120, col * 2])
-    if carry_top:
-        # (THE SHOULDERS ON THE SHOULDERS - the user: "the shoulder line to the waist": the shoulder line is put where the move before has it by the
-        #  head's top - the arms left out - over it, the head and shoulders moved as one; searched for by the rows' look around the shoulders, it went
-        #  astray among the hair over them, 7 px either way)
-        tc, tr = top_of(A, c_arms), top_of(R, ref_arms)
-        if tc is not None and tr is not None and abs(tc - tr) <= 0.06 * (y1 - tr): dv = tc - tr
-    c0 = y0 + dv
-    fr, fa = feats(R, ref_arms, y0, y1), feats(A, c_arms, c0, y1); Lr, La = len(fr), len(fa)
-    band = max(4, round(0.12 * Lr)); cost = np.full((Lr + 1, La + 1), np.inf); cost[0, 0] = 0
-    for i in range(1, Lr + 1):
-        jc = i * (La - 1) / max(1, Lr - 1); lo, hi = max(1, int(jc) - band), min(La, int(jc) + band + 1); dd = np.abs(fr[i - 1][None] - fa[lo - 1:hi]).sum(1)
-        for j in range(lo, hi + 1): cost[i, j] = dd[j - lo] + min(cost[i - 1, j - 1], cost[i - 1, j] + 0.05, cost[i, j - 1] + 0.05)
-    i, j, path = Lr, La, []
-    while i > 0 and j > 0:
-        path.append((i - 1, j - 1)); k = np.argmin([cost[i - 1, j - 1], cost[i - 1, j], cost[i, j - 1]]); i, j = (i - 1, j - 1) if k == 0 else (i - 1, j) if k == 1 else (i, j - 1)
-    m = np.full(Lr, -1.0)
-    for r_, a_ in path: m[r_] = a_ if m[r_] < 0 else (m[r_] + a_) / 2          # (ref row -> c row, counted from c0)
-    m[m < 0] = 0
-    m = np.maximum.accumulate(ndimage.gaussian_filter1d(m, max(2.0, 0.03 * Lr))); m[0], m[-1] = 0, La - 1          # (smooth, never going back, both ends held)
-    # (no shift at the start, coming in over the first part: started at once, the skirt's folds bent there in a line across)
-    if ease and not carry_top: rr = np.clip(np.arange(Lr) / max(1, ease * Lr), 0, 1); rr = rr * rr * (3 - 2 * rr); m = np.arange(Lr) * (La - 1) / max(1, Lr - 1) * (1 - rr) + m * rr
-    out = A.copy(); src = c0 + m; lo_ = np.clip(np.floor(src).astype(int), 0, H - 1); fr_ = (src - np.floor(src))[:, None, None]; hi_ = np.minimum(lo_ + 1, H - 1)
-    out[y0:y1 + 1] = A[lo_] * (1 - fr_) + A[hi_] * fr_
-    if carry_top and dv:          # (the head moved as the neck is)
-        top = np.zeros_like(A[:y0])
-        for y in range(y0):
-            if 0 <= y + dv < H: top[y] = A[y + dv]
-        out[:y0] = top
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-
-
-def one_lower_body(s, d, name, cs, ams, hips, ax, ay):
-    """STANDING STILL, ONE LENGTH OF SKIRT AND LEGS (the user: "the length below the calves changes as she waves"): a move whose legs do not move
-    has each frame's lower body - below the mannequin's hips - stretched to the frame it starts from (the last of the move before it: "between"
-    [x:end, ...], "still" {"from": x:end}, cut already), on its feet. The hello's hem had stood 6 px over the wave's. → the frames"""
-    a_ = s['actions'][name]; x = ((a_.get('between') or [None])[0] or (a_.get('still') or {}).get('from') or '').partition('@')[0]
-    x, _, at = x.partition(':')
-    if x not in s['actions']: return cs
-    try:
-        j = json.loads((d / 'out/creature.json').read_text())[x]; w, h = j['cell']; k = j['n'] - 1 if at == 'end' else 0
-        ref = Image.open(d / f'out/{x}.png').convert('RGBA').crop((k * w, 0, (k + 1) * w, h)); rax, ray = j['anchor']
-        ra = Image.open(d / f'{x}-arms.png').convert('L').crop((k * w, 0, (k + 1) * w, h)) if (d / f'{x}-arms.png').exists() else None
-    except (OSError, KeyError, ValueError): return cs
-    out = []
-    for i, c in enumerate(cs):
-        hy = hips[i]
-        if hy is None: out.append(c); continue
-        base = Image.new('RGBA', c.size, (0, 0, 0, 0)); base.paste(ref, (round(ax - rax + 2), round(ay - ray + 2)), ref)          # (a strip's cells start 2 px in)
-        rarm = Image.new('L', c.size, 0)
-        if ra is not None: rarm.paste(ra, (round(ax - rax + 2), round(ay - ray + 2)))
-        # (this frame moved over the borrowed feet - where the move before it left them: the turn's last frame stood 6 px off the mannequin's feet, and
-        #  the hello put on them stepped aside as it began)
-        sx = feet_mid(np.asarray(base)[..., 3] > 128) - feet_mid(np.asarray(c)[..., 3] > 128)
-        if sx == sx and abs(sx) >= 1: c2 = Image.new('RGBA', c.size, (0, 0, 0, 0)); c2.paste(c, (round(sx), 0), c); c = c2
-        if ams is not None and sx == sx and abs(sx) >= 1: m2 = Image.new('L', ams[i].size, 0); m2.paste(ams[i], (round(sx), 0)); ams[i] = m2
-        # EACH FRAME'S OWN LOWER BODY, STRETCHED JOINT TO JOINT (the user: "stretch between the joints and the skirt gets no layers" - pasting the
-        # move before's skirt and legs in, with this frame's own where that one's arm had hidden them, left a step where the two outlines met): between
-        # the mannequin's hips and the ground, each row of this frame is paired with a row of the move before's (the row's width, its two edges, its
-        # colour - dynamic time warping, so the hem, the knees, the socks and the shoes find their own), and the rows stretched or squeezed, up and
-        # down only, to stand where that one has them
-        mine = np.pad(np.asarray(ams[i]) > 0, ((c.height - ams[i].height, 0), (0, 0))) if ams is not None else None
-        # (two pieces, each held at the mannequin's joints at its ends: the waist to the ground, then the neck to the waist - the head over the neck
-        #  left as it is)
-        neck, waist = hy
-        c = warp_lower(c, base, int(round(waist)), int(round(ay)), mine, np.asarray(rarm) > 0)
-        if neck is not None: c = warp_lower(c, base, int(round(neck)), int(round(waist)), mine, np.asarray(rarm) > 0, ease=0, carry_top=True)          # (the shoulders found and put on the shoulders; the head moved with them)
-        out.append(c)
-    print(f'  {name}: below the hips every frame stretched, joint to joint, to {x}\'s {"last" if at == "end" else "first"} - one length of skirt and legs')
-    return out
 
 
 def stretch_up(im, k, ay):
