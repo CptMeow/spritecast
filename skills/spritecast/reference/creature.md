@@ -302,6 +302,10 @@ The image model draws each sheet a little differently: a hello's legs a few px s
 user sets that right by eye: `PYTHON bodyedit.py MON.json [--port 8798]` - a local page (a server on 127.0.0.1: run it in the background,
 give the address; from another computer, forward the port) - in the browser's language (English, Korean, Japanese, Spanish, Portuguese, Chinese; picked at the top). Every change shows at once as a slider moves; **confirm** keeps it, **undo**
 takes the last off; one frame, or every frame of the move.
+**When a move's head or proportions differ from the sheet before it**: `cut` already evens the heads from move to move to a degree, but leaves
+the body as drawn - when a head is still off, or the legs or the body (shoulders to waist) come out another length than the move it follows,
+tell the user to set it right here, against that move's frame shown beside. It is not much work - a box
+or two a move - and as the image model (GPT Image) gets new versions, its proportions will likely hold better from sheet to sheet.
 - **a box over a part** (the legs under the skirt, the body from the shoulders to the waist): its height and width 70-130 %, and a **lean**
   of -20 to +20 degrees (a parallelogram: the box's bottom stays, its top goes right for +, left for -). Taller, shorter or leaned, the feet
   stay where they stood and everything over the box moves with it; wider or narrower, the box's width eases back to the rest's at its top and
