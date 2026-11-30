@@ -66,7 +66,7 @@ below and read its reference file before the first step** - this file says what 
 | hits, splashes, fire round the sprites | `fxpack.py` | pixel.md "Effects from the pack" | - | nothing |
 | a Mixamo move on the rig; attacks that join into a combo | `addclip.py`, `motion.py` | character.md "Moves that join" | - | nothing |
 | files for Godot, Unity, Phaser, Aseprite | `export.py` | below | - | nothing |
-| fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
+| fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves, white left over erased) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
 
 Two flows are called a creature: a monster for a SIDE view, drawn in 2D with no 3D model of it, is `creature.py`; an ISOMETRIC prop
 whose parts move (a ghost) is `proprig.py` + `propanim.py`.
@@ -222,7 +222,7 @@ and the answer is read back onto the grid it was drawn on. It needs the characte
 - Every run ends with its review (`REVIEW: N of M frames to look at`): show `review.png`, each marked frame beside its guide.
   `--redraw` says what drawing those sheets again would cost; `--again <sheet>` redraws one.
 - Fewer colours or the game's own palette: `--colours N`, `--palette NAME|FILE` (free; `--palette list`).
-- **By hand, for what is left**: `PYTHON pixeledit.py CHAR.json` - a local page (a server: run it in the background, give the
+- **By hand, for what is left**: `PYTHON pixeledit.py CHAR.json` - a local page (every editor's page in the browser's language: English, Korean, Japanese, Spanish, Portuguese or Chinese) (a server: run it in the background, give the
   address) to erase, draw or copy a good face into another frame; edits are kept across later runs. `--join walk,ready,slash
   --facing south-east` shows animations a game plays one after another as one.
 - Something thrown (`"hold"` with `"until": "auto"`), an animation the rig lacks (`addclip.py`), attacks that join

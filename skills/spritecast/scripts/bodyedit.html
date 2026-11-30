@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Body Proportions</title>
 <style>
 :root { --bg: #f4f2ee; --panel: #ffffff; --ink: #222; --muted: #777; --line: #d8d3ca; --accent: #2f6fd6; --box: rgba(47,111,214,.18); --stage: #eef3e6; }
@@ -30,42 +30,57 @@ button.main { background: var(--accent); color: #fff; border-color: var(--accent
 <body>
 <header><h1>Body Proportions</h1>
   <select id="act"></select>
-  <span class="hint">옆에 비교:</span><select id="cmp"></select><select id="cmpk"></select>
-  <span class="hint">프레임 위에서 끌어 상자를 그리고 슬라이더를 움직이면 바로 보입니다. 발은 제자리, 나머지는 이어집니다.</span>
+  <span class="hint" data-i="cmp"></span><select id="cmp"></select><select id="cmpk"></select>
+  <span class="hint" data-i="head_hint"></span>
+  <select id="lang" style="margin-left:auto" aria-label="language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="es">Español</option><option value="pt">Português</option><option value="zh">中文</option></select>
 </header>
 <main>
   <section class="panel">
     <div id="edit"><canvas id="cv"></canvas></div>
     <div id="thumbs"></div>
     <canvas id="stage" width="1200" height="380"></canvas>
-    <div class="row"><label style="margin:0"><input type="checkbox" id="orig"> 고치기 전 보기</label><span class="hint">아래: 모든 동작을 이어서 재생</span></div>
+    <div class="row"><label style="margin:0"><input type="checkbox" id="orig"> <span data-i="orig"></span></label><span class="hint" data-i="below"></span></div>
   </section>
   <aside class="panel">
-    <div class="hint">두 동작 이어서 반복 (고치는 동작 → 옆에 비교한 동작)</div>
+    <div class="hint" data-i="loop"></div>
     <canvas id="loop" width="600" height="620" style="width:100%;height:auto;background:var(--stage);border-radius:8px;display:block;margin:4px 0 8px"></canvas>
-    <div class="row" style="margin-top:0"><label style="margin:0"><input type="radio" name="mode" value="box" checked> 사각형</label><label style="margin:0"><input type="radio" name="mode" value="poly"> 다각형</label><label style="margin:0"><input type="radio" name="mode" value="guard"> 보호</label><button id="pclose">다각형 닫기</button><button id="gclear">보호 지우기</button></div>
-    <p class="hint" id="modehint" style="margin:4px 0">끌어서 상자를 그려요.</p>
-    <label>세로 크기 <b id="kyv">100%</b></label><input id="ky" type="range" min="70" max="130" value="100">
-    <label>가로 크기 <b id="kxv">100%</b></label><input id="kx" type="range" min="70" max="130" value="100">
-    <label>이음 폭 <b id="fev">35%</b> <span class="hint">(다각형: 둘레를 잇는 너비, 다각형 크기 대비)</span></label><input id="fe" type="range" min="5" max="80" value="35">
-    <label>기울기 <b id="skv">0°</b> <span class="hint">(+ 위가 오른쪽, − 왼쪽)</span></label><input id="sk" type="range" min="-20" max="20" step="0.5" value="0">
-    <div class="row"><label style="margin:0"><input type="checkbox" id="all" checked> 이 동작의 모든 프레임</label></div>
-    <div class="row"><button class="main" id="apply">확정</button><button id="undo">되돌리기</button><button id="save">저장</button></div>
+    <div class="row" style="margin-top:0"><label style="margin:0"><input type="radio" name="mode" value="box" checked> <span data-i="m_box"></span></label><label style="margin:0"><input type="radio" name="mode" value="poly"> <span data-i="m_poly"></span></label><label style="margin:0"><input type="radio" name="mode" value="guard"> <span data-i="m_guard"></span></label><label style="margin:0"><input type="radio" name="mode" value="erase"> <span data-i="m_erase"></span></label><button id="pclose" data-i="pclose"></button><button id="gclear" data-i="gclear"></button></div>
+    <p class="hint" id="modehint" style="margin:4px 0"></p>
+    <div id="erasebox" style="display:none;border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0">
+      <div class="row" style="margin:0"><label style="margin:0"><input type="radio" name="em" value="magic" checked> <span data-i="e_magic"></span></label><label style="margin:0"><input type="radio" name="em" value="poly"> <span data-i="e_poly"></span></label><label style="margin:0"><input type="checkbox" id="ewhole"> <span data-i="e_whole"></span></label></div>
+      <label><span data-i="e_tol"></span> <b id="etolv">24</b></label><input id="etol" type="range" min="0" max="90" value="24">
+      <div class="row"><button id="eapply" data-i="e_apply"></button></div>
+      <p class="hint" style="margin:4px 0" data-i="e_help"></p>
+    </div>
+    <label><span data-i="ky"></span> <b id="kyv">100%</b></label><input id="ky" type="range" min="70" max="130" value="100">
+    <label><span data-i="kx"></span> <b id="kxv">100%</b></label><input id="kx" type="range" min="70" max="130" value="100">
+    <label><span data-i="fe"></span> <b id="fev">35%</b> <span class="hint" data-i="fe_h"></span></label><input id="fe" type="range" min="5" max="80" value="35">
+    <label><span data-i="sk"></span> <b id="skv">0°</b> <span class="hint" data-i="sk_h"></span></label><input id="sk" type="range" min="-20" max="20" step="0.5" value="0">
+    <div class="row"><label style="margin:0"><input type="checkbox" id="all" checked> <span data-i="all"></span></label></div>
+    <div class="row"><button class="main" id="apply" data-i="apply"></button><button id="undo" data-i="undo"></button><button id="save" data-i="save"></button></div>
     <ul id="ops"></ul>
-    <h3 style="font-size:14px;margin:18px 0 0">동작 안에서 옆으로 이동 <span class="hint" id="mvname"></span></h3>
-    <p class="hint" style="margin:2px 0">이 동작의 프레임들을 거치며 옆으로 가는 거리(px, 동작 전체). 걷기는 한 걸음 주기, 나머지는 기본 0(제자리).</p>
-    <label>이동 <b id="mvv"></b> <span class="hint" id="mva"></span></label><input id="mv" type="range" min="-100" max="400" step="1">
-    <div class="row"><button id="mvreset">기본값으로</button><button id="mvsave">이동 저장</button></div>
+    <h3 style="font-size:14px;margin:18px 0 0"><span data-i="mv_t"></span> <span class="hint" id="mvname"></span></h3>
+    <p class="hint" style="margin:2px 0" data-i="mv_h"></p>
+    <label><span data-i="mv"></span> <b id="mvv"></b> <span class="hint" id="mva"></span></label><input id="mv" type="range" min="-100" max="400" step="1">
+    <div class="row"><button id="mvreset" data-i="mvreset"></button><button id="mvsave" data-i="mvsave"></button></div>
     <p class="hint" id="msg"></p>
   </aside>
 </main>
 <script>
+// ---- the words, in six languages (the browser's, or the one picked; kept for next time) ----------------------------------------------------
+const I18N = {"en": {"cmp": "Compare beside:", "head_hint": "Drag a box over the frame and move a slider - it shows at once. The feet stay; the rest joins on.", "orig": "Before (as cut)", "below": "Below: every move as they join", "loop": "The two moves, one into the other (the one being set → the one beside it)", "m_box": "Box", "m_poly": "Polygon", "m_guard": "Protect", "m_erase": "Erase", "pclose": "Close polygon", "gclear": "Clear protect", "h_box": "Drag to draw a box.", "h_poly": "Click its corners; click the first again, or [Close polygon]. Sized about its middle, its edge eased into the rest. (Lean: boxes only.)", "h_guard": "Drag red protect boxes (any number): nothing in them changes. Then go back to Box or Polygon to make the change.", "h_erase": "Take out white left over - apart from the shape.", "e_magic": "magic", "e_poly": "polygon", "e_whole": "Whole frame (not only what touches)", "e_tol": "Likeness", "e_apply": "Erase polygon", "e_help": "magic: click the white left over - the patch of colours like it that touches the click is erased. polygon: click its corners, then [Erase polygon]. To erase on this frame only, untick [Every frame of this move].", "ky": "Height", "kx": "Width", "fe": "Edge blend", "fe_h": "(polygon: how wide its edge eases in, against its size)", "sk": "Lean", "sk_h": "(+ top to the right, − to the left)", "all": "Every frame of this move", "apply": "Confirm", "undo": "Undo", "save": "Save", "mv_t": "Carry across within the move", "mv_h": "How far the move carries the character across over its frames (px, the whole move). The walk: a step a cycle; the rest 0 by default (in place).", "mv": "Carry", "mvreset": "Default", "mvsave": "Save carry", "allf": "All frames", "frame": "Frame {}", "l_erase": "erase", "l_whole": "whole frame", "none": "None yet", "erased": "Erased (not saved yet). Undo takes it back.", "need3": "Click three corners or more.", "needbox": "Draw a box (or close a polygon) and change a size, then confirm.", "unsaved": "Not saved yet.", "saved": "Saved: ", "nochange": "Nothing changed.", "dflt": "(default {})", "mvsaved": "Carry saved: "}, "ko": {"cmp": "옆에 비교:", "head_hint": "프레임 위에서 끌어 상자를 그리고 슬라이더를 움직이면 바로 보입니다. 발은 제자리, 나머지는 이어집니다.", "orig": "고치기 전 보기", "below": "아래: 모든 동작을 이어서 재생", "loop": "두 동작 이어서 반복 (고치는 동작 → 옆에 비교한 동작)", "m_box": "사각형", "m_poly": "다각형", "m_guard": "보호", "m_erase": "지우기", "pclose": "다각형 닫기", "gclear": "보호 지우기", "h_box": "끌어서 상자를 그려요.", "h_poly": "점을 클릭해 찍고, 첫 점을 다시 누르거나 [다각형 닫기]. 크기는 가운데 기준, 둘레는 서서히 이어져요. (기울기는 사각형만)", "h_guard": "끌어서 빨간 보호 상자를 쳐요(여러 개). 수정할 때 이 안은 그대로예요. 다시 사각형/다각형으로 돌아가 고치세요.", "h_erase": "남은 흰 부분 지우기 - 모양 수정과 따로예요.", "e_magic": "magic", "e_poly": "다각형", "e_whole": "프레임 전체(이어지지 않아도)", "e_tol": "비슷한 정도", "e_apply": "다각형 지우기", "e_help": "magic: 남은 흰 부분을 클릭하면 비슷한 색으로 이어진 부분이 지워져요. 다각형: 점을 찍어 닫고 [다각형 지우기]. 이 프레임만 지우려면 [이 동작의 모든 프레임]을 끄세요.", "ky": "세로 크기", "kx": "가로 크기", "fe": "이음 폭", "fe_h": "(다각형: 둘레를 잇는 너비, 다각형 크기 대비)", "sk": "기울기", "sk_h": "(+ 위가 오른쪽, − 왼쪽)", "all": "이 동작의 모든 프레임", "apply": "확정", "undo": "되돌리기", "save": "저장", "mv_t": "동작 안에서 옆으로 이동", "mv_h": "이 동작의 프레임들을 거치며 옆으로 가는 거리(px, 동작 전체). 걷기는 한 걸음 주기, 나머지는 기본 0(제자리).", "mv": "이동", "mvreset": "기본값으로", "mvsave": "이동 저장", "allf": "모든 프레임", "frame": "{}번 프레임", "l_erase": "지우기", "l_whole": "프레임 전체", "none": "아직 없음", "erased": "지웠어요 (저장 전). 되돌리기로 취소.", "need3": "점을 세 개 이상 찍으세요.", "needbox": "상자를 그리고(또는 다각형을 닫고) 크기를 바꾼 뒤 확정하세요.", "unsaved": "저장 전입니다.", "saved": "저장했어요: ", "nochange": "바뀐 것이 없어요.", "dflt": "(기본 {})", "mvsaved": "이동을 저장했어요: "}, "ja": {"cmp": "横に比べる:", "head_hint": "フレームの上をドラッグして枠を描き、スライダーを動かすとすぐ見えます。足はそのまま、残りはつながります。", "orig": "直す前を見る", "below": "下: すべての動きをつなげて再生", "loop": "2つの動きをつなげて繰り返し (直している動き → 横に比べる動き)", "m_box": "四角", "m_poly": "多角形", "m_guard": "保護", "m_erase": "消す", "pclose": "多角形を閉じる", "gclear": "保護を消す", "h_box": "ドラッグして枠を描きます。", "h_poly": "角をクリックし、最初の点をもう一度押すか [多角形を閉じる]。大きさは中心基準、まわりはなめらかにつながります。(傾きは四角だけ)", "h_guard": "ドラッグして赤い保護枠を描きます(いくつでも)。直すとき、この中は変わりません。四角か多角形に戻って直してください。", "h_erase": "残った白い部分を消す - 形の修正とは別です。", "e_magic": "magic", "e_poly": "多角形", "e_whole": "フレーム全体(つながっていなくても)", "e_tol": "似ている度合い", "e_apply": "多角形を消す", "e_help": "magic: 残った白い部分をクリックすると、似た色でつながった部分が消えます。多角形: 角を打って [多角形を消す]。このフレームだけ消すなら [この動きのすべてのフレーム] を外してください。", "ky": "縦の大きさ", "kx": "横の大きさ", "fe": "つなぎ幅", "fe_h": "(多角形: まわりをつなぐ幅、多角形の大きさに対して)", "sk": "傾き", "sk_h": "(+ 上が右、− 左)", "all": "この動きのすべてのフレーム", "apply": "確定", "undo": "元に戻す", "save": "保存", "mv_t": "動きの中で横に進む量", "mv_h": "この動きのフレームを通して横に進む距離(px、動き全体)。歩きは一歩の周期、ほかは既定で0(その場)。", "mv": "移動", "mvreset": "既定値に", "mvsave": "移動を保存", "allf": "すべてのフレーム", "frame": "フレーム{}", "l_erase": "消す", "l_whole": "フレーム全体", "none": "まだありません", "erased": "消しました(未保存)。元に戻すで取り消せます。", "need3": "点を3つ以上打ってください。", "needbox": "枠を描いて(または多角形を閉じて)大きさを変えてから確定してください。", "unsaved": "未保存です。", "saved": "保存しました: ", "nochange": "変更はありません。", "dflt": "(既定 {})", "mvsaved": "移動を保存しました: "}, "es": {"cmp": "Comparar al lado:", "head_hint": "Arrastra un recuadro sobre el fotograma y mueve un control: se ve al instante. Los pies se quedan; lo demás se une.", "orig": "Antes (como se recortó)", "below": "Abajo: todos los movimientos unidos", "loop": "Los dos movimientos, uno tras otro (el que se ajusta → el de al lado)", "m_box": "Recuadro", "m_poly": "Polígono", "m_guard": "Proteger", "m_erase": "Borrar", "pclose": "Cerrar polígono", "gclear": "Quitar protección", "h_box": "Arrastra para dibujar un recuadro.", "h_poly": "Haz clic en sus esquinas; vuelve a pulsar la primera o [Cerrar polígono]. Se escala desde su centro y su borde se une suavemente. (Inclinar: solo recuadros.)", "h_guard": "Arrastra recuadros rojos de protección (los que quieras): nada en ellos cambia. Luego vuelve a Recuadro o Polígono para el cambio.", "h_erase": "Quita el blanco que sobra, aparte de la forma.", "e_magic": "magic", "e_poly": "polígono", "e_whole": "Todo el fotograma (no solo lo que toca)", "e_tol": "Parecido", "e_apply": "Borrar polígono", "e_help": "magic: haz clic en el blanco que sobra y se borra la mancha de colores parecidos que toca el clic. polígono: marca sus esquinas y [Borrar polígono]. Para borrar solo en este fotograma, desmarca [Todos los fotogramas de este movimiento].", "ky": "Alto", "kx": "Ancho", "fe": "Borde suave", "fe_h": "(polígono: cuánto se suaviza su borde, según su tamaño)", "sk": "Inclinar", "sk_h": "(+ arriba a la derecha, − a la izquierda)", "all": "Todos los fotogramas de este movimiento", "apply": "Confirmar", "undo": "Deshacer", "save": "Guardar", "mv_t": "Avance dentro del movimiento", "mv_h": "Cuánto avanza el personaje de lado durante el movimiento (px, todo el movimiento). El andar: un paso por ciclo; los demás 0 por defecto (en el sitio).", "mv": "Avance", "mvreset": "Por defecto", "mvsave": "Guardar avance", "allf": "Todos los fotogramas", "frame": "Fotograma {}", "l_erase": "borrar", "l_whole": "todo el fotograma", "none": "Nada aún", "erased": "Borrado (sin guardar). Deshacer lo recupera.", "need3": "Marca tres esquinas o más.", "needbox": "Dibuja un recuadro (o cierra un polígono) y cambia un tamaño; luego confirma.", "unsaved": "Sin guardar.", "saved": "Guardado: ", "nochange": "No hay cambios.", "dflt": "(por defecto {})", "mvsaved": "Avance guardado: "}, "pt": {"cmp": "Comparar ao lado:", "head_hint": "Arraste uma caixa sobre o quadro e mova um controle: aparece na hora. Os pés ficam; o resto se junta.", "orig": "Antes (como recortado)", "below": "Abaixo: todos os movimentos juntos", "loop": "Os dois movimentos, um no outro (o que se ajusta → o do lado)", "m_box": "Caixa", "m_poly": "Polígono", "m_guard": "Proteger", "m_erase": "Apagar", "pclose": "Fechar polígono", "gclear": "Limpar proteção", "h_box": "Arraste para desenhar uma caixa.", "h_poly": "Clique nos cantos; clique no primeiro de novo ou em [Fechar polígono]. Escala pelo centro, a borda se junta suavemente. (Inclinar: só caixas.)", "h_guard": "Arraste caixas vermelhas de proteção (quantas quiser): nada nelas muda. Depois volte a Caixa ou Polígono para a mudança.", "h_erase": "Tirar o branco que sobrou - à parte da forma.", "e_magic": "magic", "e_poly": "polígono", "e_whole": "Quadro inteiro (não só o que encosta)", "e_tol": "Semelhança", "e_apply": "Apagar polígono", "e_help": "magic: clique no branco que sobrou e a mancha de cores parecidas que encosta no clique é apagada. polígono: marque os cantos e [Apagar polígono]. Para apagar só neste quadro, desmarque [Todos os quadros deste movimento].", "ky": "Altura", "kx": "Largura", "fe": "Borda suave", "fe_h": "(polígono: quanto a borda suaviza, pelo tamanho)", "sk": "Inclinar", "sk_h": "(+ topo para a direita, − para a esquerda)", "all": "Todos os quadros deste movimento", "apply": "Confirmar", "undo": "Desfazer", "save": "Salvar", "mv_t": "Avanço dentro do movimento", "mv_h": "Quanto o personagem anda de lado ao longo do movimento (px, o movimento todo). A caminhada: um passo por ciclo; os outros 0 por padrão (no lugar).", "mv": "Avanço", "mvreset": "Padrão", "mvsave": "Salvar avanço", "allf": "Todos os quadros", "frame": "Quadro {}", "l_erase": "apagar", "l_whole": "quadro inteiro", "none": "Nada ainda", "erased": "Apagado (não salvo). Desfazer traz de volta.", "need3": "Marque três cantos ou mais.", "needbox": "Desenhe uma caixa (ou feche um polígono) e mude um tamanho; depois confirme.", "unsaved": "Não salvo.", "saved": "Salvo: ", "nochange": "Nada mudou.", "dflt": "(padrão {})", "mvsaved": "Avanço salvo: "}, "zh": {"cmp": "旁边对比:", "head_hint": "在画面上拖出一个框并移动滑块,立刻就能看到。脚不动,其余部分会接上。", "orig": "查看修改前", "below": "下方:所有动作连在一起播放", "loop": "两个动作接连循环(正在修改的动作 → 旁边对比的动作)", "m_box": "矩形", "m_poly": "多边形", "m_guard": "保护", "m_erase": "擦除", "pclose": "闭合多边形", "gclear": "清除保护", "h_box": "拖动画出一个框。", "h_poly": "点击各个角;再次点击第一个点或点 [闭合多边形]。以中心为基准缩放,边缘平滑衔接。(倾斜只适用于矩形)", "h_guard": "拖出红色保护框(可多个):修改时框内不会变。然后回到矩形或多边形进行修改。", "h_erase": "擦掉残留的白色部分 - 与形状修改分开。", "e_magic": "magic", "e_poly": "多边形", "e_whole": "整帧(不相连的也算)", "e_tol": "相似程度", "e_apply": "擦除多边形", "e_help": "magic:点击残留的白色,与之相连的相似颜色区域会被擦除。多边形:点出各个角后点 [擦除多边形]。只擦这一帧时,请取消 [此动作的所有帧]。", "ky": "高度", "kx": "宽度", "fe": "衔接宽度", "fe_h": "(多边形:边缘过渡的宽度,相对其大小)", "sk": "倾斜", "sk_h": "(+ 顶部向右,− 向左)", "all": "此动作的所有帧", "apply": "确定", "undo": "撤销", "save": "保存", "mv_t": "动作中横向移动", "mv_h": "角色在这个动作的各帧中横向移动的距离(px,整个动作)。走路为一步一个周期,其他默认 0(原地)。", "mv": "移动", "mvreset": "默认值", "mvsave": "保存移动", "allf": "所有帧", "frame": "第 {} 帧", "l_erase": "擦除", "l_whole": "整帧", "none": "暂无", "erased": "已擦除(未保存)。撤销可恢复。", "need3": "请点三个或更多的点。", "needbox": "先画框(或闭合多边形)并改变大小,再确定。", "unsaved": "尚未保存。", "saved": "已保存:", "nochange": "没有改动。", "dflt": "(默认 {})", "mvsaved": "已保存移动:"}};
+let LANG = 'en';
+try { LANG = localStorage.getItem('bodyedit-lang') || ''; } catch (e) { LANG = ''; }
+if (!I18N[LANG]) { const nav = (navigator.language || 'en').slice(0, 2); LANG = I18N[nav] ? nav : 'en'; }
+function t(k, v) { const s = (I18N[LANG] || I18N.en)[k] ?? I18N.en[k] ?? k; return v === undefined ? s : s.replace('{}', v); }
+function words() { document.documentElement.lang = LANG; for (const el of document.querySelectorAll('[data-i]')) el.textContent = t(el.dataset.i); if (typeof modeHint === 'function') modeHint(); }
 const $ = (id) => document.getElementById(id);
 let acts = [], byName = {}, A = null, k = 0, box = null, drag = false, seq = null, dirty = new Set();
 const opsBy = {}, strips = {}, origs = {}, SC = 2;
 async function post(url, body) { const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) }); return r.json(); }
 function load(url) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = url; }); }
 let poly = [], closed = false, guard = [], gdrag = null;
+const emode = () => document.querySelector('input[name=em]:checked').value;
 const guards = () => guard.map((b) => [Math.round(b.x0), Math.round(b.y0), Math.round(b.x1), Math.round(b.y1)]);
 const mode = () => document.querySelector('input[name=mode]:checked').value;
 function pending() {          // the box (or the closed polygon) and the sliders as they are now, not yet made final
@@ -84,7 +99,7 @@ async function refresh() {          // the current move made again with its chan
   busy = false; draw(); thumbs(); list(); if (again) { again = false; refresh(); }
 }
 function list() {
-  $('ops').innerHTML = opsBy[A.name].map((o, i) => `<li>${i + 1}. ${o.frame === 'all' ? '모든 프레임' : '프레임 ' + (o.frame + 1)}${o.poly ? ' 다각형' : ''}${o.protect && o.protect.length ? ' (보호 ' + o.protect.length + ')' : ''}: 세로 ${Math.round(o.ky * 100)}%, 가로 ${Math.round(o.kx * 100)}%${o.skew ? ', 기울기 ' + o.skew + '°' : ''} (y ${o.y0}–${o.y1})</li>`).join('') || '<li class="hint">아직 없음</li>';
+  $('ops').innerHTML = opsBy[A.name].map((o, i) => o.erase ? `<li>${i + 1}. ${o.frame === 'all' ? t('allf') : t('frame', o.frame + 1)}: ${t('l_erase')} (${o.erase === 'magic' ? t('e_magic') + ' ' + o.tol + (o.whole ? ', ' + t('l_whole') : '') : t('e_poly')})</li>` : `<li>${i + 1}. ${o.frame === 'all' ? t('allf') : t('frame', o.frame + 1)}${o.poly ? ' ' + t('m_poly') : ''}${o.protect && o.protect.length ? ' (' + t('m_guard') + ' ' + o.protect.length + ')' : ''}: ${t('ky')} ${Math.round(o.ky * 100)}%, ${t('kx')} ${Math.round(o.kx * 100)}%${o.skew ? ', ' + t('sk') + ' ' + o.skew + '°' : ''} (y ${o.y0}–${o.y1})</li>`).join('') || `<li class="hint">${t('none')}</li>`;
 }
 function nextOf(name) {          // the move after this one, as they join (the last one: its own first frame)
   const s = seq.steps.map((x) => x.name), i = s.indexOf(name); return byName[s[i + 1]] || byName[name];
@@ -117,34 +132,44 @@ function at(e) { const cv = $('cv'), r = cv.getBoundingClientRect(), s = cv.widt
 $('cv').addEventListener('pointerdown', (e) => { const [x, y] = at(e);
   if (mode() === 'poly') { if (closed) { poly = []; closed = false; }
     if (poly.length >= 3 && Math.hypot(x - poly[0][0], y - poly[0][1]) < 8) { closed = true; refresh(); } else poly.push([x, y]); draw(); return; }
+  if (mode() === 'erase') { if (emode() === 'magic') { opsBy[A.name].push({ frame: $('all').checked ? 'all' : k, erase: 'magic', x: Math.round(x), y: Math.round(y), tol: +$('etol').value, whole: $('ewhole').checked });
+      dirty.add(A.name); $('msg').textContent = t('erased'); refresh(); return; }
+    if (closed) { poly = []; closed = false; } if (poly.length >= 3 && Math.hypot(x - poly[0][0], y - poly[0][1]) < 8) closed = true; else poly.push([x, y]); draw(); return; }
   if (mode() === 'guard') { gdrag = { x0: x, y0: y, x1: x, y1: y }; guard.push(gdrag); $('cv').setPointerCapture(e.pointerId); draw(); return; }
   drag = true; box = { x0: x, y0: y, x1: x, y1: y }; $('cv').setPointerCapture(e.pointerId); draw(); });
 $('cv').addEventListener('pointermove', (e) => { if (gdrag) { const [x, y] = at(e); gdrag.x1 = x; gdrag.y1 = y; draw(); return; } if (!drag) return; const [x, y] = at(e); box.x1 = x; box.y1 = y; draw(); });
 $('cv').addEventListener('pointerup', () => { if (gdrag) { const g = gdrag; gdrag = null; if (Math.abs(g.x1 - g.x0) < 3 || Math.abs(g.y1 - g.y0) < 3) guard.pop(); draw(); refresh(); return; } if (mode() === 'poly') return; drag = false; if (pending()) refresh(); });
+$('etol').oninput = () => { $('etolv').textContent = $('etol').value; };
+for (const r of document.querySelectorAll('input[name=em]')) r.onchange = () => { poly = []; closed = false; draw(); };
+$('eapply').onclick = () => { if (poly.length < 3) { $('msg').textContent = t('need3'); return; }
+  opsBy[A.name].push({ frame: $('all').checked ? 'all' : k, erase: 'poly', poly: poly.map(([x, y]) => [Math.round(x), Math.round(y)]) }); poly = []; closed = false;
+  dirty.add(A.name); $('msg').textContent = t('erased'); refresh(); };
 $('gclear').onclick = () => { guard = []; draw(); refresh(); };
 $('pclose').onclick = () => { if (poly.length >= 3) { closed = true; draw(); refresh(); } };
 for (const r of document.querySelectorAll('input[name=mode]')) r.onchange = () => { if (mode() !== 'guard') { box = null; poly = []; closed = false; }
-  $('modehint').textContent = mode() === 'guard' ? '끌어서 빨간 보호 상자를 쳐요(여러 개). 수정할 때 이 안은 그대로예요. 다시 사각형/다각형으로 돌아가 고치세요.' : mode() === 'poly' ? '점을 클릭해 찍고, 첫 점을 다시 누르거나 [다각형 닫기]. 크기는 가운데 기준, 둘레는 서서히 이어져요. (기울기는 사각형만)' : '끌어서 상자를 그려요.'; draw(); refresh(); };
+  $('erasebox').style.display = mode() === 'erase' ? '' : 'none';
+  modeHint(); draw(); refresh(); };
+function modeHint() { $('modehint').textContent = t('h_' + mode()); }
 let tm = null;
 for (const id of ['ky', 'kx', 'sk', 'fe']) $(id).oninput = () => { $(id + 'v').textContent = $(id).value + (id === 'sk' ? '°' : '%'); clearTimeout(tm); tm = setTimeout(refresh, 60); };
 $('all').onchange = () => refresh(); $('orig').onchange = () => draw();
 $('apply').onclick = async () => {
-  const p = pending(); if (!p) { $('msg').textContent = '상자를 그리고 크기를 바꾼 뒤 확정하세요.'; return; }
+  const p = pending(); if (!p) { $('msg').textContent = t('needbox'); return; }
   opsBy[A.name].push(p); box = null; poly = []; closed = false; for (const id of ['ky', 'kx']) { $(id).value = 100; $(id + 'v').textContent = '100%'; } $('sk').value = 0; $('skv').textContent = '0°';
-  dirty.add(A.name); $('msg').textContent = '저장 전입니다.'; await refresh();
+  dirty.add(A.name); $('msg').textContent = t('unsaved'); await refresh();
 };
 $('undo').onclick = async () => { opsBy[A.name].pop(); dirty.add(A.name); await refresh(); };
 $('save').onclick = async () => { const out = []; for (const n of dirty) out.push((await post('/api/save', { name: n, ops: opsBy[n] })).saved); dirty.clear();
-  $('msg').textContent = out.length ? '저장했어요: ' + out.join(', ') : '바뀐 것이 없어요.'; };
-function cmpFrames() { const B = byName[$('cmp').value]; $('cmpk').innerHTML = Array.from({ length: B.n }, (_, i) => `<option value="${i}">${i + 1}번 프레임</option>`).join(''); }
+  $('msg').textContent = out.length ? t('saved') + out.join(', ') : t('nochange'); };
+function cmpFrames() { const B = byName[$('cmp').value]; $('cmpk').innerHTML = Array.from({ length: B.n }, (_, i) => `<option value="${i}">${t('frame', i + 1)}</option>`).join(''); }
 function cmpDefault() { $('cmp').value = nextOf(A.name).name; cmpFrames(); $('cmpk').value = 0; }
 function stepOf(n) { return seq.steps.find((x) => x.name === n); }
 function joinShow() { const st = stepOf(A.name); if (!st) return; $('mvname').textContent = '(' + A.name + ')';
-  $('mv').value = st.move; $('mvv').textContent = st.move + 'px'; $('mva').textContent = '(기본 ' + st.move_auto + ')'; }
+  $('mv').value = st.move; $('mvv').textContent = st.move + 'px'; $('mva').textContent = t('dflt', st.move_auto); }
 $('mv').oninput = () => { const st = stepOf(A.name); st.move = +$('mv').value; $('mvv').textContent = st.move + 'px'; T = timeline(); L = []; };
 $('mvreset').onclick = () => { const st = stepOf(A.name); st.move = st.move_auto; joinShow(); T = timeline(); };
 $('mvsave').onclick = async () => { const m = {}; for (const st of seq.steps) if (st.move !== st.move_auto) m[st.name] = st.move;
-  const r = await post('/api/moves', { moves: m }); $('msg').textContent = '이동을 저장했어요: ' + r.saved; };
+  const r = await post('/api/moves', { moves: m }); $('msg').textContent = t('mvsaved') + r.saved; };
 $('cmp').onchange = () => { cmpFrames(); $('cmpk').value = 0; draw(); }; $('cmpk').onchange = () => draw();
 $('act').onchange = async () => { box = null; for (const id of ['ky', 'kx']) { $(id).value = 100; $(id + 'v').textContent = '100%'; } $('sk').value = 0; $('skv').textContent = '0°'; A = byName[$('act').value]; k = 0; cmpDefault(); joinShow(); draw(); thumbs(); list(); };
 // ---- every move, one after another, as they join -------------------------------------------------------------------------------------
@@ -198,6 +223,8 @@ function tick(now) {
   } else t0 = now;
   requestAnimationFrame(tick);
 }
+$('lang').value = LANG; words();
+$('lang').onchange = () => { LANG = $('lang').value; try { localStorage.setItem('bodyedit-lang', LANG); } catch (e) {} words(); if (A) { list(); cmpFrames(); joinShow(); } };
 (async () => {
   acts = await (await fetch('/api/actions')).json(); seq = await (await fetch('/api/sequence')).json();
   for (const a of acts) { byName[a.name] = a; opsBy[a.name] = JSON.parse(JSON.stringify(a.edits || []));

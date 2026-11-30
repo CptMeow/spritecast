@@ -3,6 +3,17 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.3 — 2026-11-30 — white left over erased in bodyedit, the editors in six languages
+
+- **Erasing in `bodyedit.py`** *(feedback)* *(the user: "let me take the white out in the same app")*: apart from changing the shape, white left
+  over on a mannequin character's frames - paper between the legs, a speck - taken out by a magic click (the patch of colours like it that
+  touches the click, within a likeness set by a slider, or every such pixel of the frame, its light rim with it) or by a polygon; one frame or
+  all; kept with the other changes and laid on every new `cut`. (A character over its own 3D model has `touchup.py` for this; pixel art,
+  `pixeledit.py`'s magic erase.)
+- **Every editor's page in six languages** *(the user)*: `bodyedit.py`, `pixeledit.py`, `touchup.py` and `lightedit.py` - English, Korean,
+  Japanese, Spanish, Portuguese and Chinese, the browser's or the one picked on the page (kept for next time). bodyedit was in Korean only,
+  the others in English. Messages the scripts send back stay in English.
+
 ## 0.34.2 — 2026-11-30 — any number of frames everywhere
 
 - **16 frames a step from above and in pixel art too** *(the user: "the same everywhere")*: `"frames"` takes 4 to 32 seen from above and as

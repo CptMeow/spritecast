@@ -300,7 +300,7 @@ first sheet is drawn anew the size the others are brought to is its again (`pixe
 ## Proportions by hand (`bodyedit.py`)
 The image model draws each sheet a little differently: a hello's legs a few px shorter than the wave after it, a head a little bigger. The
 user sets that right by eye: `PYTHON bodyedit.py MON.json [--port 8798]` - a local page (a server on 127.0.0.1: run it in the background,
-give the address; from another computer, forward the port). Every change shows at once as a slider moves; **confirm** keeps it, **undo**
+give the address; from another computer, forward the port) - in the browser's language (English, Korean, Japanese, Spanish, Portuguese, Chinese; picked at the top). Every change shows at once as a slider moves; **confirm** keeps it, **undo**
 takes the last off; one frame, or every frame of the move.
 - **a box over a part** (the legs under the skirt, the body from the shoulders to the waist): its height and width 70-130 %, and a **lean**
   of -20 to +20 degrees (a parallelogram: the box's bottom stays, its top goes right for +, left for -). Taller, shorter or leaned, the feet
@@ -316,6 +316,9 @@ takes the last off; one frame, or every frame of the move.
   (the walk, then each move that starts from the one before).
 - **how far a move carries the character across** over its frames (the walk: its step; the rest 0) - `"move"` in `character.json`, the
   game moving the sprite that much as it plays.
+- **erasing** (apart from the shape): white left over - paper between the legs, a speck - taken out by **magic** (click it: the patch of
+  colours like it that touches the click, within a likeness set by a slider, or every such pixel of the frame; its light rim with it) or by a
+  **polygon**. One frame, or every frame of the move. (Over a character's own 3D model the same is `touchup.py`; pixel art, `pixeledit.py`.)
 - **"before"** shows the cut as it was.
 
 **Save** writes `out/<move>.png`; the cut is kept as `out/<move>-cut.png` and the changes as a list, `out/<move>-edits.json`, laid on

@@ -1,6 +1,6 @@
 """bodyedit: a drawn character's proportions set by hand, frame by frame - a box over a part made shorter or taller, narrower or wider, or
 leaned (a parallelogram); a polygon made smaller or bigger about its middle; red boxes protecting what must be left alone (a hand by the
-head). The rest is left as it is and joined to it: a box made shorter brings everything over it down with it, the feet staying where they
+head); and, apart from the shape, white left over erased - a magic click on it, or a polygon. The rest is left as it is and joined to it: a box made shorter brings everything over it down with it, the feet staying where they
 stood; a box narrowed eases back to the rest's width at its edges; a polygon's change fades out round it.
 
     python bodyedit.py MON.json [--port 8798] [--no-open]      a page on 127.0.0.1: each action's frames (creature.py's out/<name>.png),
@@ -53,7 +53,26 @@ def apply_poly(fr, op, arms=None):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+def apply_erase(fr, op):
+    """WHITE LEFT OVER, TAKEN OUT - not a change of shape: "magic" - the patch of colours like the one clicked (within `tol`, out of 255 a
+    channel) that touches the point clicked, or every such pixel of the frame (`whole`), made see-through, and a pixel's rim of near-white
+    round it with it; "poly" - all inside the polygon made see-through"""
+    from PIL import ImageDraw
+    from scipy import ndimage
+    A = np.array(fr); H, W = A.shape[:2]; al = A[..., 3] > 0
+    if op['erase'] == 'poly':
+        m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon([tuple(q) for q in op['poly']], fill=255); A[np.asarray(m) > 0] = 0; return Image.fromarray(A)
+    x, y = int(round(op['x'])), int(round(op['y']))
+    if not (0 <= x < W and 0 <= y < H) or not al[y, x]: return fr
+    tol = float(op.get('tol', 24)); c = A[y, x, :3].astype(int); near = al & (np.abs(A[..., :3].astype(int) - c).max(2) <= tol)
+    if op.get('whole'): m = near
+    else: lab, _ = ndimage.label(near); m = lab == lab[y, x]
+    rim = ndimage.binary_dilation(m) & al & ~m & (A[..., :3].min(2) > 200)          # (the drawn edge's light rim round the patch)
+    A[m | rim] = 0; return Image.fromarray(A)
+
+
 def apply_op(fr, op, ay, arms=None):
+    if op.get('erase'): return apply_erase(fr, op)
     if op.get('poly'): return apply_poly(fr, op)
     pm = protect_mask(op, fr.height, fr.width)
     if pm is None: return apply_box(fr, op, ay)
