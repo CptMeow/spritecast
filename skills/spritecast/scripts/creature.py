@@ -95,17 +95,18 @@ def load(path):
     s.setdefault('frames', 8); s.setdefault('sheets', {}); s.setdefault('height', 96); s.setdefault('redo_below', 0.5); s['person'] = s['mannequin'] in PEOPLE
     s['plan'] = s['mannequin'] if s['mannequin'] in PLANS else None
     if 'per_sheet' not in s:
-        # 4 TO A SHEET BY DEFAULT (the user: for a main character, with many moves, 4 from the start - each figure twice as tall, the moves more
-        # alike and their joins truer; a minor one only walking one way can take 8, cheaper). Seen from above and pixel art: 8 (one sheet a facing).
-        # A set laid out before keeps its own (its walk-guide.json says how), so it is not drawn again
+        # 8 TO A SHEET BY DEFAULT, from the side and from above (the user); 4 for steadier moves - each figure twice as tall, closer to the mannequin
+        # and alike from frame to frame (a main character with many moves; from above, when a facing's frames turn about between the sheet's rows).
+        # Pixel art lays out its own sheets. A set laid out before keeps its own (its walk-guide.json says how), so it is not drawn again
         wg = p.parent / s['name'] / 'walk-guide.json'
         try: old = json.loads(wg.read_text()).get('per_sheet', 8) if wg.exists() else None
         except ValueError: old = None
-        s['per_sheet'] = old or (8 if s.get('view') == 'above' or s.get('pixel') else 4)
-    if s['per_sheet'] not in (4, 8): sys.exit('spec: "per_sheet" is 8 (two rows of four, ~$0.06 a sheet) or 4 (one row: each figure twice as tall, for the detail)')
+        s['per_sheet'] = old or 8
+    if s['per_sheet'] not in (4, 8): sys.exit('spec: "per_sheet" is 8 (two rows of four, ~$0.06 a sheet: the default) or 4 (one row: each figure twice as tall - steadier from frame to frame)')
     if s.get('view') == 'above' or s.get('pixel'):
-        if s['frames'] not in (4, 6, 8) or s['per_sheet'] != 8: sys.exit('spec: seen from above, or as pixel art, "frames" is 4, 6 or 8 on one sheet for now')
-    elif not 4 <= s['frames'] <= 32: sys.exit('spec: "frames" is from 4 to 32 - more than "per_sheet" (4, or 8) are drawn on more sheets')
+        if s['frames'] not in (4, 6, 8): sys.exit('spec: seen from above, or as pixel art, "frames" is 4, 6 or 8 for now')
+        if s.get('pixel'): s['per_sheet'] = 8          # (its own sheets: `pixel_guides`)
+    elif not 4 <= s['frames'] <= 32: sys.exit('spec: "frames" is from 4 to 32 - more than "per_sheet" (8, or 4) are drawn on more sheets')
     s.setdefault('view', 'side')
     if s['view'] not in ('side', 'above'): sys.exit('spec: "view" is "side" (the default: a side-scrolling game, the frames facing right) or "above" (a game seen from above, '
                                                     '30° down: every facing drawn)')
@@ -850,11 +851,11 @@ def step_vec(s, v, x):
 
 
 def drawn_path(s, d, x, g=0):
-    return d / (f'walk-drawn-{x}-{g}.png' if s['pixel'] else f'walk-drawn-{x}.png')
+    return d / (f'walk-drawn-{x}-{g}.png' if s['pixel'] or s['per_sheet'] == 4 else f'walk-drawn-{x}.png')          # (from above, 4 a sheet: two sheets a facing)
 
 
 def guide_path(s, d, x, g=0):
-    return d / (f'walk-guide-{x}-{g}.png' if s['pixel'] else f'walk-guide-{x}.png')
+    return d / (f'walk-guide-{x}-{g}.png' if s['pixel'] or s['per_sheet'] == 4 else f'walk-guide-{x}.png')
 
 
 def lay_out_grid(s, d, extra):
@@ -871,14 +872,16 @@ def lay_out_grid(s, d, extra):
     (d / 'pixel-state.json').unlink(missing_ok=True)          # (the size the first sheet of pixel art was drawn at: of the old guides)
     if s['pixel']: info.update(pixel_guides(s, d, fr, (ax, ay), half, up, dn))
     else:
-        _, _, cw, ch = cells(n)[0]; k = min((cw - 60) / (2 * half), (ch - 60) / (up + dn)); gx, gy = cw / 2, ch - 30 - dn * k
+        # (4 a sheet - "per_sheet": 4, the default: each figure twice as tall, the frames dealt round two sheets a facing, as a side view's are)
+        SH = split_sheets(n, s['per_sheet']); _, _, cw, ch = cells(len(SH[0]))[0]; k = min((cw - 60) / (2 * half), (ch - 60) / (up + dn)); gx, gy = cw / 2, ch - 30 - dn * k
         for x, frs in fr.items():
-            g = Image.new('RGB', SHEET, 'white')
-            for f, (cx, cy, _, _) in zip(frs, cells(n)):
-                b = f.getbbox(); c = f.crop(b); c = c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS)
-                g.paste(c, (cx + round(gx + (b[0] - ax) * k), cy + round(gy + (b[1] - ay) * k)), c)
-            g.save(guide_path(s, d, x))
-        info.update(k=k, anchor=[gx, gy])
+            for gi, idx in enumerate(SH):
+                g = Image.new('RGB', SHEET, 'white')
+                for j, (cx, cy, _, _) in zip(idx, cells(len(idx))):
+                    f = frs[j]; b = f.getbbox(); c = f.crop(b); c = c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS)
+                    g.paste(c, (cx + round(gx + (b[0] - ax) * k), cy + round(gy + (b[1] - ay) * k)), c)
+                g.save(guide_path(s, d, x, gi))
+        info.update(k=k, anchor=[gx, gy], per_sheet=s['per_sheet'], sheets=SH)
     (d / 'walk-guide.json').write_text(json.dumps(info))
     print(f'mannequin: one whole step carries it {v:.0f} px of the renders along the ground - {how}; it stands still in frame {stand + 1}'); return v
 
@@ -938,7 +941,7 @@ def pixel_guides(s, d, fr, anchor, half, up, dn, name='walk'):
 
 
 def sheets_of(info, x):
-    return info['px'][x]['sheets'] if 'px' in info else 1
+    return info['px'][x]['sheets'] if 'px' in info else len(info.get('sheets') or [0])
 
 
 OLD_LIMBS = ('walk: the guide is of the mannequin as it was - its two limbs of one side one colour, the prompt now says four colours. Run `mannequin` again '
@@ -988,9 +991,10 @@ def own_words(s, x):
             + (" - seen from BEHIND: its back, its hindquarters and its tail, the back of its head; its face does not show. " if back else ". "))
 
 
-def above_prompt(s, x):
-    """the walk of ONE facing seen from above, drawn on its guide (image 1) as the design (image 2) - the sheet the user's isometric test drew a guard on"""
-    n = s['frames']; c, r = GRID[n]; man, bare = mannequin_words(s); w = 'character' if s['person'] else 'creature'
+def above_prompt(s, x, idx=None):
+    """the walk of ONE facing seen from above, drawn on its guide (image 1) as the design (image 2) - the sheet the user's isometric test drew a guard on
+    (`idx`: the frames of this sheet, when a facing is drawn on two)"""
+    n = len(idx) if idx else s['frames']; c, r = GRID[n]; man, bare = mannequin_words(s); w = 'character' if s['person'] else 'creature'
     rows = f"in {r} row{'s' if r > 1 else ''} of {c} - {n} moments of one walking step, read left to right{', top row first' if r > 1 else ''}" + (f", the last {c * r - n} place{'s' if c * r - n > 1 else ''} on the sheet left EMPTY - leave it white" if c * r > n else '')
     return (f"Image 1 is a POSE SHEET: {man} shown {n} times, {rows}. It has no {bare} - it shows only the pose and the VIEW. It is seen by a game's camera from ABOVE, "
             f"looking about {s['pitch']} degrees down - {'the top of the head and the shoulders show' if s['person'] else 'the top of its back and of its head show'}, the "
@@ -1096,13 +1100,13 @@ def walk_grid(s, d, root, args):
     if bad: sys.exit(f'walk: --only {",".join(bad)} - the facings drawn here are {", ".join(s["drawn"])}' + (f' ({", ".join(s["mirrored"])} flipped from their pairs)' if s['mirrored'] else ''))
     jobs = [(x, g) for x in only for g in range(sheets_of(info, x)) if args.again or not drawn_path(s, d, x, g).exists()]
     if not jobs: print('walk: every facing asked for is drawn (--again to draw anew); cut'); cut_grid(s, d); return game_json(s, d)
-    if not CP.gate(args, f'walk: {len(jobs)} OpenAI picture{"s" if len(jobs) > 1 else ""}, about ${0.07 * len(jobs):.2f} - '
-                         + ', '.join(f'{x}' + (f' sheet {g + 1}' if s['pixel'] else '') for x, g in jobs)): return
+    if not CP.gate(args, f'walk: {len(jobs)} OpenAI picture{"s" if len(jobs) > 1 else ""}, about ${sum(0.07 + 0.02 * (g > 0) for _, g in jobs):.2f} - '
+                         + ', '.join(f'{x}' + (f' sheet {g + 1}' if sheets_of(info, x) > 1 else '') for x, g in jobs)): return
     spent = 0.0
     if s['pixel'] and (design_facing(s), 0) in jobs: (d / 'pixel-state.json').unlink(missing_ok=True)      # (the first sheet cut - the design's facing's - drawn anew: the size every sheet is brought to is its, again)
     for x, g in jobs:
-        out = drawn_path(s, d, x, g); P = pixel_prompt(s, info, x, g) if s['pixel'] else above_prompt(s, x)
-        imgs = [guide_path(s, d, x, g), (pixel_ref(s, d, info['px'][x]['Z']) if s.get('pixel_ref') else None) or ds] + ([drawn_path(s, d, x, 0)] if s['pixel'] and g else [])
+        out = drawn_path(s, d, x, g); P = pixel_prompt(s, info, x, g) if s['pixel'] else above_prompt(s, x, (info.get('sheets') or [None])[g]) + (BETWEEN_SHEET if g else '')
+        imgs = [guide_path(s, d, x, g), (pixel_ref(s, d, info['px'][x]['Z']) if s.get('pixel_ref') else None) or ds] + ([drawn_path(s, d, x, 0)] if g else [])
         out.with_name(out.stem.replace('drawn', 'prompt') + '.txt').write_text(P); c = draw(f'walk {x}', P, imgs, out, f'{SHEET[0]}x{SHEET[1]}'); spent += c
         print(f'walk: {out}  ${c:.2f}')
     print(f'walk: ${spent:.2f} spent'); cut_grid(s, d); game_json(s, d)
@@ -1155,20 +1159,23 @@ def cut_above(s, d, info, got):
     """each facing's painted walk cut by its guide's cells; a person's frame moved across to put its head over the mannequin's, every frame down to put its nearer foot
     on the mannequin's; each facing's figures brought to one size (the image model draws each picture at a size of its own), the first facing's first frame `height`"""
     n = s['frames']; gx, gy = info['anchor']; P = HEAD_MAX; out = {}; ratio = {}; rowk = {}
+    SH = info.get('sheets') or [list(range(n))]
     for x in got:
-        src = drawn_path(s, d, x); im = Image.open(src).convert('RGB'); im = im if im.size == SHEET else im.resize(SHEET, Image.LANCZOS)
-        guide = Image.open(guide_path(s, d, x)).convert('RGB'); fs, hs, gh, mv, iou, hc, gms = [], [], [], [], [], [], []
-        for i, (cx, cy, cw, ch) in enumerate(cells(n)):
-            c, m = figure_in_cell(src, im, (cx, cy, cw, ch), i, n, f'`walk --only {x} --again`'); gm = np.asarray(guide.crop((cx, cy, cx + cw, cy + ch))).min(2) < 245
-            dx = head_dx(gm, m, P) if s['person'] else 0; dy = head_dy(gm, m, P); mv.append((dx, dy))
-            w = Image.new('RGBA', (cw + 2 * P, ch + 2 * P), (0, 0, 0, 0)); w.paste(cut_out(c, m), (P + dx, P + dy)); fs.append(w)
-            m2 = np.asarray(w)[P:P + ch, P:P + cw, 3] > 128; iou.append(round(float((m2 & gm).sum() / max(1, (m2 | gm).sum())), 2)); gms.append(gm)
+        fs, hs, gh, mv, iou, hc, gms, row = [None] * n, [None] * n, [None] * n, [None] * n, [None] * n, [], [None] * n, [None] * n
+        for gi, idx in enumerate(SH):          # (two sheets a facing at 4 a sheet: each frame back into its place)
+          src = drawn_path(s, d, x, gi); im = Image.open(src).convert('RGB'); im = im if im.size == SHEET else im.resize(SHEET, Image.LANCZOS)
+          guide = Image.open(guide_path(s, d, x, gi)).convert('RGB')
+          for i, (cx, cy, cw, ch) in enumerate(cells(len(idx))):
+            j = idx[i]; c, m = figure_in_cell(src, im, (cx, cy, cw, ch), i, len(idx), f'`walk --only {x} --again`'); gm = np.asarray(guide.crop((cx, cy, cx + cw, cy + ch))).min(2) < 245
+            dx = head_dx(gm, m, P) if s['person'] else 0; dy = head_dy(gm, m, P); mv[j] = (dx, dy); row[j] = (gi, cy)
+            w = Image.new('RGBA', (cw + 2 * P, ch + 2 * P), (0, 0, 0, 0)); w.paste(cut_out(c, m), (P + dx, P + dy)); fs[j] = w
+            m2 = np.asarray(w)[P:P + ch, P:P + cw, 3] > 128; iou[j] = round(float((m2 & gm).sum() / max(1, (m2 | gm).sum())), 2); gms[j] = gm
             if s['sword']: hc.append(held_cover(np.asarray(guide.crop((cx, cy, cx + cw, cy + ch))), m2, max(2, round(0.012 * np.ptp(np.nonzero(gm.any(1))[0])))))
-            hs.append(np.ptp(np.nonzero(m.any(1))[0])); gh.append(np.ptp(np.nonzero(gm.any(1))[0]))
+            hs[j] = np.ptp(np.nonzero(m.any(1))[0]); gh[j] = np.ptp(np.nonzero(gm.any(1))[0])
         ratio[x] = float(np.median(hs) / np.median(gh)); out[x] = [(f, (gx + P, gy + P)) for f in fs]; OVER[x] = iou
         # EACH ROW OF THE SHEET BROUGHT TO THE FACING'S SIZE: the image model draws one row a little larger than the other - the guard's second row 7 %
         # taller, his head jumping 10 px up mid-walk while his feet kept to the mannequin's (the user: "the legs go lower and higher")
-        row = [cy for _, cy, _, _ in cells(n)]; rr = {y: float(np.median([hs[i] / gh[i] for i in range(n) if row[i] == y])) for y in set(row)}
+        rr = {y: float(np.median([hs[i] / gh[i] for i in range(n) if row[i] == y])) for y in set(row)}          # (a row: of one sheet - two sheets, two rows of one)
         # (against the median of the SAME per-frame ratios the rows are read by - the median heights' ratio is another number, and with one row of
         #  four it rescaled a whole facing for nothing: a review, 2026-11-29)
         rall = float(np.median([hs[i] / gh[i] for i in range(n)]))

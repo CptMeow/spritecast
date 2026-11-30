@@ -17,7 +17,7 @@ Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
 Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
 <b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se detiene, se gira hacia nosotros y saluda - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: un paseo, una parada, el giro de Mixamo en tres fotogramas, las poses intermedias hechas parte por parte (<code>"between"</code>) y el saludo con solo el brazo en movimiento - sus proporciones ajustadas a ojo con <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se detiene, se gira hacia nosotros y saluda - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: un paseo, una parada, el giro de Mixamo en tres fotogramas, las poses intermedias hechas parte por parte (<code>"between"</code>) y el saludo con solo el brazo en movimiento - sus proporciones ajustadas a ojo con <code>bodyedit.py</code>. Dibujada a 4 fotogramas por hoja (<code>"per_sheet": 4</code>) para que el giro y las uniones entre movimientos sean coherentes; el valor por defecto es 8, más barato.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="Un maniquí gris de lagarto con las patas de colores camina por un prado soleado, y detrás lo sigue un varano dibujado sobre él" width="100%"><br><i><b>Nuevo en 0.33: un lagarto.</b> Patas abiertas a los lados, cola larga, el cuerpo ondulando en S - ajustado al diseño (aquí un varano: patas x1,2, cuerpo x1,16).</i></p>
 
@@ -185,12 +185,14 @@ ronda, cada una más difícil que la anterior. Así se hicieron sus imágenes:
 
 | | cómo |
 |---|---|
-| **La protagonista** - andar, dos cortes con agua, un salto, un corte en el aire, una escalera, un agarre; recibir un golpe, agotada | su propio modelo 3D visto de lado (`"view": "side"`); los dos últimos dibujados en 2D a partir de su imagen de pie |
+| **La protagonista** - andar, dos cortes con agua, un salto, un corte en el aire, una escalera, un agarre; recibir un golpe, agotada | su diseño sobre el maniquí de niña (`creature.py`), en tres aspectos según sube de nivel - las mismas guías dibujadas tres veces; los dos últimos dibujados en 2D a partir de su imagen de pie |
 | **Cinco monstruos** - un lobo de piedra, un jabalí, un ciervo, un charco, una nube de tormenta | un diseño cada uno, un andar sobre el maniquí ajustado a él, una hoja para cuando recibe un golpe (`creature.py`) |
 | **Tres personas del pueblo** - un guardia, una herbolaria, un niño | lo mismo, sobre el hombre, la mujer y el niño calvos |
 | **El escenario** - la muralla, el cielo, las colinas lejanas, el suelo, escaleras, pasarelas | pintado en 2D; la muralla y los faroles, dibujados sobre sus propios modelos 3D vistos como los personajes |
 
-Ningún monstruo ni persona del pueblo tiene un modelo 3D propio; cómo se dibujaron: [Un juego de scroll lateral](#un-juego-de-scroll-lateral-una-orientación-y-monstruos-dibujados-en-2d).
+Todos van sobre el maniquí - la protagonista, los monstruos y la gente del pueblo - dibujados a 8 fotogramas por hoja, el valor por defecto, sin problemas: andares en un sentido y movimientos que no giran.
+
+Ni la protagonista, ni los monstruos, ni la gente del pueblo tienen un modelo 3D propio; cómo se dibujaron: [Un juego de scroll lateral](#un-juego-de-scroll-lateral-una-orientación-y-monstruos-dibujados-en-2d).
 
 ## Personajes que caminan
 

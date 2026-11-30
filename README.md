@@ -17,7 +17,7 @@ That is why the mannequin matters most, and each one is made with care.<br>
 A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
 <b>One set of guides, any number of looks:</b> Rain Girl levels up - new armour, a longer sword - and every move stays the same.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, stopping, turning to us and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: a walk, a stop, Mixamo's turn in three frames, the poses between them made part by part (<code>"between"</code>), and the wave with only the arm moving - her proportions then set by eye in <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, stopping, turning to us and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: a walk, a stop, Mixamo's turn in three frames, the poses between them made part by part (<code>"between"</code>), and the wave with only the arm moving - her proportions then set by eye in <code>bodyedit.py</code>. Drawn 4 frames to a sheet (<code>"per_sheet": 4</code>) for consistency through the turn and the joins between moves; the default is 8, easier on the wallet.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="A plain grey lizard mannequin with coloured legs walking across a sunny meadow, a monitor lizard drawn on it following behind" width="100%"><br><i><b>New in 0.33: a lizard.</b> Legs out to the sides, a long tail, its body swaying in an S - fitted to the design (here a monitor lizard: legs x1.2, body x1.16).</i></p>
 
@@ -179,12 +179,14 @@ harder than the last. How its pictures were made:
 
 | | how |
 |---|---|
-| **The heroine** - walk, two cuts with water, a jump, a cut from the air, a ladder, a grab; struck, worn out | her own 3D model seen from the side (`"view": "side"`); the last two drawn in 2D from her standing picture |
+| **The heroine** - walk, two cuts with water, a jump, a cut from the air, a ladder, a grab; struck, worn out | her design on the girl mannequin (`creature.py`), in three looks as she levels up - one set of guides drawn three times; the last two drawn in 2D from her standing picture |
 | **Five monsters** - a stone wolf, a boar, a stag, a puddle, a storm cloud | one design each, a walk on the mannequin fitted to it, a sheet for being struck (`creature.py`) |
 | **Three townspeople** - a guard, a herbalist, a boy | the same, on the bald man, woman and child |
 | **The board** - the castle wall, sky, far hills, ground, ladders, ledges | painted in 2D; the wall and the lanterns drawn over their own 3D models, seen as the characters are |
 
-No monster or townsperson has a 3D model of its own - how they were drawn: [A side-scrolling game](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d).
+Everyone here is on the mannequin - the heroine, the monsters and the townspeople - drawn 8 frames to a sheet, the default, with no trouble: walks one way and moves that do not turn.
+
+No one here - the heroine, a monster or a townsperson - has a 3D model of their own - how they were drawn: [A side-scrolling game](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d).
 
 ## Walking characters
 

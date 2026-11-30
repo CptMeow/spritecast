@@ -3,12 +3,23 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.1 — 2026-11-30 — four to a sheet from above too
+
+- **`"per_sheet": 4` from above** *(feedback)* *(the user: "fewer frames to a picture would be steadier there too")*: a facing's walk drawn on two
+  sheets of four, the second with the first as image 3. The guard walking south-east, drawn both ways: at 8 to a sheet his lower row came out
+  more side-on than his upper one (he turns about as he walks); at 4 all eight frames face the same way. Overlap with the mannequin the same
+  (0.58-0.70 / 0.59-0.69).
+- **8 to a sheet stays the default** *(the user: "easier on other people's wallets")*, from the side and from above; **4 is recommended for
+  steadier moves** - a main character with many moves, above all turns and the joins between moves (the README's anime woman is drawn at 4),
+  or a facing from above whose frames turn about. A set laid out before keeps what it was laid out with.
+- Fixed in the docs: pixel art was said to draw 8 to a sheet - it lays out its own sheets, as many frames as fit, 4 if they can, as before.
+
 ## 0.34.0 — 2026-11-30 — moves that join, and proportions set by hand
 
 - **Any number of frames** *(feedback)* *(a Reddit comment: "a lot of the animations seem botched"; the user: "as animation does")*: a painted
-  walk or action takes 3-32 frames, dealt round its sheets, the later sheets drawn with the first as image 3; **`"per_sheet"`: 4 by default** *(the user: "for a main character with many moves, 4 from the start - steadier")* - four to a sheet,
-  each figure twice as tall, closer to the mannequin, the joins between moves truer; 8 for a minor character only walking one way (cheaper). A
-  set laid out before keeps its own; from above and pixel art stay 8. **`"take"`** keeps only some drawn frames.
+  walk or action takes 3-32 frames, dealt round its sheets, the later sheets drawn with the first as image 3; **`"per_sheet": 4`** - four to a
+  sheet, each figure twice as tall, closer to the mannequin, the joins between moves truer (0.34.1: 8 stays the default, 4 recommended for
+  steadier moves). **`"take"`** keeps only some drawn frames.
 - **The poses between two moves, part by part** *(the user: "the in-between takes each part's own vector")*: each bone turns its own way, the
   foot standing in both stays put, the other steps, the head leads (the whole-body blend kept for a held thing). An end may be a time of a
   clip: `"turn@0"`.

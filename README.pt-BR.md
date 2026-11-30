@@ -17,7 +17,7 @@ Por isso o manequim é o mais importante, e cada um é feito com cuidado.<br>
 Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
 <b>Um conjunto de guias, quantas aparências quiser:</b> a Rain Girl sobe de nível - armadura nova, espada mais longa - e todo movimento continua igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé, parando, virando-se para nós e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual, sobre o manequim de mulher: uma caminhada, uma parada, o giro do Mixamo em três quadros, as poses intermediárias feitas parte por parte (<code>"between"</code>) e o aceno com só o braço se mexendo - as proporções ajustadas a olho com <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé, parando, virando-se para nós e acenando - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual, sobre o manequim de mulher: uma caminhada, uma parada, o giro do Mixamo em três quadros, as poses intermediárias feitas parte por parte (<code>"between"</code>) e o aceno com só o braço se mexendo - as proporções ajustadas a olho com <code>bodyedit.py</code>. Desenhada com 4 quadros por folha (<code>"per_sheet": 4</code>) para manter o giro e as junções entre os movimentos coerentes; o padrão é 8, mais barato.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="Um manequim cinza de lagarto com as patas coloridas caminha por um campo ensolarado, e atrás dele segue um varano desenhado sobre ele" width="100%"><br><i><b>Novo na 0.33: um lagarto.</b> Patas abertas para os lados, cauda longa, o corpo ondulando em S - ajustado ao design (aqui um varano: patas x1,2, corpo x1,16).</i></p>
 
@@ -185,12 +185,14 @@ rodada, cada uma mais difícil que a anterior. Assim foram feitas as imagens:
 
 | | como |
 |---|---|
-| **A heroína** - andar, dois cortes com água, um pulo, um corte no ar, uma escada, um agarrão; levar um golpe, exausta | o próprio modelo 3D dela visto de lado (`"view": "side"`); os dois últimos desenhados em 2D a partir da imagem dela parada |
+| **A heroína** - andar, dois cortes com água, um pulo, um corte no ar, uma escada, um agarrão; levar um golpe, exausta | o design dela sobre o manequim de menina (`creature.py`), em três visuais conforme sobe de nível - as mesmas guias desenhadas três vezes; os dois últimos desenhados em 2D a partir da imagem dela parada |
 | **Cinco monstros** - um lobo de pedra, um javali, um cervo, uma poça, uma nuvem de tempestade | um design para cada um, um andar sobre o manequim ajustado a ele, uma folha para levar um golpe (`creature.py`) |
 | **Três moradores da vila** - um guarda, uma herborista, um menino | o mesmo, sobre o homem, a mulher e a criança carecas |
 | **O cenário** - a muralha, o céu, as colinas ao longe, o chão, escadas, passarelas | pintado em 2D; a muralha e as lanternas desenhadas sobre os próprios modelos 3D, vistos como os personagens |
 
-Nenhum monstro ou morador da vila tem um modelo 3D próprio - como foram desenhados: [Um jogo de rolagem lateral](#um-jogo-de-rolagem-lateral-uma-direção-e-monstros-desenhados-em-2d).
+Todos ficam sobre o manequim - a heroína, os monstros e os moradores - desenhados com 8 quadros por folha, o padrão, sem problemas: caminhadas num sentido e movimentos que não giram.
+
+Nem a heroína, nem os monstros, nem os moradores têm um modelo 3D próprio - como foram desenhados: [Um jogo de rolagem lateral](#um-jogo-de-rolagem-lateral-uma-direção-e-monstros-desenhados-em-2d).
 
 ## Personagens que andam
 
