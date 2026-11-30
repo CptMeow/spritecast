@@ -266,6 +266,7 @@ requestAnimationFrame(loopTick);
 let T = [], t0 = performance.now(), idx = 0, acc = 0;
 function tick(now) {
   if (seq && T.length) {
+    if (idx >= T.length) { idx = 0; acc = 0; }          // (the play made shorter - a frame taken out: start it again, or it stopped for good)
     acc += now - t0; t0 = now; while (acc >= T[idx].ms) { acc -= T[idx].ms; idx = (idx + 1) % T.length; }
     const st = $('stage'), g = st.getContext('2d'), f = T[idx], [w, h] = f.a.cell, xs = T.map((q) => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
     const s = Math.min(0.62, (st.height - 30) / h), gy = st.height - 18, left = (st.width - (x1 - x0) * s) / 2 - x0 * s;

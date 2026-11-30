@@ -3,6 +3,11 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.7 — 2026-11-30 — the long play keeps going
+
+- Fixed in `bodyedit.py` *(the user: "I took a stop frame out and the walk below stopped playing")*: taking a frame out made the long play
+  shorter while it stood past its new end, and it stopped for good; it now starts again from the beginning.
+
 ## 0.34.6 — 2026-11-30 — the editor in the README
 
 - README: the anime woman's GIF made again over the sunny meadow, with the wave in the frames and order picked in `bodyedit.py`; under it, a few
