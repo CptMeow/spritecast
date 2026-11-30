@@ -316,10 +316,11 @@ takes the last off; one frame, or every frame of the move.
   (the walk, then each move that starts from the one before).
 - **how far a move carries the character across** over its frames (the walk: its step; the rest 0) - `"move"` in `character.json`, the
   game moving the sprite that much as it plays.
-- **erasing** (apart from the shape): white left over - paper between the legs, a speck - taken out by **magic** (click it: the patch of
+- **erasing** (apart from the shape): white left over - paper between the legs, a speck - taken out by a plain round **eraser** (1-40 px, dragged), by **magic** (click it: the patch of
   colours like it that touches the click, within a likeness set by a slider, or every such pixel of the frame; its light rim with it) or by a
-  **polygon**. One frame, or every frame of the move. (Over a character's own 3D model the same is `touchup.py`; pixel art, `pixeledit.py`.)
-- **a backdrop** to see white by - checker, dark, pink, green, blue, black or any colour (kept for next time).
+  **polygon** - on the frame shown only (white left over sits in a different place in each). (Over a character's own 3D model the same is `touchup.py`; pixel art, `pixeledit.py`.)
+- **zoom** 1-8x (the pixels sharp from 4x), to erase precisely; **a backdrop** to see white by - checker, dark, pink, green, blue, black or any colour (kept for next time).
+- **which frames play, in what order**: the **play order** row under the frames. Each played frame has ◀ ▶ (move it), ⧉ (copy it - the copy goes right after, so a frame can hold or come back) and ✕ (take it out); **+ N** under a frame adds it at the end, **All in order** starts again. The long play and the close-up loop follow it at once; **Save** keeps it for the game (`out/plays.json`, any order and repeats; `character.json` and the strips made again). Nothing is redrawn or thrown away.
 - **"before"** shows the cut as it was.
 
 **Save** writes `out/<move>.png`; the cut is kept as `out/<move>-cut.png` and the changes as a list, `out/<move>-edits.json`, laid on

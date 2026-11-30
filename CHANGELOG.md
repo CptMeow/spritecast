@@ -3,6 +3,25 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.5 — 2026-11-30 — a plain eraser, zoom, and the play order
+
+- **`bodyedit.py`: a plain eraser** *(the user: "an eraser too, in sizes")* - round, 1-40 px, dragged over what to take out, its circle shown
+  under the pointer; beside the magic click and the polygon. Erasing, every way, works on the frame shown only *(the user: "each frame on
+  its own")* - white left over sits in a different place in each.
+- Fixed: saved erasing stopped the page loading (and a new `cut` laying the changes on again) - reading the saved changes took every one to
+  have rows of a box; each kind is now moved by its own points when the room over the head changes.
+- **Zoom** 1-8x *(the user: "so I can erase precisely")* - the frame drawn bigger in a scrolling view, its pixels sharp from 4x, kept centred
+  when the zoom changes.
+- **The play order** *(the user: "the wave is a little awkward - can I pick the frames?", then "change the order too, and copy frames")* - a row
+  of the frames played, each with ◀ ▶ to move it, ⧉ to copy it (right after) and ✕ to take it out; "+ N" under a frame adds it at the end.
+  The long play and the close-up loop follow it at once; on Save it goes to `out/plays.json` and `creature.py`'s export lays the game's
+  strips in that order, repeats and all. Nothing is redrawn or thrown away; "All in order" brings back the frames as drawn.
+- Fixed *(the user: "frame 8 of the wave has its hand cut off")*: a person's move was cut just as wide as its widest frame (2 px over),
+  so a lean or a widening in `bodyedit.py` pushed a reaching hand off the cell. The cut now leaves room at both sides as it does over the head
+  (4% of the figure's height, `side` in out/creature.json); changes saved before are moved across by it, so they land where they were.
+- Fixed: a new `cut` laid the changes made by hand on every move but the walk - its erasing was lost until the next save in `bodyedit.py`.
+- Saving in `bodyedit.py` now makes the export (`character.json` and the strips) again at once, instead of waiting for the next `cut`.
+
 ## 0.34.4 — 2026-11-30 — a backdrop to see white by
 
 - **`bodyedit.py`: the backdrop behind the pictures** *(the user: "so the white shows")* - checker, dark, pink, green, blue, black or any colour,

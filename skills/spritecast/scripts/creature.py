@@ -813,6 +813,8 @@ def cut_walk(s, d):
     root = (cells(per)[0][2] - round((gx1 - gx0) * kg)) // 2 + (Wr / 2 - gx0) * kg + P         # (the mannequin's root, in the frames' cells)
     strip.save(d / 'out/walk.png', optimize=True); meta = {'cell': [cw2, ch2], 'n': n, 'align': 'bottom', 'step': round(adv * k, 1), 'anchor': [round((root - x0) * k + 2, 1), ch2 - 2]}
     note(d, 'walk', meta)
+    import bodyedit as BE          # (what was changed by hand - bodyedit.py - laid on again, as on every other move)
+    if BE.apply_edits(d, 'walk'): print(f'  walk: the changes made by hand (out/walk-edits.json) laid on it again - out/walk-cut.png is the cut without them')
     if old is not None: print(f'  the walk\'s step in the game: {round(old * k, 1)} px (the old measure) -> {meta["step"]} px')
     print(f'cut: {d / "out/walk.png"}  cell {cw2}x{ch2}, {n} frames, one whole step carries it {meta["step"]} px - show the frame for how far it has walked, and its paws do not slide')
 
@@ -1772,17 +1774,18 @@ def cut_action(s, d, name):
         tk = [int(i) for i in tk if 0 <= int(i) < n]; cs = [cs[i] for i in tk]; ov = [ov[i] for i in tk]; mv = [mv[i] for i in tk]
         if s['person']: ams = [ams[i] for i in tk]
         n = len(tk); print(f'  {name}: frames {[i + 1 for i in tk]} of the drawn {info["n"]} kept')
-    cw2, ch2 = round((X1 - X0) * G) + 4, round((Y1 - Y0) * G) + 4 + TOP;
+    SIDE = round(0.04 * max(c.height for c in cs)) if s['person'] else 0          # (room at both sides too: a lean or a widening in bodyedit.py, a hand reaching out, not cut off)
+    cw2, ch2 = round((X1 - X0) * G) + 4 + 2 * SIDE, round((Y1 - Y0) * G) + 4 + TOP;
     if s['person']:          # (where its arms are, laid out as the strip - for bodyedit.py too, which leaves them alone: a move standing still after it borrows its legs, not its hanging arm)
         arm_strip = Image.new('L', (cw2 * n, ch2), 0)
-        for i, m_ in enumerate(ams): arm_strip.paste(m_, (i * cw2 + 2, 2 + TOP))
+        for i, m_ in enumerate(ams): arm_strip.paste(m_, (i * cw2 + 2 + SIDE, 2 + TOP))
         arm_strip.save(d / f'{name}-arms.png')
     strip = Image.new('RGBA', (cw2 * n, ch2), (0, 0, 0, 0))
-    for i, c in enumerate(cs): strip.alpha_composite(c, (i * cw2 + 2, 2))
+    for i, c in enumerate(cs): strip.alpha_composite(c, (i * cw2 + 2 + SIDE, 2))
     strip.save(d / f'out/{name}.png', optimize=True)
-    meta = {'cell': [cw2, ch2], 'n': n, 'align': 'bottom', 'top': TOP, 'anchor': [round((root - X0) * G + 2, 1), round((info['ground'] - Y0) * G + 2 + TOP, 1)],
+    meta = {'cell': [cw2, ch2], 'n': n, 'align': 'bottom', 'top': TOP, 'side': SIDE, 'anchor': [round((root - X0) * G + 2 + SIDE, 1), round((info['ground'] - Y0) * G + 2 + TOP, 1)],
             'fps': s['actions'][name]['fps'], 'loop': s['actions'][name]['loop'], 'overlap': ov}
-    tr = cut_trail(s, d, name, info, lambda rx, ry, i: (((cw - round((x1 - x0) * k)) // 2 + (rx - x0) * k + P + mv[i] - X0) * G + 2,
+    tr = cut_trail(s, d, name, info, lambda rx, ry, i: (((cw - round((x1 - x0) * k)) // 2 + (rx - x0) * k + P + mv[i] - X0) * G + 2 + SIDE,
                                                          (info['ground'] - round((y1 - y0) * k) + (ry - y0) * k - Y0) * G + 2 + TOP), k * G)
     if tr: meta['trail'] = tr
     note(d, name, meta)
@@ -2214,14 +2217,14 @@ def game_json(s, d):
         if not (w and w.get('anchor')): return
         st = st if st and st.get('anchor') and (o / 'stand.png').exists() else None; fit = shadow_fit(d, 'east'); fitw = fit          # (west: the mirror of east, under the same light)
 
-        def even(src, cell, anchor, n, both=None):
+        def even(src, cell, anchor, n, both=None, idx=None):
             """a strip's cells padded to be even about their anchor (and as big as `both` asks) -> (east, west, cell, anchor, left padding)"""
             L, R = max(anchor[0], cell[0] - anchor[0]), max(anchor[0], cell[0] - anchor[0]); T, B = anchor[1], cell[1] - anchor[1]
             if both: L = R = max(L, both[0]); T, B = max(T, both[1]), max(B, both[2])
             W, H = 2 * math.ceil(L), math.ceil(T) + math.ceil(B); ax, ay = W / 2, math.ceil(T); pl, pt = round(ax - anchor[0]), round(ay - anchor[1])
-            im = Image.open(src).convert('RGBA'); e = Image.new('RGBA', (W * n, H), (0, 0, 0, 0)); wv = e.copy()
-            for i in range(n):
-                c = im.crop((i * cell[0], 0, (i + 1) * cell[0], cell[1])); e.alpha_composite(c, (i * W + pl, pt))
+            idx = list(idx) if idx else list(range(n)); im = Image.open(src).convert('RGBA'); e = Image.new('RGBA', (W * len(idx), H), (0, 0, 0, 0)); wv = e.copy()
+            for i, j in enumerate(idx):          # (`idx`: the frames played, picked in bodyedit.py - the cut keeps them all)
+                c = im.crop((j * cell[0], 0, (j + 1) * cell[0], cell[1])); e.alpha_composite(c, (i * W + pl, pt))
                 wv.alpha_composite(c.transpose(Image.FLIP_LEFT_RIGHT), (i * W + W - pl - cell[0], pt))
             return e, wv, [W, H], [ax, ay], (pl, pt)
         parts = [(w['anchor'], w['cell'])] + ([(st['anchor'], st['size'])] if st else [])
@@ -2235,15 +2238,17 @@ def game_json(s, d):
         for name in s['actions']:
             a = j.get(name)
             if not a or not (o / f'{name}.png').exists(): continue
-            e, wv, fr, an, (pl, pt) = even(o / f'{name}.png', a['cell'], a['anchor'], a['n']); e.save(o / f'{name}-east.png', optimize=True); wv.save(o / f'{name}-west.png', optimize=True)
-            v = {'frame': fr, 'anchor': [0.5, round(an[1] / fr[1], 4)], 'frames': a['n'], 'loop': bool(a.get('loop', False)), 'fps': a['fps'],
+            # (the frames played: picked in bodyedit.py, out/plays.json {move: [frame, ...]} - the rest left out of the game's strips, kept in the cut)
+            pl_ = (json.loads((o / 'plays.json').read_text()).get(name) if (o / 'plays.json').exists() else None) or list(range(a['n'])); pl_ = [i for i in pl_ if 0 <= i < a['n']] or list(range(a['n']))
+            e, wv, fr, an, (pl, pt) = even(o / f'{name}.png', a['cell'], a['anchor'], a['n'], idx=pl_); e.save(o / f'{name}-east.png', optimize=True); wv.save(o / f'{name}-west.png', optimize=True)
+            v = {'frame': fr, 'anchor': [0.5, round(an[1] / fr[1], 4)], 'frames': len(pl_), 'loop': bool(a.get('loop', False)), 'fps': a['fps'],
                  'strips': {'east': f'{name}-east.png', 'west': f'{name}-west.png'}, 'shadows': {}}
             # ("move": how far across it carries the character over all its frames, facing east, px of the strip - set by hand in bodyedit.py,
             #  out/moves.json; the game moves the sprite that much as it plays, spread evenly. West: the other way)
             mv_ = json.loads((o / 'moves.json').read_text()).get(name) if (o / 'moves.json').exists() else None
             if mv_: v['move'] = round(float(mv_), 1)
             for x, im, f_ in (('east', e, fit), ('west', wv, fitw)):
-                sh = shadows(im, fr, an, a['n'], f_, f'{name}-{x}')
+                sh = shadows(im, fr, an, len(pl_), f_, f'{name}-{x}')
                 if sh: v['shadows'][x] = sh
             tr = a.get('trail')
             if tr and (o / tr['file']).exists():

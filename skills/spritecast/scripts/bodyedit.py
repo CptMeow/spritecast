@@ -54,12 +54,17 @@ def apply_poly(fr, op, arms=None):
 
 
 def apply_erase(fr, op):
-    """WHITE LEFT OVER, TAKEN OUT - not a change of shape: "magic" - the patch of colours like the one clicked (within `tol`, out of 255 a
+    """WHITE LEFT OVER, TAKEN OUT - not a change of shape: "brush" - a round eraser `r` px along a stroke; "magic" - the patch of colours like the one clicked (within `tol`, out of 255 a
     channel) that touches the point clicked, or every such pixel of the frame (`whole`), made see-through, and a pixel's rim of near-white
     round it with it; "poly" - all inside the polygon made see-through"""
     from PIL import ImageDraw
     from scipy import ndimage
     A = np.array(fr); H, W = A.shape[:2]; al = A[..., 3] > 0
+    if op['erase'] == 'brush':          # (a plain eraser: round, `r` px, along the stroke)
+        m = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(m); r = max(1, float(op.get('r', 6))); pts = [tuple(q) for q in op.get('pts') or []]
+        if len(pts) > 1: dr.line(pts, fill=255, width=max(1, round(2 * r)), joint='curve')
+        for x_, y_ in pts: dr.ellipse((x_ - r, y_ - r, x_ + r, y_ + r), fill=255)
+        A[np.asarray(m) > 0] = 0; return Image.fromarray(A)
     if op['erase'] == 'poly':
         m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon([tuple(q) for q in op['poly']], fill=255); A[np.asarray(m) > 0] = 0; return Image.fromarray(A)
     x, y = int(round(op['x'])), int(round(op['y']))
@@ -136,14 +141,28 @@ def load_ops(d, name):
     or up by however much more or less it has now (a list alone: saved with none)"""
     o = d / 'out'; ed = o / f'{name}-edits.json'
     if not ed.exists(): return []
-    j = json.loads(ed.read_text()); ops, top = (j, 0) if isinstance(j, list) else (j.get('ops', []), j.get('top', 0))
-    now = json.loads((o / 'creature.json').read_text())[name].get('top', 0); dy = now - top
-    return [{**op, 'y0': op['y0'] + dy, 'y1': op['y1'] + dy} for op in ops]
+    j = json.loads(ed.read_text()); ops, top, side = (j, 0, 0) if isinstance(j, list) else (j.get('ops', []), j.get('top', 0), j.get('side', 0))
+    m = json.loads((o / 'creature.json').read_text())[name]; dy, dx = m.get('top', 0) - top, m.get('side', 0) - side          # (and the room at the sides)
+    return [shift_op(op, dy, dx) for op in ops] if dy or dx else ops
+
+
+def shift_op(op, dy, dx=0):
+    """a change moved down by dy px - every y it has: a box's rows, a polygon's corners, an eraser's stroke, a magic click, protect boxes
+    (an erasing change has no rows of its own: reading them stopped the page loading)"""
+    o = dict(op)
+    for k in ('y0', 'y1', 'y'):
+        if k in o: o[k] = o[k] + dy
+    for k in ('x0', 'x1', 'x'):          # (and right by dx: more room at the sides)
+        if k in o: o[k] = o[k] + dx
+    for k in ('poly', 'pts'):
+        if o.get(k): o[k] = [[x + dx, y + dy] for x, y in o[k]]
+    if o.get('protect'): o['protect'] = [[x0 + dx, y0 + dy, x1 + dx, y1 + dy] for x0, y0, x1, y1 in o['protect']]
+    return o
 
 
 def save_ops(d, name, ops):
-    o = d / 'out'; top = json.loads((o / 'creature.json').read_text())[name].get('top', 0)
-    (o / f'{name}-edits.json').write_text(json.dumps({'top': top, 'ops': ops}, indent=1))
+    o = d / 'out'; m = json.loads((o / 'creature.json').read_text())[name]
+    (o / f'{name}-edits.json').write_text(json.dumps({'top': m.get('top', 0), 'side': m.get('side', 0), 'ops': ops}, indent=1))
 
 
 def strip_of(d, name, ops):
@@ -207,14 +226,26 @@ def sequence(d, s, meta):
     #  {move: px across over all its frames, the strips' px})
     mf = d / 'out/moves.json'; ms = json.loads(mf.read_text()) if mf.exists() else {}
     for st in out: st['move_auto'] = round(float(meta[st['name']].get('step', 0)) if st['name'] == 'walk' else 0.0, 1); st['move'] = float(ms.get(st['name'], st['move_auto']))
+    # (the frames played, picked by hand: out/plays.json {move: [frame, ...]}; all of them by default)
+    pf = d / 'out/plays.json'; ps = json.loads(pf.read_text()) if pf.exists() else {}
+    for st in out: n_ = meta[st['name']]['n']; st['frames'] = [i for i in ps.get(st['name'], []) if 0 <= i < n_] or list(range(n_))
     jf = d / 'out/joins.json'; js = json.loads(jf.read_text()) if jf.exists() else {}
     for st in out:
         if st['name'] in js: st['dx'] = float(js[st['name']].get('dx', st['dx'])); st['dy'] = float(js[st['name']].get('dy', 0))
     return out
 
 
-def serve(d, port, open_, s=None):
+def serve(d, port, open_, s=None, spec=None):
     o = d / 'out'; meta = json.loads((o / 'creature.json').read_text())
+
+    def export():          # (the game's strips and character.json made again from what was saved - creature.py's own export)
+        if not spec: return ''
+        try:
+            import contextlib, io as io_, creature as CR
+            with contextlib.redirect_stdout(io_.StringIO()):
+                S, D, _ = CR.load(str(spec)); CR.game_json(S, D)
+            return ' - the export (character.json) made again'
+        except BaseException as e: return f' - the export NOT made again ({e}): run creature.py cut'
     names = [k for k, v in meta.items() if isinstance(v, dict) and 'cell' in v and (o / f'{k}.png').exists()]
 
     class H(http.server.BaseHTTPRequestHandler):
@@ -230,6 +261,8 @@ def serve(d, port, open_, s=None):
             self.send_response(404); self.end_headers()
         def do_POST(self):
             q = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}'); n = q.get('name')
+            if self.path == '/api/plays':          # (the frames played; the export then made again by creature.py's next cut)
+                (o / 'plays.json').write_text(json.dumps(q.get('plays', {}), indent=1)); return self.send(json.dumps({'saved': str(o / 'plays.json') + export()}))
             if self.path == '/api/moves':
                 (o / 'moves.json').write_text(json.dumps(q.get('moves', {}), indent=1)); return self.send(json.dumps({'saved': str(o / 'moves.json')}))
             if self.path == '/api/joins':          # (where each move stands against the one before, set by hand)
@@ -241,7 +274,7 @@ def serve(d, port, open_, s=None):
                 cut = o / f'{n}-cut.png'
                 if not cut.exists(): shutil.copy(o / f'{n}.png', cut)          # (the cut kept, once, before anything is laid on it)
                 save_ops(d, n, q.get('ops', [])); strip_of(d, n, q.get('ops', [])).save(o / f'{n}.png', optimize=True)
-                return self.send(json.dumps({'saved': str(o / f'{n}.png')}))
+                return self.send(json.dumps({'saved': str(o / f'{n}.png') + export()}))
             self.send_response(404); self.end_headers()
 
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H); url = f'http://127.0.0.1:{srv.server_address[1]}/'
@@ -254,4 +287,4 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('spec'); ap.add_argument('--port', type=int, default=8798); ap.add_argument('--no-open', action='store_true')
     a = ap.parse_args(); sp = Path(a.spec).resolve(); s = json.loads(sp.read_text()); d = sp.parent / s['name']
     if not (d / 'out/creature.json').exists(): sys.exit(f'bodyedit: {d / "out/creature.json"} is not there - `creature.py cut` first')
-    serve(d, a.port, not a.no_open, s)
+    serve(d, a.port, not a.no_open, s, sp)
