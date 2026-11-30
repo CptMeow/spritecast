@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Proportions</title>
+<style>
+:root { --bg: #f4f2ee; --panel: #ffffff; --ink: #222; --muted: #777; --line: #d8d3ca; --accent: #2f6fd6; --box: rgba(47,111,214,.18); --stage: #eef3e6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1d1d1f; --panel: #2a2a2d; --ink: #eee; --muted: #9a9a9a; --line: #444; --accent: #6ea1ff; --box: rgba(110,161,255,.22); --stage: #2f352a; } }
+:root[data-theme="dark"] { --bg: #1d1d1f; --panel: #2a2a2d; --ink: #eee; --muted: #9a9a9a; --line: #444; --accent: #6ea1ff; --box: rgba(110,161,255,.22); --stage: #2f352a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+header { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 16px; margin: 0 8px 0 0; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+#edit { position: relative; display: inline-block; flex: 1 1 0; min-width: 0; cursor: crosshair; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 16px 16px; max-width: 100%; }
+#edit canvas { display: block; max-width: 100%; height: auto; }
+#thumbs { display: flex; gap: 4px; overflow-x: auto; padding: 6px 0; }
+#thumbs canvas { border: 2px solid transparent; border-radius: 4px; background: #fff; cursor: pointer; flex: none; }
+#thumbs canvas.on { border-color: var(--accent); }
+#stage { width: 100%; height: auto; background: var(--stage); border-radius: 8px; display: block; margin-top: 12px; }
+label { display: block; margin: 10px 0 4px; color: var(--muted); }
+input[type=range] { width: 100%; }
+button, select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+button.main { background: var(--accent); color: #fff; border-color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+#ops { list-style: none; padding: 0; margin: 8px 0 0; max-height: 200px; overflow: auto; font-size: 13px; }
+#ops li { padding: 3px 0; border-bottom: 1px solid var(--line); }
+.hint { color: var(--muted); font-size: 13px; }
+</style></head>
+<body>
+<header><h1>Body Proportions</h1>
+  <select id="act"></select>
+  <span class="hint">옆에 비교:</span><select id="cmp"></select><select id="cmpk"></select>
+  <span class="hint">프레임 위에서 끌어 상자를 그리고 슬라이더를 움직이면 바로 보입니다. 발은 제자리, 나머지는 이어집니다.</span>
+</header>
+<main>
+  <section class="panel">
+    <div id="edit"><canvas id="cv"></canvas></div>
+    <div id="thumbs"></div>
+    <canvas id="stage" width="1200" height="380"></canvas>
+    <div class="row"><label style="margin:0"><input type="checkbox" id="orig"> 고치기 전 보기</label><span class="hint">아래: 모든 동작을 이어서 재생</span></div>
+  </section>
+  <aside class="panel">
+    <div class="hint">두 동작 이어서 반복 (고치는 동작 → 옆에 비교한 동작)</div>
+    <canvas id="loop" width="600" height="620" style="width:100%;height:auto;background:var(--stage);border-radius:8px;display:block;margin:4px 0 8px"></canvas>
+    <div class="row" style="margin-top:0"><label style="margin:0"><input type="radio" name="mode" value="box" checked> 사각형</label><label style="margin:0"><input type="radio" name="mode" value="poly"> 다각형</label><label style="margin:0"><input type="radio" name="mode" value="guard"> 보호</label><button id="pclose">다각형 닫기</button><button id="gclear">보호 지우기</button></div>
+    <p class="hint" id="modehint" style="margin:4px 0">끌어서 상자를 그려요.</p>
+    <label>세로 크기 <b id="kyv">100%</b></label><input id="ky" type="range" min="70" max="130" value="100">
+    <label>가로 크기 <b id="kxv">100%</b></label><input id="kx" type="range" min="70" max="130" value="100">
+    <label>이음 폭 <b id="fev">35%</b> <span class="hint">(다각형: 둘레를 잇는 너비, 다각형 크기 대비)</span></label><input id="fe" type="range" min="5" max="80" value="35">
+    <label>기울기 <b id="skv">0°</b> <span class="hint">(+ 위가 오른쪽, − 왼쪽)</span></label><input id="sk" type="range" min="-20" max="20" step="0.5" value="0">
+    <div class="row"><label style="margin:0"><input type="checkbox" id="all" checked> 이 동작의 모든 프레임</label></div>
+    <div class="row"><button class="main" id="apply">확정</button><button id="undo">되돌리기</button><button id="save">저장</button></div>
+    <ul id="ops"></ul>
+    <h3 style="font-size:14px;margin:18px 0 0">동작 안에서 옆으로 이동 <span class="hint" id="mvname"></span></h3>
+    <p class="hint" style="margin:2px 0">이 동작의 프레임들을 거치며 옆으로 가는 거리(px, 동작 전체). 걷기는 한 걸음 주기, 나머지는 기본 0(제자리).</p>
+    <label>이동 <b id="mvv"></b> <span class="hint" id="mva"></span></label><input id="mv" type="range" min="-100" max="400" step="1">
+    <div class="row"><button id="mvreset">기본값으로</button><button id="mvsave">이동 저장</button></div>
+    <p class="hint" id="msg"></p>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let acts = [], byName = {}, A = null, k = 0, box = null, drag = false, seq = null, dirty = new Set();
+const opsBy = {}, strips = {}, origs = {}, SC = 2;
+async function post(url, body) { const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) }); return r.json(); }
+function load(url) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = url; }); }
+let poly = [], closed = false, guard = [], gdrag = null;
+const guards = () => guard.map((b) => [Math.round(b.x0), Math.round(b.y0), Math.round(b.x1), Math.round(b.y1)]);
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function pending() {          // the box (or the closed polygon) and the sliders as they are now, not yet made final
+  if (mode() === 'poly') { const ky = $('ky').value / 100, kx = $('kx').value / 100; if (!closed || poly.length < 3 || (ky === 1 && kx === 1)) return null;
+    return { frame: $('all').checked ? 'all' : k, protect: guards(), poly: poly.map(([x, y]) => [Math.round(x), Math.round(y)]), feather_k: $('fe').value / 100, y0: Math.round(Math.min(...poly.map((p) => p[1]))), y1: Math.round(Math.max(...poly.map((p) => p[1]))), kx, ky }; }
+  if (!box || Math.abs(box.y1 - box.y0) < 3) return null;
+  const ky = $('ky').value / 100, kx = $('kx').value / 100, skew = +$('sk').value; if (ky === 1 && kx === 1 && !skew) return null;
+  return { frame: $('all').checked ? 'all' : k, protect: guards(), y0: Math.round(Math.min(box.y0, box.y1)), y1: Math.round(Math.max(box.y0, box.y1)),
+           x0: Math.round(Math.min(box.x0, box.x1)), x1: Math.round(Math.max(box.x0, box.x1)), ky, kx, skew, ease: 0.2 };
+}
+let busy = false, again = false;
+async function refresh() {          // the current move made again with its changes and the one being set: shown at once
+  if (busy) { again = true; return; } busy = true;
+  const p = pending(), ops = opsBy[A.name].concat(p ? [p] : []);
+  strips[A.name] = await load((await post('/api/preview', { name: A.name, ops })).strip);
+  busy = false; draw(); thumbs(); list(); if (again) { again = false; refresh(); }
+}
+function list() {
+  $('ops').innerHTML = opsBy[A.name].map((o, i) => `<li>${i + 1}. ${o.frame === 'all' ? '모든 프레임' : '프레임 ' + (o.frame + 1)}${o.poly ? ' 다각형' : ''}${o.protect && o.protect.length ? ' (보호 ' + o.protect.length + ')' : ''}: 세로 ${Math.round(o.ky * 100)}%, 가로 ${Math.round(o.kx * 100)}%${o.skew ? ', 기울기 ' + o.skew + '°' : ''} (y ${o.y0}–${o.y1})</li>`).join('') || '<li class="hint">아직 없음</li>';
+}
+function nextOf(name) {          // the move after this one, as they join (the last one: its own first frame)
+  const s = seq.steps.map((x) => x.name), i = s.indexOf(name); return byName[s[i + 1]] || byName[name];
+}
+const GAP = 24;
+function draw() {          // the frame being set, and beside it - same size, same ground - the next move's first frame, the box's lines carried across
+  const [w, h] = A.cell, B = byName[$('cmp').value] || nextOf(A.name), bk = Math.min(B.n - 1, +$('cmpk').value || 0), [w2, h2] = B.cell, dy = A.anchor[1] - B.anchor[1], cv = $('cv'), g = cv.getContext('2d');
+  cv.width = (w + GAP + w2) * SC; cv.height = (h + 16) * SC; g.clearRect(0, 0, cv.width, cv.height); const top = 16 * SC;
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted'); g.font = `${12 * SC}px system-ui`;
+  g.fillText(A.name + ' ' + (k + 1), 4, 12 * SC); g.fillText(B.name + ' ' + (bk + 1), (w + GAP) * SC + 4, 12 * SC);
+  g.drawImage($('orig').checked ? origs[A.name] : strips[A.name], k * w, 0, w, h, 0, top, w * SC, h * SC);
+  const im = $('orig').checked ? origs[B.name] : strips[B.name]; if (im) g.drawImage(im, bk * w2, 0, w2, h2, (w + GAP) * SC, top + dy * SC, w2 * SC, h2 * SC);
+  g.strokeStyle = 'rgba(200,60,60,.6)'; g.beginPath(); g.moveTo(0, top + A.anchor[1] * SC); g.lineTo(cv.width, top + A.anchor[1] * SC); g.stroke();
+  for (const b of guard) { g.fillStyle = 'rgba(220,40,40,.15)'; g.strokeStyle = 'rgba(220,40,40,.9)'; g.lineWidth = 2;
+    const gx = Math.min(b.x0, b.x1) * SC, gy = top + Math.min(b.y0, b.y1) * SC, gw = Math.abs(b.x1 - b.x0) * SC, gh = Math.abs(b.y1 - b.y0) * SC; g.fillRect(gx, gy, gw, gh); g.strokeRect(gx, gy, gw, gh); }
+  if (poly.length) { const css = getComputedStyle(document.documentElement); g.strokeStyle = css.getPropertyValue('--accent'); g.fillStyle = css.getPropertyValue('--box'); g.lineWidth = 2;
+    g.beginPath(); poly.forEach(([px, py], i) => (i ? g.lineTo : g.moveTo).call(g, px * SC, top + py * SC)); if (closed) { g.closePath(); g.fill(); } g.stroke();
+    for (const [px, py] of poly) { g.beginPath(); g.arc(px * SC, top + py * SC, 4, 0, 7); g.fillStyle = css.getPropertyValue('--accent'); g.fill(); } }
+  if (box) { const css = getComputedStyle(document.documentElement); g.fillStyle = css.getPropertyValue('--box'); g.strokeStyle = css.getPropertyValue('--accent');
+    const x = Math.min(box.x0, box.x1) * SC, y = top + Math.min(box.y0, box.y1) * SC, ww = Math.abs(box.x1 - box.x0) * SC, hh = Math.abs(box.y1 - box.y0) * SC;
+    g.fillRect(x, y, ww, hh); g.lineWidth = 2; g.strokeRect(x, y, ww, hh); g.setLineDash([6, 4]);
+    for (const yy of [y, y + hh]) { g.beginPath(); g.moveTo(w * SC, yy); g.lineTo(cv.width, yy); g.stroke(); } g.setLineDash([]); }
+}
+function thumbs() {
+  const [w, h] = A.cell, t = $('thumbs'); t.innerHTML = '';
+  for (let i = 0; i < A.n; i++) { const c = document.createElement('canvas'); c.width = w / 2.5; c.height = h / 2.5; c.getContext('2d').drawImage(strips[A.name], i * w, 0, w, h, 0, 0, c.width, c.height);
+    if (i === k) c.className = 'on'; c.onclick = () => { k = i; draw(); thumbs(); }; t.appendChild(c); }
+}
+function at(e) { const cv = $('cv'), r = cv.getBoundingClientRect(), s = cv.width / SC / r.width; return [Math.min(A.cell[0], (e.clientX - r.left) * s), (e.clientY - r.top) * s - 16]; }
+$('cv').addEventListener('pointerdown', (e) => { const [x, y] = at(e);
+  if (mode() === 'poly') { if (closed) { poly = []; closed = false; }
+    if (poly.length >= 3 && Math.hypot(x - poly[0][0], y - poly[0][1]) < 8) { closed = true; refresh(); } else poly.push([x, y]); draw(); return; }
+  if (mode() === 'guard') { gdrag = { x0: x, y0: y, x1: x, y1: y }; guard.push(gdrag); $('cv').setPointerCapture(e.pointerId); draw(); return; }
+  drag = true; box = { x0: x, y0: y, x1: x, y1: y }; $('cv').setPointerCapture(e.pointerId); draw(); });
+$('cv').addEventListener('pointermove', (e) => { if (gdrag) { const [x, y] = at(e); gdrag.x1 = x; gdrag.y1 = y; draw(); return; } if (!drag) return; const [x, y] = at(e); box.x1 = x; box.y1 = y; draw(); });
+$('cv').addEventListener('pointerup', () => { if (gdrag) { const g = gdrag; gdrag = null; if (Math.abs(g.x1 - g.x0) < 3 || Math.abs(g.y1 - g.y0) < 3) guard.pop(); draw(); refresh(); return; } if (mode() === 'poly') return; drag = false; if (pending()) refresh(); });
+$('gclear').onclick = () => { guard = []; draw(); refresh(); };
+$('pclose').onclick = () => { if (poly.length >= 3) { closed = true; draw(); refresh(); } };
+for (const r of document.querySelectorAll('input[name=mode]')) r.onchange = () => { if (mode() !== 'guard') { box = null; poly = []; closed = false; }
+  $('modehint').textContent = mode() === 'guard' ? '끌어서 빨간 보호 상자를 쳐요(여러 개). 수정할 때 이 안은 그대로예요. 다시 사각형/다각형으로 돌아가 고치세요.' : mode() === 'poly' ? '점을 클릭해 찍고, 첫 점을 다시 누르거나 [다각형 닫기]. 크기는 가운데 기준, 둘레는 서서히 이어져요. (기울기는 사각형만)' : '끌어서 상자를 그려요.'; draw(); refresh(); };
+let tm = null;
+for (const id of ['ky', 'kx', 'sk', 'fe']) $(id).oninput = () => { $(id + 'v').textContent = $(id).value + (id === 'sk' ? '°' : '%'); clearTimeout(tm); tm = setTimeout(refresh, 60); };
+$('all').onchange = () => refresh(); $('orig').onchange = () => draw();
+$('apply').onclick = async () => {
+  const p = pending(); if (!p) { $('msg').textContent = '상자를 그리고 크기를 바꾼 뒤 확정하세요.'; return; }
+  opsBy[A.name].push(p); box = null; poly = []; closed = false; for (const id of ['ky', 'kx']) { $(id).value = 100; $(id + 'v').textContent = '100%'; } $('sk').value = 0; $('skv').textContent = '0°';
+  dirty.add(A.name); $('msg').textContent = '저장 전입니다.'; await refresh();
+};
+$('undo').onclick = async () => { opsBy[A.name].pop(); dirty.add(A.name); await refresh(); };
+$('save').onclick = async () => { const out = []; for (const n of dirty) out.push((await post('/api/save', { name: n, ops: opsBy[n] })).saved); dirty.clear();
+  $('msg').textContent = out.length ? '저장했어요: ' + out.join(', ') : '바뀐 것이 없어요.'; };
+function cmpFrames() { const B = byName[$('cmp').value]; $('cmpk').innerHTML = Array.from({ length: B.n }, (_, i) => `<option value="${i}">${i + 1}번 프레임</option>`).join(''); }
+function cmpDefault() { $('cmp').value = nextOf(A.name).name; cmpFrames(); $('cmpk').value = 0; }
+function stepOf(n) { return seq.steps.find((x) => x.name === n); }
+function joinShow() { const st = stepOf(A.name); if (!st) return; $('mvname').textContent = '(' + A.name + ')';
+  $('mv').value = st.move; $('mvv').textContent = st.move + 'px'; $('mva').textContent = '(기본 ' + st.move_auto + ')'; }
+$('mv').oninput = () => { const st = stepOf(A.name); st.move = +$('mv').value; $('mvv').textContent = st.move + 'px'; T = timeline(); L = []; };
+$('mvreset').onclick = () => { const st = stepOf(A.name); st.move = st.move_auto; joinShow(); T = timeline(); };
+$('mvsave').onclick = async () => { const m = {}; for (const st of seq.steps) if (st.move !== st.move_auto) m[st.name] = st.move;
+  const r = await post('/api/moves', { moves: m }); $('msg').textContent = '이동을 저장했어요: ' + r.saved; };
+$('cmp').onchange = () => { cmpFrames(); $('cmpk').value = 0; draw(); }; $('cmpk').onchange = () => draw();
+$('act').onchange = async () => { box = null; for (const id of ['ky', 'kx']) { $(id).value = 100; $(id + 'v').textContent = '100%'; } $('sk').value = 0; $('skv').textContent = '0°'; A = byName[$('act').value]; k = 0; cmpDefault(); joinShow(); draw(); thumbs(); list(); };
+// ---- every move, one after another, as they join -------------------------------------------------------------------------------------
+function timeline() {
+  const out = []; let x = 0;
+  for (const st of seq.steps) {
+    const a = byName[st.name]; if (!a) continue; x += st.dx; const y = st.dy || 0;
+    const v = (st.move || 0) / a.n, ms = st.name === 'walk' ? 100 : 1000 / (a.fps || 12);          // (its frames carried across, evenly)
+    for (let r = 0; r < st.repeat; r++) for (let i = 0; i < a.n; i++) { out.push({ a, i, x, y, ms }); x += v; }
+    x -= v;
+  }
+  const last = out[out.length - 1]; if (last) out.push({ ...last, ms: 800 });
+  return out;
+}
+// ---- the two moves picked, one into the other, round and round - close up, to set them by -----------------------------------------------
+function loopList() {
+  const B = byName[$('cmp').value] || A, s = seq.steps.map((x) => x.name), out = [];
+  const stA = seq.steps.find((x) => x.name === A.name), stB = seq.steps.find((x) => x.name === B.name);
+  const join = s.indexOf(B.name) === s.indexOf(A.name) + 1 && stB ? stB.dx : 0;          // (B where it stands after A, as they join)
+  const vA = stA ? (stA.move || 0) / A.n : 0, vB = stB ? (stB.move || 0) / B.n : 0; let x = 0;
+  for (let i = 0; i < A.n; i++) { out.push({ a: A, i, x, ms: A.name === 'walk' ? 100 : 1000 / (A.fps || 12) }); x += vA; }
+  x += join - vA;
+  if (B !== A) for (let i = 0; i < B.n; i++) { out.push({ a: B, i, x, ms: B.name === 'walk' ? 100 : 1000 / (B.fps || 12) }); x += vB; }
+  out[out.length - 1].ms += 300; return out;
+}
+let L = [], li = 0, lacc = 0, lt0 = performance.now();
+function loopTick(now) {
+  if (A && seq) {
+    if (!L.length || loopTick.key !== A.name + '|' + $('cmp').value) { L = loopList(); li = 0; lacc = 0; loopTick.key = A.name + '|' + $('cmp').value; }
+    lacc += now - lt0; lt0 = now; while (lacc >= L[li].ms) { lacc -= L[li].ms; li = (li + 1) % L.length; }
+    const c = $('loop'), g = c.getContext('2d'), f = L[li], [w, h] = f.a.cell, xs = L.map((q) => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const H = Math.max(...L.map((q) => q.a.cell[1])), s = Math.min((c.height - 20) / H, (c.width - 20) / (Math.max(...L.map((q) => q.a.cell[0])) + x1 - x0)), gy = c.height - 10;
+    const left = c.width / 2 - ((x0 + x1) / 2) * s;
+    g.clearRect(0, 0, c.width, c.height); g.strokeStyle = 'rgba(200,60,60,.5)'; g.beginPath(); g.moveTo(0, gy); g.lineTo(c.width, gy); g.stroke();
+    const im = $('orig').checked ? origs[f.a.name] : strips[f.a.name];
+    if (im) g.drawImage(im, f.i * w, 0, w, h, left + f.x * s - f.a.anchor[0] * s, gy - f.a.anchor[1] * s, w * s, h * s);
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted'); g.font = '22px system-ui'; g.fillText(f.a.name + ' ' + (f.i + 1), 10, 28);
+  } else lt0 = now;
+  requestAnimationFrame(loopTick);
+}
+requestAnimationFrame(loopTick);
+let T = [], t0 = performance.now(), idx = 0, acc = 0;
+function tick(now) {
+  if (seq && T.length) {
+    acc += now - t0; t0 = now; while (acc >= T[idx].ms) { acc -= T[idx].ms; idx = (idx + 1) % T.length; }
+    const st = $('stage'), g = st.getContext('2d'), f = T[idx], [w, h] = f.a.cell, xs = T.map((q) => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const s = Math.min(0.62, (st.height - 30) / h), gy = st.height - 18, left = (st.width - (x1 - x0) * s) / 2 - x0 * s;
+    g.clearRect(0, 0, st.width, st.height); g.strokeStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(0, gy); g.lineTo(st.width, gy); g.stroke();
+    const im = $('orig').checked ? origs[f.a.name] : strips[f.a.name];
+    if (im) g.drawImage(im, f.i * w, 0, w, h, left + f.x * s - f.a.anchor[0] * s, gy - (f.a.anchor[1] + (f.y || 0)) * s, w * s, h * s);
+  } else t0 = now;
+  requestAnimationFrame(tick);
+}
+(async () => {
+  acts = await (await fetch('/api/actions')).json(); seq = await (await fetch('/api/sequence')).json();
+  for (const a of acts) { byName[a.name] = a; opsBy[a.name] = JSON.parse(JSON.stringify(a.edits || []));
+    origs[a.name] = await load((await post('/api/original', { name: a.name })).strip); strips[a.name] = await load((await post('/api/preview', { name: a.name, ops: opsBy[a.name] })).strip); }
+  $('act').innerHTML = acts.map((a) => `<option>${a.name}</option>`).join(''); $('cmp').innerHTML = $('act').innerHTML; A = acts[0]; cmpDefault(); joinShow(); draw(); thumbs(); list(); T = timeline(); requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

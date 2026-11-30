@@ -29,7 +29,7 @@ below and read its reference file before the first step** - this file says what 
 | one frame drawn alone (`charpipe.py frame`) | $0.08 |
 | a pixel-art sheet (`pixelart.py`) | $0.075 - a walk is 2 sheets a facing (~$1.35 in eight); an action with something held 4 |
 | a pixel prop's view (`proppixel.py`), a sheet of a prop's poses (`propanim.py`) | $0.08 |
-| a creature's design, its walk, a sheet of four moments (`creature.py`) | $0.06 each (a walk seen from above: each facing; as pixel art: ~$0.07 a sheet, two a facing) |
+| a creature's design, its walk, a sheet of four moments (`creature.py`) | $0.06 each (a walk seen from above: each facing; as pixel art: ~$0.07 a sheet, two a facing; a side view's walk or action of more frames than a sheet holds: ~$0.08 each further sheet, and ~$0.02 more each when the move before it goes along; 4 frames a sheet by default - a main character's moves steadier; `"per_sheet": 8` for a minor one walking one way: about 1.8 times fewer sheets) |
 | Tripo | a character's model + rig + walk ~75 credits (~85 if it comes back uncoloured), each extra action ~10; an animal's model ~30 (~40); a prop's model 20-40 |
 
 ## Setup (once)
@@ -66,7 +66,7 @@ below and read its reference file before the first step** - this file says what 
 | hits, splashes, fire round the sprites | `fxpack.py` | pixel.md "Effects from the pack" | - | nothing |
 | a Mixamo move on the rig; attacks that join into a combo | `addclip.py`, `motion.py` | character.md "Moves that join" | - | nothing |
 | files for Godot, Unity, Phaser, Aseprite | `export.py` | below | - | nothing |
-| fixing by hand | `touchup.py`; `pixeledit.py` | touchup.md; pixel.md "Fixing by hand" | - | nothing |
+| fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
 
 Two flows are called a creature: a monster for a SIDE view, drawn in 2D with no 3D model of it, is `creature.py`; an ISOMETRIC prop
 whose parts move (a ghost) is `proprig.py` + `propanim.py`.

@@ -17,7 +17,7 @@ That is why the mannequin matters most, and each one is made with care.<br>
 A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
 <b>One set of guides, any number of looks:</b> Rain Girl levels up - new armour, a longer sword - and every move stays the same.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look: one design, a walk, the poses between it and Mixamo's wave (<code>"between"</code>), and the wave, on the woman mannequin.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, stopping, turning to us and waving - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: a walk, a stop, Mixamo's turn in three frames, the poses between them made part by part (<code>"between"</code>), and the wave with only the arm moving - her proportions then set by eye in <code>bodyedit.py</code>.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="A plain grey lizard mannequin with coloured legs walking across a sunny meadow, a monitor lizard drawn on it following behind" width="100%"><br><i><b>New in 0.33: a lizard.</b> Legs out to the sides, a long tail, its body swaying in an S - fitted to the design (here a monitor lizard: legs x1.2, body x1.16).</i></p>
 

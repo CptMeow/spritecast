@@ -135,11 +135,74 @@ window.load = async (url, pitch = 30, light = 'right') => {
 
 // the head and the chest against the camera in the pose as it stands: face/chest 1 = straight at the viewer, 0 = side on, -1 = away
 // (the back of the head, the back of the body); up = how far the face points up (-1 = straight down: bowed)
+// TOES NOT TURNED OUT PAST `deg` ("feet_out" in the spec - the user: from the front her feet were odd): Mixamo's turn ends with the toes 50-60
+// degrees out each way, a duck's stance that the held wave kept. Each leg whose toes point further than that from the middle of the two is
+// turned about the line from its hip to its ankle - the ankle stays where it is, the knee and the foot turn with it
+// (`skip`: the clips left as they are - the walk: its heel and toe rolling on the ground are the step, not a stance to set flat)
+let FEET_OUT = null, FEET_SKIP = new Set(['walk']);
+window.setFeetOut = (deg, skip) => { FEET_OUT = deg === undefined ? null : deg; if (skip) FEET_SKIP = new Set(skip); };
+function toesIn() {
+  if (FEET_OUT === null || !root) return;
+  const V = THREE.Vector3, Q = THREE.Quaternion;
+  const yawOf = (s) => { const f = bones[s + 'Foot'], t = bones[s + 'ToeBase']; if (!f || !t) return null; const a = f.getWorldPosition(new V()), b = t.getWorldPosition(new V()); return Math.atan2(b.x - a.x, b.z - a.z); };
+  root.updateMatrixWorld(true);
+  const yl = yawOf('Left'), yr = yawOf('Right'); if (yl === null || yr === null) return;
+  // (standing only: both feet down - a walk's foot swinging through, turned as it lifts, is left as the clip has it)
+  if (Math.abs(bones.LeftFoot.getWorldPosition(new V()).y - bones.RightFoot.getWorldPosition(new V()).y) > 0.03 * (window.figureH || 1)) return;
+  const mid = Math.atan2(Math.sin(yl) + Math.sin(yr), Math.cos(yl) + Math.cos(yr)), lim = FEET_OUT * Math.PI / 180, want = {};
+  for (const [s, y] of [['Left', yl], ['Right', yr]]) { const dv = Math.atan2(Math.sin(y - mid), Math.cos(y - mid)); want[s] = mid + Math.sign(dv) * Math.min(Math.abs(dv), lim); }
+  // THE KNEE OVER THE TOES (the user: from the front her legs made an X - the legs turned whole to bring the toes in had turned the knees in
+  // past them): each leg turned about the line from its hip to its ankle - the ankle stays - until its knee bends toward where its toes point
+  for (const s of ['Left', 'Right']) {
+    const ul = bones[s + 'UpLeg'], kn = bones[s + 'Leg'], f = bones[s + 'Foot']; if (!ul || !kn || !f) continue;
+    root.updateMatrixWorld(true);
+    const h = ul.getWorldPosition(new V()), a = f.getWorldPosition(new V()), k = kn.getWorldPosition(new V()), ax = h.clone().sub(a).normalize();
+    const off = k.clone().sub(a); off.sub(ax.clone().multiplyScalar(off.dot(ax)));                   // the knee off the hip-ankle line
+    if (off.length() < 1e-4) continue;                                                              // (a straight leg: no way it bends)
+    const dir = new V(Math.sin(want[s]), 0, Math.cos(want[s])); dir.sub(ax.clone().multiplyScalar(dir.dot(ax)));
+    if (dir.length() < 1e-4) continue;
+    off.normalize(); dir.normalize(); const ang = Math.atan2(ax.dot(off.clone().cross(dir)), off.dot(dir));
+    const turn = new Q().setFromAxisAngle(ax, ang), wq = ul.getWorldQuaternion(new Q()), pq = ul.parent.getWorldQuaternion(new Q()).invert();
+    ul.quaternion.copy(pq.multiply(turn.multiply(wq))); ul.updateMatrixWorld(true);
+  }
+  root.updateMatrixWorld(true);
+  // SOLES FLAT ON THE GROUND (the user: "the sole must be parallel to the floor" - turning the leg about its slanted hip-ankle line rolled the
+  // shoe onto its edge): each foot set to its rest turn - the rig's own standing pose, the sole flat - turned only about the up axis, to
+  // the way chosen above for its toes; the toes as at rest
+  const R = restFeet(); if (!R) return;
+  const rq = root.getWorldQuaternion(new Q()), upY = new V(0, 1, 0);
+  for (const s of ['Left', 'Right']) {
+    const f = bones[s + 'Foot'], toe = bones[s + 'ToeBase']; if (!f) continue;
+    const restW = rq.clone().multiply(R[s].q), rv = R[s].v.clone().applyQuaternion(rq), ry = Math.atan2(rv.x, rv.z);
+    const w = new Q().setFromAxisAngle(upY, want[s] - ry).multiply(restW);
+    f.quaternion.copy(f.parent.getWorldQuaternion(new Q()).invert().multiply(w)); if (toe && toe.userData.restQ) toe.quaternion.copy(toe.userData.restQ);
+    f.updateMatrixWorld(true);
+  }
+  root.updateMatrixWorld(true);
+}
+// each foot's turn in the rig's rest pose against the root, and its toes' way (the rest pose stands on flat soles) - measured once a model
+let _restFeet = null;
+function restFeet() {
+  if (_restFeet && _restFeet.root === root) return _restFeet;
+  const V = THREE.Vector3, Q = THREE.Quaternion, all = []; root.traverse((o) => { if (o.isBone && o.userData.restQ) all.push([o, o.quaternion.clone(), o.position.clone()]); });
+  const rpos = root.position.clone(), rrot = root.rotation.clone();
+  for (const [b] of all) { b.quaternion.copy(b.userData.restQ); if (b.userData.restPos) b.position.copy(b.userData.restPos); }
+  root.updateMatrixWorld(true); const rqi = root.getWorldQuaternion(new Q()).invert(), out = { root };
+  for (const s of ['Left', 'Right']) {
+    const f = bones[s + 'Foot'], toe = bones[s + 'ToeBase']; if (!f || !toe) return null;
+    out[s] = { q: rqi.clone().multiply(f.getWorldQuaternion(new Q())), v: toe.getWorldPosition(new V()).sub(f.getWorldPosition(new V())).applyQuaternion(rqi) };
+  }
+  for (const [b, q, p] of all) { b.quaternion.copy(q); b.position.copy(p); }
+  root.position.copy(rpos); root.rotation.copy(rrot); root.updateMatrixWorld(true);
+  return (_restFeet = out);
+}
 function headView() {
   const tc = new THREE.Vector3(0, Math.sin(PITCH), Math.cos(PITCH));
   const v = (k) => { const b = bones[k]; return b && b.userData.fwd ? b.userData.fwd.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())).normalize() : null; };
   const h = v('Head'), c = v('Spine2') || v('Spine1') || v('Spine');
-  return h ? { face: +h.dot(tc).toFixed(3), up: +h.y.toFixed(3), chest: c ? +c.dot(tc).toFixed(3) : null, chest_up: c ? +c.y.toFixed(3) : null } : null;
+  // (yaw: which way the head is turned from the camera about the up axis, degrees - + to the picture's right; chest_yaw the chest's)
+  const yw = (v) => v ? +(Math.atan2(v.x, v.z) * 180 / Math.PI).toFixed(1) : null;
+  return h ? { face: +h.dot(tc).toFixed(3), up: +h.y.toFixed(3), chest: c ? +c.dot(tc).toFixed(3) : null, chest_up: c ? +c.y.toFixed(3) : null, yaw: yw(h), chest_yaw: yw(c) } : null;
 }
 // tilt the head (and a little of the neck) up by `deg`, about the character's right axis (a rig's walk looks down a little)
 function headUp(deg) {
@@ -409,6 +472,19 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
   const clip = clips.find((c) => c.name === clipName) || clips[0];
   const act = mixer.clipAction(clip); act.play();
   const out = []; let x0 = null, z0 = null, y0 = null;
+  // ONLY SOME PARTS FROM THIS CLIP (an action's "base": {"clip": "turn", "t": 0.55, "only": ["RightShoulder", ...]} - the user: after the
+  // turn, only the arm waving): every other bone held in the base clip's pose at that moment, the named ones (and what hangs off them) moving
+  let base = null;
+  if (opt && opt.base) {
+    const bc = clips.find((c) => c.name === opt.base.clip); const only = opt.base.only || [];
+    if (bc) { mixer.stopAllAction(); const ba = mixer.clipAction(bc); ba.play(); mixer.setTime(opt.base.t || 0);
+      // (or "bones": the other way round - only those held, the rest the clip's: a wave whose left arm stays as the turn left it)
+      base = Object.entries(bones).filter(([k]) => opt.base.bones ? opt.base.bones.some((x) => k.startsWith(x)) : !only.some((x) => k.startsWith(x))).map(([, b]) => [b, b.quaternion.clone(), b.position.clone()]);
+      // ("pin": the hips kept over where they stood at that moment of the base clip - the turn's frames stand over its first)
+      if (hips && opt.base.pin !== undefined) { const at = hips.position.clone(); mixer.setTime(opt.base.pin); const e = base.find(([x]) => x === hips); if (e) { e[2].x = hips.position.x; e[2].z = hips.position.z; } mixer.setTime(opt.base.t || 0); }
+      mixer.stopAllAction(); act.play(); }
+  }
+  const baseRoots = base && !opt.base.bones ? (opt.base.only || []).map((k) => bones[k]).filter((b) => b && !(opt.base.only || []).some((x) => x !== Object.keys(bones).find((k) => bones[k] === b) && Object.keys(bones).find((k) => bones[k] === b.parent)?.startsWith(x))) : [];
   window.trailShots = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
   // THE MIXER WRITES A BONE ONLY WHEN ITS VALUE CHANGED since it last wrote it (three's PropertyMixer). What is done to the pose after
   // it - the shoulders raised, the head lifted, the fingers curled - is then never undone where a bone holds still: a swing with a
@@ -420,15 +496,41 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
     if (hips && x0 === null) { mixer.setTime(t0); x0 = hips.position.x; z0 = hips.position.z; y0 = hips.position.y; }
     mixer.setTime(t);
     animated = Object.values(bones).map((b) => [b, b.quaternion.clone(), b.position.clone()]);
-    if (hips) { hips.position.x = x0; hips.position.z = z0; if (opt && opt.pinY) hips.position.y = y0; }      // the walk stays on the spot
+    if (base) {
+      // the moving parts' roots keep their turn against the HIPS as the clip has it, not against their parent: the clip's chest is twisted
+      // otherwise than the base's, and the arm copied bone by bone swung across her chest
+      // ("seen": the moving parts kept as THE CAMERA saw them in the clip turned to that yaw - the wave as it was liked, on the base's body)
+      const ry = root.rotation.y, seen = opt.base.seen !== undefined && opt.base.seen !== null; if (seen) root.rotation.y = opt.base.seen * Math.PI / 180;
+      root.updateMatrixWorld(true); const hq = new THREE.Quaternion(), rel = [];
+      if (hips && !seen) hips.getWorldQuaternion(hq);
+      for (const b of baseRoots) { const w = new THREE.Quaternion(); b.getWorldQuaternion(w); rel.push([b, hq.clone().invert().multiply(w)]); }
+      for (const [b, q, p] of base) { b.quaternion.copy(q); b.position.copy(p); }
+      root.rotation.y = ry; root.updateMatrixWorld(true); if (hips && !seen) hips.getWorldQuaternion(hq);
+      for (const [b, r] of rel) { const pw = new THREE.Quaternion(); b.parent.getWorldQuaternion(pw); b.quaternion.copy(pw.invert().multiply(hq.clone().multiply(r))); }
+    }
+    if (hips && (!base || opt.base.bones)) { hips.position.x = x0; hips.position.z = z0; if (opt && opt.pinY) hips.position.y = y0; }      // the walk stays on the spot
     curlFingers();
-    root.updateMatrixWorld(true); shoulders(up, wide); root.updateMatrixWorld(true); headUp(head); root.updateMatrixWorld(true); onFloor(keep, !!(opt && opt.stick));
+    root.updateMatrixWorld(true); shoulders(up, wide); root.updateMatrixWorld(true); headUp(head); root.updateMatrixWorld(true); if (!FEET_SKIP.has(clip.name)) toesIn(); onFloor(keep, !!(opt && opt.stick));
   };
   const fx = held && FX ? fxPath(pose, t0, t1, FX) : null, parts = fx ? fxPieces(fx, FX) : [];
   const heldQ = held ? held.quaternion.clone() : null; window.heldNudged = []; window.heldUnclipped = [];
+  // CALMER PARTS (an action's "calm": {"bones": [...], "keep": 0.25} - the user: in a wave the other arm and the head moved too much, "a quarter of it"):
+  // each of those bones' turn over the move averaged first, then every frame keeps only `keep` of its way from that average
+  const calm = opt && opt.calm, avg = new Map();
+  if (calm) {
+    // ("bones": the ones named; or "except": every bone but those whose names start so - a wave calming all but the waving arm)
+    const every = []; root.traverse((o) => { if (o.isBone) every.push(o); });
+    const bs = calm.except ? every.filter((b) => !calm.except.some((x) => (Object.keys(bones).find((k) => bones[k] === b) || b.name).startsWith(x))) : (calm.bones || []).map((k) => bones[k]).filter(Boolean);
+    const acc = new Map(bs.map((b) => [b, [0, 0, 0, 0]])), hp = new THREE.Vector3(); let hn = 0;
+    for (let i = 0; i < n; i++) { pose(t0 + (t1 - t0) * i / n, false); if (hips && calm.except) { hp.add(hips.position); hn++; } for (const b of bs) { const q = b.quaternion, s = acc.get(b), sg = (s[0] * q.x + s[1] * q.y + s[2] * q.z + s[3] * q.w) < 0 ? -1 : 1; s[0] += sg * q.x; s[1] += sg * q.y; s[2] += sg * q.z; s[3] += sg * q.w; } }
+    for (const b of bs) { const s = acc.get(b); avg.set(b, new THREE.Quaternion(s[0], s[1], s[2], s[3]).normalize()); }
+    if (hn) calm.hipsAt = hp.divideScalar(hn);          // (the hips' bob and sway calmed too)
+  }
   for (let i = 0; i < n; i++) {
     const t = t0 + (t1 - t0) * i / n;
     pose(t, true);
+    if (calm) { for (const [b, q0] of avg) b.quaternion.copy(q0.clone().slerp(b.quaternion, calm.keep ?? 0.25));
+      if (calm.hipsAt && hips) hips.position.copy(calm.hipsAt.clone().lerp(hips.position, calm.keep ?? 0.25)); root.updateMatrixWorld(true); onFloor(false); }
     if (heldQ) { held.quaternion.copy(heldQ); held.updateMatrixWorld(true); }
     const un = heldQ && opt && opt.unclip ? outOfBody() : 0; window.heldUnclipped.push(un);
     if (opt && opt.clear) { out.push(heldClearance()); continue; }          // (nothing rendered: how far the held thing is from the body, frame by frame)
@@ -572,6 +674,89 @@ window.blendFrames = (clipA, tA, clipB, tB, dir, n, head, up = 0, wide = 1, shad
   }
   if (heldQ) { held.quaternion.copy(heldQ); held.updateMatrixWorld(true); }
   A.setEffectiveWeight(1); B.setEffectiveWeight(1); mixer.stopAllAction(); root.position.y = 0;
+  return out;
+};
+// THE POSES BETWEEN TWO MOVES, PART BY PART (the user: "take each part's vector and change it - that settles these by itself"): the two end poses
+// are taken whole - every bone's turn, each foot's place and turn, where the head looks - and placed so the foot that stands in both stands on
+// the same spot (the body carries over it, the "planted" foot never slides); the other foot is lifted and carried to its new place on an arc in
+// the middle of the move; each leg is bent to reach its foot (two-bone IK, the knee as the blended pose points it); the head turns to where it
+// will look in the first half, ahead of the body; every other bone turns smoothly from one pose to the other. → the frames; window.partInfo: where
+// the first frame's body is against the last one's (world units, and px across the picture)
+function aimBone(b, childNow, childWant) {
+  const P = b.getWorldPosition(new THREE.Vector3()), v1 = childNow.clone().sub(P), v2 = childWant.clone().sub(P);
+  if (v1.lengthSq() < 1e-12 || v2.lengthSq() < 1e-12) return;
+  const qw = new THREE.Quaternion().setFromUnitVectors(v1.normalize(), v2.normalize()), bw = b.getWorldQuaternion(new THREE.Quaternion());
+  const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); b.quaternion.copy(pq.multiply(qw.multiply(bw))); b.updateMatrixWorld(true);
+}
+function legIK(side, target) {
+  const up = bones[side + 'UpLeg'], low = bones[side + 'Leg'], foot = bones[side + 'Foot']; if (!up || !low || !foot) return;
+  root.updateMatrixWorld(true); const V = THREE.Vector3;
+  const H = up.getWorldPosition(new V()), K = low.getWorldPosition(new V()), F = foot.getWorldPosition(new V()), L1 = H.distanceTo(K), L2 = K.distanceTo(F);
+  const toT = target.clone().sub(H); const d = Math.max(Math.abs(L1 - L2) + 1e-5, Math.min(toT.length(), L1 + L2 - 1e-5)), dir = toT.normalize();
+  const pole = K.clone().sub(H); pole.sub(dir.clone().multiplyScalar(pole.dot(dir))); if (pole.lengthSq() < 1e-10) pole.set(0, 0, 1); pole.normalize();
+  const a = (L1 * L1 + d * d - L2 * L2) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  aimBone(up, K, H.clone().addScaledVector(dir, a).addScaledVector(pole, h)); root.updateMatrixWorld(true);
+  aimBone(low, foot.getWorldPosition(new V()), H.clone().addScaledVector(dir, d)); root.updateMatrixWorld(true);
+}
+window.partBlendFrames = (clipA, tA, clipB, tB, dir, n, head, up = 0, wide = 1, shadows = false, pinA = null, pinB = null, yawA = null, yawB = null, holdA = null) => {
+  window.shadowShots = []; window.heldShots = []; window.bodyShots = []; window.trailShots = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
+  const V = THREE.Vector3, Q = THREE.Quaternion, ya = yawA === null ? FACING[dir] : yawA, yb = yawB === null ? FACING[dir] : yawB;
+  const find = (nm) => clips.find((c) => c.name === nm) || clips[0], all = []; root.traverse((o) => { if (o.isBone) all.push(o); });
+  const take = (clip, t, pin, yaw) => {          // a pose as window.frames renders it: its bones, feet, head and hips
+    mixer.stopAllAction(); const act = mixer.clipAction(find(clip)); act.reset().play();
+    mixer.setTime(pin === null ? t : pin); const px = hips ? hips.position.x : 0, pz = hips ? hips.position.z : 0;
+    mixer.setTime(t); if (hips) { hips.position.x = px; hips.position.z = pz; }
+    root.rotation.y = yaw * Math.PI / 180; root.position.set(0, 0, 0); curlFingers();
+    root.updateMatrixWorld(true); shoulders(up, wide); root.updateMatrixWorld(true); headUp(head); root.updateMatrixWorld(true); if (!FEET_SKIP.has(find(clip).name)) toesIn(); onFloor(false);
+    const q = new Map(all.map((b) => [b, b.quaternion.clone()])), pos = new Map(all.map((b) => [b, b.position.clone()]));
+    return measure(q, pos, yaw);
+  };
+  const measure = (q, pos, yaw) => {
+    const foot = {}, footQ = {}; for (const s of ['Left', 'Right']) { const f = bones[s + 'Foot']; if (f) { foot[s] = f.getWorldPosition(new V()); footQ[s] = f.getWorldQuaternion(new Q()); } }
+    const H = bones.Head, hf = H && H.userData.fwd ? H.userData.fwd.clone().applyQuaternion(H.getWorldQuaternion(new Q())) : new V(0, 0, 1); hf.y = 0; hf.normalize();
+    return { q, pos, foot, footQ, hf, ry: root.position.y, yaw };
+  };
+  const A = take(clipA, tA, pinA, ya); let B = take(clipB, tB, pinB, yb);
+  // holdA: the bones (by name's start) that keep A's turn all the way - the left arm left as the turn had it, into a wave that holds it so too
+  if (holdA) {
+    for (const [k, b] of Object.entries(bones)) if (holdA.some((x) => k.startsWith(x))) B.q.set(b, A.q.get(b).clone());
+    // B's feet and head measured again as now posed (its feet were the clip's own: a held leg was taken for a step - her foot lifted)
+    for (const b of all) { b.quaternion.copy(B.q.get(b)); b.position.copy(B.pos.get(b)); }
+    root.rotation.y = yb * Math.PI / 180; root.position.set(0, 0, 0); root.updateMatrixWorld(true); onFloor(false);
+    B = measure(B.q, B.pos, yb);
+  }
+  // the foot that stands in both: down in both (within 3 % of the height of the ground) and the least way apart - the poses placed so it is one spot
+  const ht = (window.figureH || 1), low = (p) => p.y < Math.min(A.foot.Left?.y ?? 9, A.foot.Right?.y ?? 9, B.foot.Left?.y ?? 9, B.foot.Right?.y ?? 9) + 0.03 * ht;
+  const sides = ['Left', 'Right'].filter((s) => A.foot[s] && B.foot[s]);
+  const flat = (p) => new V(p.x, 0, p.z); let plant = null, best = Infinity;
+  for (const s of sides) { const dd = flat(A.foot[s]).distanceTo(flat(B.foot[s])); if (low(A.foot[s]) && low(B.foot[s]) && dd < best) { best = dd; plant = s; } }
+  const shiftA = plant ? flat(B.foot[plant]).sub(flat(A.foot[plant])) : new V();          // (A moved by this: its standing foot on B's)
+  const out = [], free = sides.filter((s) => s !== plant), turnBy = ((yb - ya + 540) % 360) - 180;
+  for (let i = 0; i < n; i++) {
+    const u = (i + 1) / (n + 1), w = u * u * (3 - 2 * u), x = Math.min(1, u / 0.5), wh = x * x * (3 - 2 * x);
+    const z = Math.min(1, Math.max(0, (u - 0.2) / 0.6)), ws = z * z * (3 - 2 * z);          // (the free foot moves in the middle three fifths)
+    for (const b of all) { b.quaternion.copy(A.q.get(b)).slerp(B.q.get(b), w); b.position.copy(A.pos.get(b)).lerp(B.pos.get(b), w); }
+    root.rotation.y = (ya + turnBy * w) * Math.PI / 180; root.position.set(shiftA.x * (1 - w), A.ry + (B.ry - A.ry) * w, shiftA.z * (1 - w)); root.updateMatrixWorld(true);
+    for (const s of sides) {          // each foot to its place: the planted one where it stands, the other along an arc, lifted 4 % of the height at the middle
+      const a0 = A.foot[s].clone().add(shiftA), b0 = B.foot[s].clone(), tgt = s === plant ? b0 : a0.clone().lerp(b0, ws);
+      if (s !== plant && flat(a0).distanceTo(flat(b0)) > 0.01 * ht) tgt.y += 0.04 * ht * Math.sin(Math.PI * ws);
+      legIK(s, tgt);
+      const f = bones[s + 'Foot'], fq = A.footQ[s].clone().slerp(B.footQ[s], s === plant ? w : ws), pq = f.parent.getWorldQuaternion(new Q()).invert(); f.quaternion.copy(pq.multiply(fq)); f.updateMatrixWorld(true);
+    }
+    const H = bones.Head;          // the head where it will look, in the first half: turned about the world's up from where the blend has it
+    if (H && H.userData.fwd) {
+      root.updateMatrixWorld(true); const cur = H.userData.fwd.clone().applyQuaternion(H.getWorldQuaternion(new Q())); cur.y = 0; cur.normalize();
+      const want = A.hf.clone().lerp(B.hf, wh).normalize(), ang = Math.atan2(cur.z * want.x - cur.x * want.z, cur.dot(want));
+      for (const [k, part] of [['Neck', 1 / 3], ['Head', 2 / 3]]) { const b = bones[k]; if (!b) continue; b.parent.updateWorldMatrix(true, false);
+        const ax = new V(0, 1, 0).applyQuaternion(b.parent.getWorldQuaternion(new Q()).invert()).normalize(); b.quaternion.premultiply(new Q().setFromAxisAngle(ax, part * ang)); b.updateMatrixWorld(true); }
+    }
+    root.updateMatrixWorld(true); window.floorLows.push(+meshBox().min.y.toFixed(4));
+    renderer.render(scene, cam); out.push(renderer.domElement.toDataURL('image/png')); window.headShots.push(headView()); window.edgeShots.push(edgeHit());
+    if (shadows) window.shadowShots.push(shadowShot());
+  }
+  const o0 = new V(0, 0, 0).project(cam), o1 = shiftA.clone().project(cam), W = renderer.domElement.width;
+  window.partInfo = { plant, shift: [+shiftA.x.toFixed(4), +shiftA.z.toFixed(4)], shift_px: +((o1.x - o0.x) / 2 * W).toFixed(1), travel: Object.fromEntries(free.map((s) => [s, +(flat(A.foot[s].clone().add(shiftA)).distanceTo(flat(B.foot[s])) / ht).toFixed(3)])) };
+  root.position.set(0, 0, 0); mixer.stopAllAction();
   return out;
 };
 // ---- something held in a hand (an action's "hold", or the character's own: carried through the walk and the standing views too) ------

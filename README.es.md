@@ -17,7 +17,7 @@ Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
 Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
 <b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando y saluda con la mano - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual: un diseño, un paseo, las poses entre él y el saludo de Mixamo (<code>"between"</code>) y el saludo, sobre el maniquí de mujer.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se detiene, se gira hacia nosotros y saluda - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: un paseo, una parada, el giro de Mixamo en tres fotogramas, las poses intermedias hechas parte por parte (<code>"between"</code>) y el saludo con solo el brazo en movimiento - sus proporciones ajustadas a ojo con <code>bodyedit.py</code>.</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="Un maniquí gris de lagarto con las patas de colores camina por un prado soleado, y detrás lo sigue un varano dibujado sobre él" width="100%"><br><i><b>Nuevo en 0.33: un lagarto.</b> Patas abiertas a los lados, cola larga, el cuerpo ondulando en S - ajustado al diseño (aquí un varano: patas x1,2, cuerpo x1,16).</i></p>
 

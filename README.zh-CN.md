@@ -17,7 +17,7 @@
 走路、任何 Mixamo 动作(攻击、挥手)、手中的剑、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
 <b>一套指引,任意多种外观:</b>雨女孩升级后换上盔甲和更长的剑,每个动作都保持不变。</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走进来挥手 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风:一张设计,加上走路、过渡到挥手的中间动作(<code>"between"</code>)和 Mixamo 的挥手,画在女性模型上。</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来、停下、转向我们并挥手 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路、停下、减到三帧的 Mixamo 转身、逐个部位生成的中间动作(<code>"between"</code>),以及只有手臂在动的挥手 - 身体比例再用 <code>bodyedit.py</code> 凭眼睛调整。</i></p>
 
 <p align="center"><img src="docs/lizard-walk.gif" alt="腿部着色的灰色蜥蜴模型走过阳光下的草地,画在它上面的巨蜥跟在后面" width="100%"><br><i><b>0.33 新模型:蜥蜴。</b>向两侧伸出的腿、长尾巴、呈 S 形摆动的身体 - 按设计图调整比例(这里是巨蜥:腿 1.2 倍,身体 1.16 倍)。</i></p>
 

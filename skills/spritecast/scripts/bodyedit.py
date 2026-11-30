@@ -1,0 +1,238 @@
+"""bodyedit: a drawn character's proportions set by hand, frame by frame - a box over a part made shorter or taller, narrower or wider, or
+leaned (a parallelogram); a polygon made smaller or bigger about its middle; red boxes protecting what must be left alone (a hand by the
+head). The rest is left as it is and joined to it: a box made shorter brings everything over it down with it, the feet staying where they
+stood; a box narrowed eases back to the rest's width at its edges; a polygon's change fades out round it.
+
+    python bodyedit.py MON.json [--port 8798] [--no-open]      a page on 127.0.0.1: each action's frames (creature.py's out/<name>.png),
+                                                                 every change shown at once; beside the frame, any move's frame on the same
+                                                                 ground; the two moves played one into the other, close up; every move as
+                                                                 they join; how far each carries the character across (out/moves.json)
+
+Nothing drawn is lost: the cut strip is kept (out/<name>-cut.png) and the changes are a list (out/<name>-edits.json), laid on it again each time -
+`creature.py cut` lays them on its new cut too. Undo takes the last one off.
+
+The page is on THIS machine (127.0.0.1): from another computer, forward the port (ssh -L 8798:127.0.0.1:8798 ...)."""
+import argparse, base64, io, json, shutil, sys, webbrowser, http.server
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+
+
+def protect_mask(op, H, W):
+    """the boxes the user put round what a change must leave alone ("protect": [[x0, y0, x1, y1], ...]) -> a mask, or None"""
+    bs = op.get('protect') or []
+    if not bs: return None
+    m = np.zeros((H, W), bool)
+    for x0, y0, x1, y1 in bs: m[max(0, int(min(y0, y1))):max(0, int(max(y0, y1))) + 1, max(0, int(min(x0, x1))):max(0, int(max(x0, x1))) + 1] = True
+    return m
+
+
+def apply_poly(fr, op, arms=None):
+    """A POLYGON made smaller or bigger (`kx` across, `ky` up and down) about its middle; outside it the change fades out over `feather` px (a
+    third of its size by default) - the rest is left as it is and joined to it, nothing cut. Each pixel of the result is read from where the
+    change takes it from, smoothly"""
+    from PIL import ImageDraw
+    from scipy import ndimage
+    A = np.asarray(fr).astype(float); H, W = A.shape[:2]; pts = [(float(x), float(y)) for x, y in op['poly']]
+    if len(pts) < 3: return fr
+    m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon(pts, fill=255); m = np.asarray(m) > 0
+    if not m.any(): return fr
+    ys, xs = np.nonzero(m); cx, cy = xs.mean(), ys.mean(); size = np.sqrt(m.sum())
+    fe = float(op.get('feather') or max(3.0, float(op.get('feather_k', 0.35)) * size)); dist = ndimage.distance_transform_edt(~m)
+    w = np.clip(1 - dist / fe, 0, 1); w = w * w * (3 - 2 * w)
+    am = protect_mask(op, H, W)          # (the user's boxes - a hand waved by the head - left as they are, and not read into what is changed)
+    if am is not None: w = np.where(am, 0, w); w = np.minimum(w, ndimage.gaussian_filter(w, 2))
+    kx, ky = float(op.get('kx', 1)), float(op.get('ky', 1)); gy, gx = np.mgrid[0:H, 0:W].astype(float)
+    sx = gx + w * ((cx + (gx - cx) / kx) - gx); sy = gy + w * ((cy + (gy - cy) / ky) - gy)
+    out = np.stack([ndimage.map_coordinates(A[..., c], [sy, sx], order=1, mode='constant', cval=0) for c in range(4)], -1)
+    if am is not None:          # (a pixel that would be read from the arm - a bit of the hand pulled in - stays as it was; emptied, it left holes)
+        iy, ix = np.clip(np.round(sy).astype(int), 0, H - 1), np.clip(np.round(sx).astype(int), 0, W - 1)
+        keep = (am[iy, ix] & ~am) | am; out = np.where(keep[..., None], A, out)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+def apply_op(fr, op, ay, arms=None):
+    if op.get('poly'): return apply_poly(fr, op)
+    pm = protect_mask(op, fr.height, fr.width)
+    if pm is None: return apply_box(fr, op, ay)
+    # (the user's boxes: taken out before the change - so nothing of them is carried elsewhere - and put back as they were after it)
+    A = np.asarray(fr); B = A.copy(); B[pm] = 0; O = np.array(apply_box(Image.fromarray(B), op, ay)); O[pm] = A[pm]; return Image.fromarray(O)
+
+
+def apply_box(fr, op, ay):
+    """one change on one frame (RGBA): rows y0..y1 of the frame - the box - leaned `skew` degrees (a parallelogram: its bottom stays, its top
+    goes right for +, left for -, everything over it with its top), made `ky` times as tall (the feet - row `ay`, the ground - stay put:
+    a box above them moves everything over it, a box reaching them moves what is over it by the whole change) and `kx` times as wide about
+    the box's middle (x0..x1), the widening coming in from nothing at the box's top and bottom edges over `ease` of its height"""
+    A = np.asarray(fr).astype(float); H, W = A.shape[:2]
+    y0, y1 = max(0, int(op['y0'])), min(H - 1, int(op['y1'])); x0, x1 = max(0, int(op.get('x0', 0))), min(W - 1, int(op.get('x1', W - 1)))
+    if y1 - y0 < 2: return fr
+    ky, kx = float(op.get('ky', 1)), float(op.get('kx', 1)); out = A.copy()
+    if abs(kx - 1) > 1e-3:          # across first, in the box: each row drawn from wider or narrower about the middle, eased in at the top and bottom
+        cx = (x0 + x1) / 2; e = max(1, op.get('ease', 0.2) * (y1 - y0)); xs = np.arange(W, dtype=float)
+        for y in range(y0, y1 + 1):
+            w = min(1.0, (y - y0) / e, (y1 - y) / e); w = w * w * (3 - 2 * w); k = 1 + (kx - 1) * w
+            inside = (xs >= x0) & (xs <= x1); src = np.where(inside, cx + (xs - cx) / k, xs)
+            lo = np.clip(np.floor(src).astype(int), 0, W - 1); hi = np.minimum(lo + 1, W - 1); f = (src - np.floor(src))[:, None]
+            row = A[y, lo] * (1 - f) + A[y, hi] * f
+            # (narrowed: what falls outside the narrowed box but inside the old one is the row's own beyond the box, moved in)
+            out[y] = np.where(inside[:, None], row, A[y])
+        A = out.copy()
+    sk = float(op.get('skew', 0))
+    if abs(sk) > 1e-3:          # LEANED (a parallelogram): the box's bottom row stays, each row over it moved across by its height over that row
+        tn = np.tan(np.radians(sk)); xs = np.arange(W, dtype=float); src_all = A.copy()          # times the slant; over the box, all as the box's top
+        for y in range(0, y1 + 1):
+            sh = (y1 - max(y, y0)) * tn
+            if abs(sh) < 1e-3: continue
+            src = xs - sh; lo = np.clip(np.floor(src).astype(int), 0, W - 1); hi = np.minimum(lo + 1, W - 1); f = (src - np.floor(src))[:, None]
+            row = src_all[y, lo] * (1 - f) + src_all[y, hi] * f; row[(src < 0) | (src > W - 1)] = 0; out[y] = row
+        A = out.copy()
+    if abs(ky - 1) > 1e-3:          # then up and down: the box's rows resampled; over it, all moved by the change; under it, untouched
+        h0 = y1 - y0 + 1; h1 = max(1, round(h0 * ky)); d = h1 - h0          # (d > 0: taller, everything over the box goes up by d)
+        band = A[y0:y1 + 1]; src = np.linspace(0, h0 - 1, h1); lo = np.floor(src).astype(int); hi = np.minimum(lo + 1, h0 - 1); f = (src - lo)[:, None, None]
+        nb = band[lo] * (1 - f) + band[hi] * f
+        out = np.zeros_like(A); out[y1 + 1:] = A[y1 + 1:]
+        top = y1 + 1 - h1                      # the new box ends where the old one ended (the feet stay)
+        for i in range(h1):
+            yy = top + i
+            if 0 <= yy < H: out[yy] = nb[i]
+        for y in range(y0):                    # over the box: moved by d
+            yy = y - d
+            if 0 <= yy < H: out[yy] = A[y]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+def apply_edits(d, name):
+    """after a new cut (creature.py's `cut`): out/<name>.png kept as out/<name>-cut.png and made again from it with out/<name>-edits.json.
+    → whether there were changes to lay on it"""
+    o = d / 'out'; ed = o / f'{name}-edits.json'
+    if not ed.exists(): return False
+    shutil.copy(o / f'{name}.png', o / f'{name}-cut.png'); strip_of(d, name, load_ops(d, name)).save(o / f'{name}.png', optimize=True); return True
+
+
+def load_ops(d, name):
+    """the changes saved for a move, in its strip's px as it is cut now: saved with the room over the head the cut had then ("top"), moved down
+    or up by however much more or less it has now (a list alone: saved with none)"""
+    o = d / 'out'; ed = o / f'{name}-edits.json'
+    if not ed.exists(): return []
+    j = json.loads(ed.read_text()); ops, top = (j, 0) if isinstance(j, list) else (j.get('ops', []), j.get('top', 0))
+    now = json.loads((o / 'creature.json').read_text())[name].get('top', 0); dy = now - top
+    return [{**op, 'y0': op['y0'] + dy, 'y1': op['y1'] + dy} for op in ops]
+
+
+def save_ops(d, name, ops):
+    o = d / 'out'; top = json.loads((o / 'creature.json').read_text())[name].get('top', 0)
+    (o / f'{name}-edits.json').write_text(json.dumps({'top': top, 'ops': ops}, indent=1))
+
+
+def strip_of(d, name, ops):
+    o = d / 'out'; cut = o / f'{name}-cut.png'; src = cut if cut.exists() else o / f'{name}.png'
+    meta = json.loads((o / 'creature.json').read_text())[name]; w, h = meta['cell']; n = meta['n']; ay = meta['anchor'][1]
+    im = Image.open(src).convert('RGBA'); out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    af = d / f'{name}-arms.png'; arms = Image.open(af).convert('L') if af.exists() else None          # (where its arms are: creature.py's cut)
+    for k in range(n):
+        fr = im.crop((k * w, 0, (k + 1) * w, h)); ar = arms.crop((k * w, 0, (k + 1) * w, h)) if arms is not None and arms.size == im.size else None
+        for op in ops:
+            if op.get('frame', 'all') in ('all', k): fr = apply_op(fr, op, ay, ar)
+        out.paste(fr, (k * w, 0))
+    return out
+
+
+def png64(im):
+    b = io.BytesIO(); im.save(b, 'PNG'); return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
+PAGE = (HERE / 'bodyedit.html')
+
+
+def feet_x(p):
+    """a mannequin render's feet: the middle, across, of its legs' lowest rows (yellow and green)"""
+    a = np.asarray(Image.open(p).convert('RGBA')).astype(int); al = a[..., 3] > 128; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = al & (((r > 180) & (g > 150) & (b < 120)) | ((g > r + 40) & (g > b + 10))); ys, xs = np.nonzero(m)
+    if not len(ys): return None
+    lo = ys > ys.max() - 6; return float(xs[lo].mean())
+
+
+def sequence(d, s, meta):
+    """the moves one after another as they join - the walk, then each move that starts from the one before ("between" [x, ...], "still"
+    {"from": x}), the last one twice - with how far across each stands from the one before (the mannequin's feet, render to render, in the
+    strips' px). → [{"name", "dx", "repeat"}]"""
+    acts = s.get('actions') or {}; R = d / 'mannequin/render'; chain = ['walk']; seen = {'walk'}
+    def start_of(a): return ((a.get('between') or [None])[0] or (a.get('still') or {}).get('from') or '').partition('@')[0].partition(':')[0]
+    while True:
+        cur = chain[-1]; nxt = None
+        if cur in acts and acts[cur].get('between'):
+            b = acts[cur]['between'][1].partition('@')[0].partition(':')[0]
+            if b in acts and b not in seen: nxt = b
+        if not nxt: nxt = next((n for n, a in acts.items() if n not in seen and start_of(a) == cur and a.get('between')), None)
+        if not nxt: nxt = next((n for n, a in acts.items() if n not in seen and start_of(a) == cur), None)
+        if not nxt or nxt not in meta: break
+        chain.append(nxt); seen.add(nxt)
+    wb = Image.open(R / 'walk-east-0.png').getbbox() if (R / 'walk-east-0.png').exists() else None
+    q = meta['walk']['cell'][1] / max(1, wb[3] - wb[1]) if wb else 1.0
+    try:
+        st = Image.open(d / 'out/walk.png').convert('RGBA').crop((0, 0, *meta['walk']['cell'])).getbbox(); q = (st[3] - st[1]) / max(1, wb[3] - wb[1])
+    except Exception: pass
+    out = []
+    for i, n in enumerate(chain):
+        dx = 0.0
+        if i:
+            pv = chain[i - 1]; a = R / f'{pv}-east-{meta[pv]["n"] - 1}.png'; b = R / f'{n}-east-0.png'
+            fa, fb = (feet_x(a) if a.exists() else None), (feet_x(b) if b.exists() else None)
+            if fa is not None and fb is not None: dx = (fa - fb) * q
+        out.append({'name': n, 'dx_auto': round(dx, 1), 'dx': round(dx, 1), 'dy': 0.0, 'repeat': 2 if i == len(chain) - 1 or n == 'walk' else 1})
+    # (set by hand: out/joins.json - {move: {"dx": px across from the move before, "dy": px up}}, the strips' px)
+    # (how far each move carries her across over its frames - the walk a step a cycle, the rest standing - set by hand: out/moves.json
+    #  {move: px across over all its frames, the strips' px})
+    mf = d / 'out/moves.json'; ms = json.loads(mf.read_text()) if mf.exists() else {}
+    for st in out: st['move_auto'] = round(float(meta[st['name']].get('step', 0)) if st['name'] == 'walk' else 0.0, 1); st['move'] = float(ms.get(st['name'], st['move_auto']))
+    jf = d / 'out/joins.json'; js = json.loads(jf.read_text()) if jf.exists() else {}
+    for st in out:
+        if st['name'] in js: st['dx'] = float(js[st['name']].get('dx', st['dx'])); st['dy'] = float(js[st['name']].get('dy', 0))
+    return out
+
+
+def serve(d, port, open_, s=None):
+    o = d / 'out'; meta = json.loads((o / 'creature.json').read_text())
+    names = [k for k, v in meta.items() if isinstance(v, dict) and 'cell' in v and (o / f'{k}.png').exists()]
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def send(self, body, ctype='application/json'):
+            b = body if isinstance(body, bytes) else body.encode(); self.send_response(200); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+        def do_GET(self):
+            if self.path in ('/', '/index.html'): return self.send(PAGE.read_bytes(), 'text/html; charset=utf-8')
+            if self.path == '/api/actions':
+                return self.send(json.dumps([{'name': n, 'cell': meta[n]['cell'], 'n': meta[n]['n'], 'anchor': meta[n]['anchor'], 'fps': meta[n].get('fps', 12),
+                                              'edits': load_ops(d, n)} for n in names]))
+            if self.path == '/api/sequence': return self.send(json.dumps({'steps': sequence(d, s or {}, meta), 'walk_step': meta['walk'].get('step', 0), 'walk_fps': s.get('fps', 10) if s else 10}))
+            self.send_response(404); self.end_headers()
+        def do_POST(self):
+            q = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}'); n = q.get('name')
+            if self.path == '/api/moves':
+                (o / 'moves.json').write_text(json.dumps(q.get('moves', {}), indent=1)); return self.send(json.dumps({'saved': str(o / 'moves.json')}))
+            if self.path == '/api/joins':          # (where each move stands against the one before, set by hand)
+                (o / 'joins.json').write_text(json.dumps(q.get('joins', {}), indent=1)); return self.send(json.dumps({'saved': str(o / 'joins.json')}))
+            if n not in names: return self.send(json.dumps({'error': 'no such action'}))
+            if self.path == '/api/preview': return self.send(json.dumps({'strip': png64(strip_of(d, n, q.get('ops', [])))}))
+            if self.path == '/api/original': return self.send(json.dumps({'strip': png64(strip_of(d, n, []))}))
+            if self.path == '/api/save':
+                cut = o / f'{n}-cut.png'
+                if not cut.exists(): shutil.copy(o / f'{n}.png', cut)          # (the cut kept, once, before anything is laid on it)
+                save_ops(d, n, q.get('ops', [])); strip_of(d, n, q.get('ops', [])).save(o / f'{n}.png', optimize=True)
+                return self.send(json.dumps({'saved': str(o / f'{n}.png')}))
+            self.send_response(404); self.end_headers()
+
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H); url = f'http://127.0.0.1:{srv.server_address[1]}/'
+    print(f'bodyedit: {url}  ({", ".join(names)})  - Ctrl+C to stop'); sys.stdout.flush()
+    if open_: webbrowser.open(url)
+    srv.serve_forever()
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('spec'); ap.add_argument('--port', type=int, default=8798); ap.add_argument('--no-open', action='store_true')
+    a = ap.parse_args(); sp = Path(a.spec).resolve(); s = json.loads(sp.read_text()); d = sp.parent / s['name']
+    if not (d / 'out/creature.json').exists(): sys.exit(f'bodyedit: {d / "out/creature.json"} is not there - `creature.py cut` first')
+    serve(d, a.port, not a.no_open, s)

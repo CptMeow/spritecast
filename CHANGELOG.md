@@ -3,6 +3,34 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.0 — 2026-11-30 — moves that join, and proportions set by hand
+
+- **Any number of frames** *(feedback)* *(a Reddit comment: "a lot of the animations seem botched"; the user: "as animation does")*: a painted
+  walk or action takes 3-32 frames, dealt round its sheets, the later sheets drawn with the first as image 3; **`"per_sheet"`: 4 by default** *(the user: "for a main character with many moves, 4 from the start - steadier")* - four to a sheet,
+  each figure twice as tall, closer to the mannequin, the joins between moves truer; 8 for a minor character only walking one way (cheaper). A
+  set laid out before keeps its own; from above and pixel art stay 8. **`"take"`** keeps only some drawn frames.
+- **The poses between two moves, part by part** *(the user: "the in-between takes each part's own vector")*: each bone turns its own way, the
+  foot standing in both stays put, the other steps, the head leads (the whole-body blend kept for a held thing). An end may be a time of a
+  clip: `"turn@0"`.
+- **`"calm"`** - every part but those named moves a quarter of its way (a wave: the arm waves, the rest nearly still); **`"still"`** - parts held
+  in another move's pose (the feet and the left arm as the turn left them); **`"feet_out"`** - standing, the toes no more than so far out, the
+  knees over them, the soles flat (Mixamo's turn ends in a duck's stance).
+- **What the prompt says comes from the 3D** *(feedback)*: which way the mannequin faces, sheet by sheet (every move was said to face right: a
+  wave rendered at the viewer came back turned away); a move whose legs stand still keeps its clothes and hair the same in every frame and on
+  every sheet (the skirt had swung 25 % wider and back as she waved); the move before it, as drawn, goes with every sheet (~$0.02 more), the
+  face carried on (a hello had turned its head from the turn before it). The cost asked now counts the pictures sent.
+- **`cut` sets the joins right** (`"body_fix"`): each frame's feet on the mannequin's, a still-legged move's feet kept in place, heads sized to
+  the move next to them (the arms left out), the height kept, a still-legged move stretched joint to joint to the move before it; `"feet"` only
+  the feet, `false` none. A person's frames keep 8 % of room over the head.
+- **`bodyedit.py`** *(feedback)* *(the user: "make me a tool to set the proportions")*: a local page to set a drawn character's proportions by
+  eye - a box made shorter, taller, narrower, wider or leaned, a polygon made smaller or bigger, red boxes protecting what must stay; any move's
+  frame beside it on the same ground, the two moves looped close up, every move as they join; how far each move carries the character
+  (`"move"` in `character.json`). The changes are kept as a list and laid on every new `cut`.
+- **`walk` and `action` write the export too**: `character.json` and the strips `export.py` packs were written only by `cut`.
+- Learned on the anime woman (walk → stop → turn → hello → wave, drawn both ways): fewer frames for a quick move (a turn in 3 reads better than
+  in 12), fewer joins, 4 to a sheet over 8. Her own Tripo model held the face through the turn, but the mannequin's drawing looked better:
+  painted characters stay on the mannequin.
+
 ## 0.33.2 — 2026-11-29 — a review of 0.33's mannequin code
 
 A review of the mannequin code 0.33 added *(the user: "are there other problems in the skill?")*, each finding checked before it was fixed:

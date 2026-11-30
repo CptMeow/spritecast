@@ -28,7 +28,9 @@ The same walk can be seen from above in 8 facings for an isometric or top-down g
 | `style_words` | (optional) how that picture is drawn, in words, when the design drifts from it: "an anime film illustration with natural proportions: a thin fine dark line, smooth soft shading - not a cartoon mascot, no thick outline" took a first set of mascot-like monsters to the heroine's look |
 | `what` | the creature, part by part, and how it stands. A walker: "standing on its four legs" |
 | `height` | how tall the walk's FIRST frame is in the game, px (the heroine beside it: 144) - and a sheet's first frame, when the sheet gives none |
-| `frames` | the walk's frames: 8 (default; two rows of four on the sheet), 6 or 4. A four-legged walk in 4 frames is the same four leg shapes handed round the legs - it reads as flicker; use 8 |
+| `frames` | the walk's frames: 8 (default), 6 or 4 - or any from 4 to 32 (a painted side view): more than a sheet holds are dealt round more sheets, the later ones drawn with the first as image 3 (~$0.08 each). A four-legged walk in 4 frames is the same four leg shapes handed round the legs - it reads as flicker; use 8 or 16 |
+| `per_sheet` | 4 (default: one row, each figure twice as tall - truer to the mannequin, the moves more alike and their joins steadier; ~1.8 times the pictures) - **for a main character with many moves, 4 from the start**; 8 (two rows of four, cheaper) is enough for a minor one that only walks one way. Seen from above and pixel art: 8. A set laid out before keeps what it was laid out with |
+| `feet_out`, `body_fix` | standing, the toes no more than so many degrees out (15); what `cut` sets right by itself - true, "feet" or false (see Actions and "Proportions by hand") |
 | `mannequin` | `"dog"` (any animal on four legs, on straight legs under its body), `"lizard"` (legs out to the sides, a long tail), `"man"`, `"woman"`, `"boy"`, `"girl"` (about twelve, between the child and the grown-ups), `"child"` (a little one) - all come with SpriteCast - an animal's `.glb` of your own, or `false`: no walk of this kind - a blob, a cloud, a thing that hops: `sheets` only. **Left out, it is chosen from `what`**: the first of its words that names a man (or "he", "his"), a woman ("she", "her"), a boy or a girl (a lad, a schoolgirl ...), a child (a kid, a toddler, a little girl) or an animal on four legs (a wolf, a boar, a horse ...) or a lizard (a gecko, a newt, a crocodile ... - an animal named wins over "four-legged" or "paws"), and an age moves it - under 10 a child, 10 to 16 a boy or a girl, from 17 a man or a woman ("a girl of about ten": the girl; "a young woman of 15": the girl); `mannequin` prints which word chose it. Words that name none of them (a slime, a ghost) stop `mannequin`: give it |
 | `sword` | a person: `"small"` (a short sword, 0.55 m), `"medium"` (0.9 m) or `"large"` (1.3 m), or `{"size": .., "length": m, "grip_len": m, "hand": "right", "grip": [x, y, z], "stand_grip": [x, y, z], "clear": false}` (an umbrella held as a sword: `"length": 0.75`) - see A sword in the hand |
 | `actions` | a person, side view: `{"downward": {"fbx": "a Mixamo FBX", "frames": 8, "t0": .., "t1": .., "fps": .., "words": "what the move is"}}`; or `"glb": "rig.glb#clip"`, or `"between": [from, to]`; with `"loop"`, `"air"`, `"in_place"`, `"face": "away"`, `"hold": "back"` / `false`, `"trail"`, `"frame_words"` - see Actions on the mannequin |
@@ -166,7 +168,32 @@ stick 0.9 % of the height into the leg in its fourth frame: turned 6°, 0.9 % cl
 - **A move made elsewhere** (`"glb": "other-rig.glb#jump_cut"`): another rig's clip (its bones named as Mixamo's - a Tripo rig), carried by direction
   as an FBX is - a cut joined to the next, a cut made in the air. Only the motion comes over.
 - **The poses between two moves** (`"between": ["idle", "downward"]`, `["backhand:end", "idle"]`: charpipe.py's, 3 frames by default): the wind-up,
-  the recovery, the grab between a jump and a ladder. The held thing is kept out of the body and measured there too, and said frame by frame.
+  the recovery, the grab between a jump and a ladder. Made **part by part** *(the user: "the in-between takes each part's own vector")*: each bone
+  turns its own way, the foot standing in both stays put while the other steps on a low arc, the head leads; with a held thing, the whole body is
+  blended as before (that keeps it out of the body and measures it). An end may be a time of a move's clip: `"turn@0"` - a stop that ends where
+  the turn's clip begins when the turn itself is drawn from 0.15 s (ended on the turn's first drawn frame, the stop held there and the turn came
+  in two jumps).
+- **Any number of frames**, 3-32 (`"frames"`), drawn `"per_sheet"` (4 by default - each figure twice as tall: closer to the mannequin, the joins between
+  moves truer; 8 for a minor character, ~1.8 times fewer pictures) - the frames dealt round the sheets, the later sheets drawn with the first as image 3. **Fewer frames for a
+  quick move** *(the user: "the turn is better cut down - as the animation books say")*: a turn in 3 (`"frames": 3, "t0": 0.15, "t1": 0.55` -
+  three-quarter, near front, front) reads better than in 12 - each in-between is drawn by itself and each brings its own drift. Fewer joins, too:
+  walk → hello → wave reads better than walk → stop → turn → hello → wave. `"take": [1, 3, 5]` keeps only some of the drawn frames.
+- **The rest calmer** (`"calm": {"except": ["right_arm"], "keep": 0.25}` - or `"parts": [...]`): every other part moves only a quarter of its way
+  from its average pose over the move *(the user, of a wave: "all but the arm, a quarter")*. Parts: `right_arm`, `left_arm`, `legs`, `hips`,
+  `head`, `body`.
+- **Parts held still** (`"still": {"from": "turn:end", "parts": ["left_arm", "legs", "hips"]}`): those parts kept in that pose all through the move -
+  the wave after a turn, its feet and left arm where the turn left them (render it at the turn's own facing: no `"face"` with `"hips"` held). A
+  move "between" into it holds them too.
+- **`"feet_out": 15`** (the spec): standing, toes no more than 15° out from the middle - Mixamo's turn ends in a duck's stance - each leg turned
+  about its hip-ankle line so the knee bends over the toes, the sole set flat on the ground; the walk left as it is.
+- **What the prompt says, from the 3D**: which way the mannequin faces, sheet by sheet (its renders: "faces right", "turns from right round to
+  the viewer", "faces the viewer"), not "faces right" for every move; a move whose legs do not move (measured on the renders) has its clothes and
+  hair hang the same in every frame and on every sheet; and **the move before it, as drawn** (the last frame of the move it starts from: a
+  "between"'s first end, a "still"'s "from") goes with every sheet as one more picture (~$0.02 more), the face and clothes carried on from it -
+  drawn from the design alone, a hello turned its head away from the turn before it.
+- **What `cut` sets right** (`"body_fix"`, true by default; "feet", false - see "Proportions by hand" below): each frame's feet on the
+  mannequin's; a still-legged move's feet kept in their place; the heads sized to the move next to them, the arms left out of the measure; the
+  height kept; a still-legged move stretched joint to joint to the move before it.
 - `"air": true` (off the ground: the clip's own height kept - a jump), `"in_place": true` (a climb not carried up), `"face": "away"` (seen from
   behind: a ladder - the prompt says so), `"loop": true`, `"hold": "back"` (the stick slung across the back, both hands free) or `false`,
   `"frame_words": {"1": "..."}` (a frame's own words), `"trail": "water"` (the swing's trail, rendered alone from the stick's path ->
@@ -269,6 +296,39 @@ first sheet is drawn anew the size the others are brought to is its again (`pixe
   measured that way is measured again by `cut`, from the same renders, and `cut` says so.
 - A sheet's four frames are the game's to time: struck → staggering while it is stunned, the last two when it is beaten.
 - Strips stand on the bottom of their cells (`align: bottom`; 2 px of margin) or hang from the top (`top`).
+
+## Proportions by hand (`bodyedit.py`)
+The image model draws each sheet a little differently: a hello's legs a few px shorter than the wave after it, a head a little bigger. The
+user sets that right by eye: `PYTHON bodyedit.py MON.json [--port 8798]` - a local page (a server on 127.0.0.1: run it in the background,
+give the address; from another computer, forward the port). Every change shows at once as a slider moves; **confirm** keeps it, **undo**
+takes the last off; one frame, or every frame of the move.
+- **a box over a part** (the legs under the skirt, the body from the shoulders to the waist): its height and width 70-130 %, and a **lean**
+  of -20 to +20 degrees (a parallelogram: the box's bottom stays, its top goes right for +, left for -). Taller, shorter or leaned, the feet
+  stay where they stood and everything over the box moves with it; wider or narrower, the box's width eases back to the rest's at its top and
+  bottom edges.
+- **a polygon** (click its corners; the first again, or "close"): made smaller or bigger about its middle, the change fading out round it over
+  a width set by a slider ("이음 폭", 5-80 % of its size) - a head made smaller, the neck and the hair joined to it.
+- **protect boxes** (red): what a change must leave alone - a hand waved beside the head. Nothing in them changes and nothing of them is
+  carried elsewhere (a box change takes them out and puts them back; a polygon's change does not read from them). Kept until cleared, saved
+  with each change made while they stand.
+- **beside it, any move's frame** (the next move's first by default) on the same ground line, the box's lines carried across - lengths
+  compared row by row; **above, the two moves played one into the other**, round and round, close up; **below, every move as they join**
+  (the walk, then each move that starts from the one before).
+- **how far a move carries the character across** over its frames (the walk: its step; the rest 0) - `"move"` in `character.json`, the
+  game moving the sprite that much as it plays.
+- **"before"** shows the cut as it was.
+
+**Save** writes `out/<move>.png`; the cut is kept as `out/<move>-cut.png` and the changes as a list, `out/<move>-edits.json`, laid on
+every new `cut` again (made with the room over the head the cut had - moved with it if that changes). The moves' carry: `out/moves.json`.
+
+**`"body_fix"`** in the spec - what `cut` sets right by itself before that: `true` (default) the heads sized to the move next to them, the
+height kept, a move whose legs stand still stretched joint to joint to the one before it (each frame's own drawing, from the mannequin's
+shoulders to its waist and from its waist to the ground, its rows paired with the move before's) and its feet kept in their place;
+`"feet"` only the feet of a move whose legs stand still (on the ground, in their place) - the rest left to `bodyedit.py`; `false` the cut
+as drawn. A person's frames have 8 % of room over the head either way.
+
+**`"take": [1, 3, 5]`** in an action: only those of its drawn frames kept (from 0), in that order - a stop drawn in 6 frames played in 3,
+nothing drawn again.
 
 ## What `cut` finishes, as charpipe.py's `finish` does for a character over its own 3D model
 - **The engines' files for every set**: `out/character.json` - a side view (painted or pixel art, a person or a creature: east as cut, west

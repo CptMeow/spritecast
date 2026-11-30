@@ -465,7 +465,7 @@ def render(s, d, only=None):
     with sync_playwright() as pw:
         br = BROWSER.launch(pw)
         pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
-        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('([d, w]) => window.setFeetOut(d, w)', [s.get('feet_out'), [s['walk']['clip']]]); pg.evaluate('(r) => window.setRes(r)', CL.PX)
         if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # ("sun_disc": the sun's radius in degrees - a bigger sun, the shadow spreading soft)
         if animal and s.get('plan'):         # another body plan's mannequin ("plan": "lizard"): its own rig, its own walk made on its bones
             pg.evaluate('(f) => { window.planFit = f }', s.get('fit'))                     # ("fit": its legs and its body fitted to a design)
@@ -605,9 +605,16 @@ def render(s, d, only=None):
             pg.evaluate('(u) => { window.unclipBlend = u; }', ub)        # (the poses between two moves: the held thing kept out of the body, measured)
             off, cut_ = [], []          # the frames and trail cells touching the picture's edge, as the page saw them (read back from its borders: decoding every 16 MP render again took longer than rendering it)
             for dr in adirs:
-                shots = (pg.evaluate('(a) => window.blendFrames(...a)', [ends[0][0], ends[0][1], ends[1][0], ends[1][1], dr, n, s['head_up'], s['shoulder_up'], s['shoulder_wide'], True, ends[0][2], ends[1][2], face_yaw(ends[0][3], dr), face_yaw(ends[1][3], dr)]) if bt
+                # THE POSES BETWEEN, PART BY PART (the user: "the in-between takes each part's own vector and changes it"): the foot standing in both
+                # stays put, the other steps, the head leads and the rest turns its own way - the whole-body blend kept for a held thing (it keeps
+                # that out of the body); the far end's "still" parts held from the near end all the way (a wave after a turn: the feet don't move)
+                hold_b = (still_of(s, ends[1][3], a['between'][1]) or {}).get('bones') if bt else None
+                bargs = [ends[0][0], ends[0][1], ends[1][0], ends[1][1], dr, n, s['head_up'], s['shoulder_up'], s['shoulder_wide'], True, ends[0][2], ends[1][2], face_yaw(ends[0][3], dr), face_yaw(ends[1][3], dr)] if bt else None
+                shots = ((pg.evaluate('(a) => window.blendFrames(...a)', bargs) if shown else pg.evaluate('(a) => window.partBlendFrames(...a)', bargs + [hold_b])) if bt
                          else pg.evaluate('(a) => window.frames(...a)', [a['clip'], dr, n, t0, t1x, a.get('head_up', s['head_up']), s['shoulder_up'], s['shoulder_wide'], True, {'yaw': face_yaw(a, dr), 'pinY': bool(a.get('in_place')), 'stick': bool(a.get('air')),
-                                                                                    'unclip': hk in ('sword', 'umbrella') and not (isinstance(hold, dict) and hold.get('on') == 'back')}]))
+                                                                                    'unclip': hk in ('sword', 'umbrella') and not (isinstance(hold, dict) and hold.get('on') == 'back'),
+                                                                                    'calm': calm_of(a, name), 'base': still_of(s, a, name)}]))
+                if bt and not shown: print(f"render: {name} {dr}: part by part - the foot standing: {(pg.evaluate('window.partInfo') or {}).get('plant')}")
                 for k, u in enumerate(shots):
                     save(u, d / f'render/{name}-{dr}-{k}.png')
                 if ub:
@@ -955,7 +962,7 @@ def sit_render(s, d):
     seats, o = {}, s.get('sit') or {}
     with sync_playwright() as pw:
         br = BROWSER.launch(pw); pg = br.new_page(); pg.route('http://spritecast.local/**', serve); pg.goto('http://spritecast.local/render_char.html'); pg.evaluate('(f) => { window.shadowFlat = f }', s.get('shadow') == 'flat')          # ("shadow": "flat" - the one hard shape, as before 0.20)
-        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('(r) => window.setRes(r)', CL.PX)
+        pg.wait_for_function('window.ready === true', timeout=30000); SIDE and SIDE_TURN and pg.evaluate('(o) => window.setFacing(o)', {'east': 90 - SIDE_TURN, 'west': SIDE_TURN - 90}); pg.evaluate('(f) => window.setFloor(f)', bool(s.get('floor'))); pg.evaluate('(w) => window.setHips(w)', float(s.get('hip_wide', 1))); pg.evaluate('([d, w]) => window.setFeetOut(d, w)', [s.get('feet_out'), [s['walk']['clip']]]); pg.evaluate('(r) => window.setRes(r)', CL.PX)
         if s.get('sun_disc'): pg.evaluate('(d) => window.setSunDisc(d)', float(s['sun_disc']))          # (sitting under the same sun as the walk)
         pg.evaluate('([u, p, l]) => window.load(u, p, l)', ['http://spritecast.local/asset/rig.glb', s['pitch'], s['light']])
         for dr in DIRS:
@@ -1732,20 +1739,64 @@ def actions_of(s):
     return out
 
 
+# BODY PARTS by name, for an action's "calm" and "still" (each a list of the rig's bones, by the start of their names)
+PARTS = {'right_arm': ['RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'], 'left_arm': ['LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand'],
+         'legs': ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToe', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToe'], 'hips': ['Hips'],
+         'head': ['Neck', 'Head'], 'body': ['Spine']}
+
+
+def parts_of(names, where):
+    bad = [x for x in names if x not in PARTS]
+    if bad: sys.exit(f'spec: {where}: no part {bad} - the parts are {", ".join(PARTS)}')
+    return [b for x in names for b in PARTS[x]]
+
+
+def end_of(s, x):
+    """"walk", "idle", an action's name (its FIRST pose) or "<action>:end" (its LAST) → (clip, time, the action or {}, the time its hips stand at);
+    "<action>@0.0": that action's clip at that time, standing where its frames stand - a turn drawn from 0.15 s (three frames: the first of
+    them already turned) is met by a stop that ends where the clip begins, at 0 s (the user: a stop ending on the turn's first frame held it
+    there, and the turn came in two jumps)"""
+    x, _, tt = x.partition('@')
+    if tt:
+        try: tt = float(tt)
+        except ValueError: sys.exit(f'spec: "between": "{x}@{tt}" - a time in seconds after the "@"')
+        c, _, e, pin = end_of(s, x); return c, tt, e, pin
+    x, _, at = x.partition(':')
+    if at not in ('', 'end'): sys.exit(f'spec: "between": "{x}:{at}" - only "<action>:end" (its last pose) is known')
+    if x == 'walk': return s['walk']['clip'], s['walk']['t1' if at else 't0'], {}, s['walk']['t0']
+    if x == 'idle': return s['idle']['clip'], s['idle']['t'], {}, s['idle']['t']
+    if x not in s['actions']: sys.exit(f'spec: "between": no action "{x}" (walk, idle or one of {", ".join(s["actions"])})')
+    e = s['actions'][x]
+    if at and e['t1'] is None: sys.exit(f'spec: "between": "{x}:end" needs that action\'s "t1" (where its clip is cut)')
+    return e['clip'], e['t1'] if at else e['t0'], e, e['t0']       # (its frames stand where its first frame stands: the hips' place is t0's)
+
+
+def still_of(s, a, name):
+    """an action's "still": {"from": "turn:end", "parts": ["left_arm", "legs", "hips"]} - those parts held in that pose all through the move
+    (the user, of a wave after a turn: the left arm and the feet stay as the turn left them) → the renderer's `base`, or None"""
+    st = a.get('still')
+    if not st: return None
+    if not isinstance(st, dict) or not st.get('from') or not st.get('parts'): sys.exit(f'spec: action "{name}": "still" is {{"from": "<action>:end", "parts": [...]}}')
+    c, t, _, _ = end_of(s, st['from'])
+    return {'clip': c, 't': t, 'bones': parts_of(st['parts'], f'action "{name}" "still"')}
+
+
+def calm_of(a, name):
+    """an action's "calm": {"keep": 0.25, "except": ["right_arm"]} (or "parts": [...]: only those) - every other part moving only `keep` of
+    its way from its average pose over the move (the user, of a wave: "everything but the arm, a quarter")"""
+    c = a.get('calm')
+    if not c: return None
+    keep = float(c.get('keep', 0.25))
+    if not 0 <= keep <= 1: sys.exit(f'spec: action "{name}": "calm" "keep" is from 0 (held at the average) to 1 (as the clip has it)')
+    if c.get('parts'): return {'bones': parts_of(c['parts'], f'action "{name}" "calm"'), 'keep': keep}
+    return {'except': parts_of(c.get('except', []), f'action "{name}" "calm"'), 'keep': keep}
+
+
 def between_ends(s, a):
     """an action with "between": [from, to] → ([(clip, time) of each end], the action with an end's clip, held thing and canvas): its
     frames are the poses part-way from one pose to another. An end is "walk", "idle" or an action's name - its FIRST pose - or
     "<action>:end", its LAST (the pose an attack stops in: ["slash:end", "walk"] brings the body back up into the walk)."""
-    def end(x):
-        x, _, at = x.partition(':')
-        if at not in ('', 'end'): sys.exit(f'spec: "between": "{x}:{at}" - only "<action>:end" (its last pose) is known')
-        if x == 'walk': return s['walk']['clip'], s['walk']['t1' if at else 't0'], {}, s['walk']['t0']
-        if x == 'idle': return s['idle']['clip'], s['idle']['t'], {}, s['idle']['t']
-        if x not in s['actions']: sys.exit(f'spec: "between": no action "{x}" (walk, idle or one of {", ".join(s["actions"])})')
-        e = s['actions'][x]
-        if at and e['t1'] is None: sys.exit(f'spec: "between": "{x}:end" needs that action\'s "t1" (where its clip is cut)')
-        return e['clip'], e['t1'] if at else e['t0'], e, e['t0']       # (its frames stand where its first frame stands: the hips' place is t0's)
-    ends = [end(x) for x in a['between']]
+    ends = [end_of(s, x) for x in a['between']]
     a = dict(a, clip=ends[1][0], t0=0, t1=0, loop=False)
     for k in ('hold', 'canvas'):          # what is held, and the room for it: the far end's, or else the near end's
         v = ends[1][2].get(k) or ends[0][2].get(k)
