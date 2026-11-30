@@ -3,6 +3,12 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.2 — 2026-11-30 — any number of frames everywhere
+
+- **16 frames a step from above and in pixel art too** *(the user: "the same everywhere")*: `"frames"` takes 4 to 32 seen from above and as
+  pixel art, as from the side - the frames dealt round the sheets, the later ones drawn with the first as image 3. A pixel-art action takes
+  3 to 32. A pixel-art walk laid out before keeps its sheets as they were (one run of frames after another).
+
 ## 0.34.1 — 2026-11-30 — four to a sheet from above too
 
 - **`"per_sheet": 4` from above** *(feedback)* *(the user: "fewer frames to a picture would be steadier there too")*: a facing's walk drawn on two

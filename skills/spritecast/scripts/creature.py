@@ -104,7 +104,7 @@ def load(path):
         s['per_sheet'] = old or 8
     if s['per_sheet'] not in (4, 8): sys.exit('spec: "per_sheet" is 8 (two rows of four, ~$0.06 a sheet: the default) or 4 (one row: each figure twice as tall - steadier from frame to frame)')
     if s.get('view') == 'above' or s.get('pixel'):
-        if s['frames'] not in (4, 6, 8): sys.exit('spec: seen from above, or as pixel art, "frames" is 4, 6 or 8 for now')
+        if not 4 <= s['frames'] <= 32: sys.exit('spec: "frames" is from 4 to 32 - more than a sheet holds are drawn on more sheets, the frames dealt round them')
         if s.get('pixel'): s['per_sheet'] = 8          # (its own sheets: `pixel_guides`)
     elif not 4 <= s['frames'] <= 32: sys.exit('spec: "frames" is from 4 to 32 - more than "per_sheet" (8, or 4) are drawn on more sheets')
     s.setdefault('view', 'side')
@@ -152,7 +152,7 @@ def load(path):
             elif a_.get('fbx'): a_['fbx'] = str((p.parent / a_['fbx']).resolve())
             else: sys.exit(f'spec: action "{n_}" needs "fbx" (a Mixamo FBX of the move), "glb" (another rig\'s clip: "rig.glb#name") or "between": [from, to]')
             a_.setdefault('frames', 8); a_.setdefault('t0', 0.0); a_.setdefault('t1', None); a_.setdefault('words', n_); a_.setdefault('fps', 12); a_.setdefault('loop', False)
-            if (a_['frames'] not in (3, 4, 6, 8) if s.get('pixel') else not 3 <= a_['frames'] <= 32): sys.exit(f'spec: action "{n_}" - "frames" is from 3 to 32 (as pixel art 3, 4, 6 or 8)')
+            if not 3 <= a_['frames'] <= 32: sys.exit(f'spec: action "{n_}" - "frames" is from 3 to 32')
             if a_.get('hold', True) not in (True, False, 'back'): sys.exit(f'spec: action "{n_}" - "hold" is "back" (the sword slung across the back, both hands free: '
                                                                             'a ladder) or false (nothing held); left out, the sword is in the hand')
     s['actions'] = acts
@@ -850,12 +850,17 @@ def step_vec(s, v, x):
     a = np.radians(ANGLE[x]); return v * np.cos(a), -v * np.sin(a) * np.sin(np.radians(s['pitch']))
 
 
+def many(s):
+    """is a facing's walk drawn on numbered sheets (pixel art; from above at 4 a sheet, or more frames than 8)?"""
+    return bool(s['pixel'] or s['per_sheet'] == 4 or s['frames'] > s['per_sheet'])
+
+
 def drawn_path(s, d, x, g=0):
-    return d / (f'walk-drawn-{x}-{g}.png' if s['pixel'] or s['per_sheet'] == 4 else f'walk-drawn-{x}.png')          # (from above, 4 a sheet: two sheets a facing)
+    return d / (f'walk-drawn-{x}-{g}.png' if many(s) else f'walk-drawn-{x}.png')          # (from above, 4 a sheet: two sheets a facing)
 
 
 def guide_path(s, d, x, g=0):
-    return d / (f'walk-guide-{x}-{g}.png' if s['pixel'] or s['per_sheet'] == 4 else f'walk-guide-{x}.png')
+    return d / (f'walk-guide-{x}-{g}.png' if many(s) else f'walk-guide-{x}.png')
 
 
 def lay_out_grid(s, d, extra):
@@ -907,6 +912,11 @@ def put(dst, src, m, ox, oy):
     sub = dst[oy + y0:oy + y1, ox + x0:ox + x1]; mm = m[y0:y1, x0:x1]; sub[mm] = src[y0:y1, x0:x1][mm]
 
 
+def px_idx(L, n, g):
+    """the frames on sheet g of a pixel-art layout: dealt round the sheets (`order`), or - laid out before that - one run after another"""
+    return list(L['order'][g]) if L.get('order') else list(range(g * L['per'], min(n, g * L['per'] + L['per'])))
+
+
 def px_guide(d, name, x, g):
     return d / f'{name}-guide-{x}-{g}.png'
 
@@ -931,11 +941,12 @@ def pixel_guides(s, d, fr, anchor, half, up, dn, name='walk'):
         per, Z = fit[0]; SW, SH = 1536 // Z, 1024 // Z; CWp = SW // per; gy = round(SH - SH // 12 - dn_)
         if gy - up_ < 2: gy = round(up_ + 2)
         ox = [int((CWp - (b[1] - b[0])) // 2 - b[0]) for b in bb]; oy = int(round(gy - pay)); sheets = -(-n // per)
+        order = split_sheets(n, per) if name == 'walk' and sheets > 1 else None          # (a walk's frames dealt round its sheets, as everywhere else)
         for g in range(sheets):
             sh = np.ones((SH, SW, 3), np.float32)
-            for j, k in enumerate(range(g * per, min(n, g * per + per))): put(sh, frs[k][0], frs[k][1], j * CWp + ox[k], oy)
+            for j, k in enumerate(order[g] if order else range(g * per, min(n, g * per + per))): put(sh, frs[k][0], frs[k][1], j * CWp + ox[k], oy)
             Image.fromarray((sh * 255).round().astype(np.uint8)).resize((SW * Z, SH * Z), Image.NEAREST).save(px_guide(d, name, x, g))
-        lay[x] = {'Z': Z, 'per': per, 'cwp': CWp, 'shp': SH, 'ox': ox, 'oy': oy, 'sheets': sheets}
+        lay[x] = {'Z': Z, 'per': per, 'cwp': CWp, 'shp': SH, 'ox': ox, 'oy': oy, 'sheets': sheets, **({'order': order} if order else {})}
         print(f'mannequin: {name + " " if name != "walk" else ""}{x} in pixel art - squares of {Z} px, {per} frames a sheet: {sheets} sheets')
     return {'px': lay, 'q': float(q), 'px_anchor': [float(pax), float(pay)]}
 
@@ -1008,7 +1019,7 @@ def above_prompt(s, x, idx=None):
 
 def pixel_prompt(s, info, x, g):
     """a sheet of the walk as pixel art, on the mannequin reduced to sprite pixels (image 1), as the design (image 2), going on from the first sheet (image 3)"""
-    n = s['frames']; per = info['px'][x]['per']; idx = list(range(g * per, min(n, g * per + per))); Z = info['px'][x]['Z']; man, bare = mannequin_words(s); w = 'character' if s['person'] else 'creature'
+    n = s['frames']; per = info['px'][x]['per']; idx = px_idx(info['px'][x], n, g); Z = info['px'][x]['Z']; man, bare = mannequin_words(s); w = 'character' if s['person'] else 'creature'
     view = (f"seen by a game's camera from ABOVE, looking about {s['pitch']} degrees down; in every cell it {VIEWS[x]}" if s['above'] else
             "seen straight from the side; in every cell it walks to the RIGHT" + (", its body turned a little toward the viewer" if s['person'] else ''))
     return (f"Image 1 is a SHEET of {len(idx)} frames of one walking step, side by side, read left to right: {man} {view}, already reduced to LOW-RESOLUTION PIXELS - every "
@@ -1028,8 +1039,10 @@ def pixel_prompt(s, info, x, g):
                "copied (it stands still there; here it walks as image 1).\n" if s.get('pixel_ref') else
                f"Image 2 is the {w} as a finished illustration: {'the face, the hair, the outfit' if s['person'] else 'the head, the coat, the markings'} and the colours to "
                "match - NOT its drawing style, NOT its pose and NOT its view.\n")
-            + ("Image 3 is the FIRST frames of this same walk, already drawn as pixel art: continue it exactly - the same " + w + ", the same colours, outline and shading, "
-               "the same size of square - but in the poses of THIS sheet's cells (image 1).\n" if g else '')
+            + (("Image 3 is the FIRST sheet of this same walk, already drawn as pixel art: the same " + w + ", the same colours, outline and shading, the same size of "
+               "square. THIS sheet's cells are OTHER moments of the step, each a little after the same cell of image 3 - draw them in THIS sheet's poses (image 1).\n")
+               if g and info['px'][x].get('order') else ("Image 3 is the FIRST frames of this same walk, already drawn as pixel art: continue it exactly - the same " + w + ", the same colours, outline and shading, "
+               "the same size of square - but in the poses of THIS sheet's cells (image 1).\n" if g else ''))
             + f"The {w}: {s['what']} Plain pure white background, no shadow on the ground, no text.")
 
 
@@ -1236,7 +1249,7 @@ def cut_pixel(s, d, info, got, name='walk'):
     for x in got:
         fl = []; ovs = []; hcs = []; L = info['px'][x]; Z, per, CWp, SHp = L['Z'], L['per'], L['cwp'], L['shp']; PG.Z = Z
         for g in range(L['sheets']):
-            src = px_drawn(d, name, x, g); im = Image.open(src).convert('RGB'); a = np.asarray(im, np.float32) / 255; idx = list(range(g * per, min(n, g * per + per)))
+            src = px_drawn(d, name, x, g); im = Image.open(src).convert('RGB'); a = np.asarray(im, np.float32) / 255; idx = px_idx(L, n, g)
             lab, _ = ndimage.label(ndimage.binary_opening(a.min(2) < 0.93, np.ones((3, 3)))); cw = CWp * Z * im.width / SHEET[0]; boxes = [None] * len(idx); big = [0] * len(idx)
             for k, sl in enumerate(ndimage.find_objects(lab)):
                 npx = int((lab[sl] == k + 1).sum()); c_ = int((sl[1].start + sl[1].stop) / 2 // cw)
@@ -1550,7 +1563,7 @@ def lay_out_action_pixel(s, d, name):
 
 def pixel_action_prompt(s, d, name, info, g):
     """a sheet of an action as pixel art: the walk's pixel rules, the action's own words (what is held, which way it is seen, frame by frame - each frame named by its cell)"""
-    a_ = s['actions'][name]; L = info['px']['east']; per = L['per']; n = info['n']; idx = list(range(g * per, min(n, g * per + per))); Z = L['Z']
+    a_ = s['actions'][name]; L = info['px']['east']; per = L['per']; n = info['n']; idx = px_idx(L, n, g); Z = L['Z']
     cell = lambda k: idx.index(k) + 1 if k in idx else None
     fw = ' '.join(f'CELL {cell(int(k) - 1)} from the left: {w}' for k, w in sorted((a_.get('frame_words') or {}).items(), key=lambda x: int(x[0])) if cell(int(k) - 1))
     return (f"Image 1 is a SHEET of {len(idx)} frames of one move - {a_['words']} - side by side, read left to right: a plain bald MANNEQUIN of a {WHO[s['mannequin']]}, "
