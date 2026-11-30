@@ -319,6 +319,7 @@ takes the last off; one frame, or every frame of the move.
 - **erasing** (apart from the shape): white left over - paper between the legs, a speck - taken out by **magic** (click it: the patch of
   colours like it that touches the click, within a likeness set by a slider, or every such pixel of the frame; its light rim with it) or by a
   **polygon**. One frame, or every frame of the move. (Over a character's own 3D model the same is `touchup.py`; pixel art, `pixeledit.py`.)
+- **a backdrop** to see white by - checker, dark, pink, green, blue, black or any colour (kept for next time).
 - **"before"** shows the cut as it was.
 
 **Save** writes `out/<move>.png`; the cut is kept as `out/<move>-cut.png` and the changes as a list, `out/<move>-edits.json`, laid on

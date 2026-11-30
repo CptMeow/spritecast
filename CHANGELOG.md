@@ -3,6 +3,11 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.34.4 — 2026-11-30 — a backdrop to see white by
+
+- **`bodyedit.py`: the backdrop behind the pictures** *(the user: "so the white shows")* - checker, dark, pink, green, blue, black or any colour,
+  behind the frame, its thumbnails, the close-up loop and the long play; white left over stands out on pink or green. Kept for next time.
+
 ## 0.34.3 — 2026-11-30 — white left over erased in bodyedit, the editors in six languages
 
 - **Erasing in `bodyedit.py`** *(feedback)* *(the user: "let me take the white out in the same app")*: apart from changing the shape, white left
