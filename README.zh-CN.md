@@ -17,7 +17,11 @@
 走路、任何 Mixamo 动作(攻击、挥手)、手中的剑、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
 <b>一套指引,任意多种外观:</b>雨女孩升级后换上盔甲和更长的剑,每个动作都保持不变。</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来、停下、转向我们并挥手 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路、停下、减到三帧的 Mixamo 转身、逐个部位生成的中间动作(<code>"between"</code>),以及只有手臂在动的挥手 - 身体比例再用 <code>bodyedit.py</code> 凭眼睛调整。 为了转身和动作衔接的一致性,每张图画 4 帧(<code>"per_sheet": 4</code>);默认是更省钱的 8。</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来，停下时转向我们并竖起大拇指 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路,停下时转向我们,竖起大拇指 - <b>用免费的 CC0 动作</b>(Quaternius 的 Universal Animation Library)通过 <code>compose.py</code> 连成一个动作画出,移植时挺直了姿势并让脚贴住地面。Mixamo 动作仍然可以照常下载使用,但现在大多数动作只用技能就能完成,工作更快。转身和竖拇指各 4 帧(各一张,$0.12),帧在 <code>bodyedit.py</code> 里挑选。</i></p>
+
+<p align="center"><b>感谢 <a href="https://quaternius.com">Quaternius</a>!</b> 他免费公开的 Universal Animation Library 1、2(CC0)现已随附在 <code>skills/spritecast/motions</code> 中 - 走路、待机、战斗、农活等动作拿来即用。如果对你有帮助,请在 <a href="https://www.patreon.com/quaternius">Patreon</a> 上支持 Quaternius。</p>
+
+<p align="center"><img src="docs/rain-girl-fight.gif" alt="雨衣女孩摆出架势、挥砍、跃起连斩、双手开枪" width="72%"><br><i>用免费动作战斗的雨衣女孩:架势、Quaternius 的剑击和连斩用 <code>compose.py</code> 烘焙成一段,每次都回到架势;再双手握住附带的手枪(<code>props/pistol.glb</code>,用 Tripo 制作)开枪。黄色斩击轨迹和枪口火光是新的平滑特效,枪口位置是在 <code>bodyedit.py</code> 里直接标在画好的帧上的。</i></p>
 
 <p align="center"><b>用眼睛检查,不重画就能修。</b> 由于 AI 绘图的特性,动作中间偶尔会混进一帧别扭的画面。<code>bodyedit.py</code> 把所有动作连起来播放,可以去掉帧、复制帧、调整顺序、调整身体比例、擦掉残留的白边,结果立刻可见。<br>大多数情况下没有需要修的地方;有问题时,也不用多花钱重画,边用眼睛确认质量边修改。 流程里已经有在动作之间自动统一头部大小的功能(到一定程度);如果还是对不上,或者腿、躯干的比例和前一张图不一样,也在这里调整 - 工作量不大,而且随着 GPT Image 版本更新,各张图之间的比例一致性应该会更好。<br><img src="docs/bodyedit.png" alt="bodyedit.py:走路的各帧、可移动/复制/移除的播放顺序,以及所有动作连起来的播放" width="80%"></p>
 
@@ -1043,4 +1047,4 @@ Organization）：在第一次绘制前做一次即可。
   [放进你的引擎](#放进你的引擎)。
 
 ## 许可证
-MIT：代码和示例（图片、帧条以及雨中女孩的骨骼模型都包括在内）。three.js（内置于 `skills/spritecast/scripts/vendor/three`）是 MIT，© three.js authors. `skills/spritecast/effects/pvfx` 中的特效是 Pixel VFX Studio 的 PVFX Foundry，CC0 1.0（见该处的 LICENSE.txt）。
+MIT：代码和示例（图片、帧条以及雨中女孩的骨骼模型都包括在内）。three.js（内置于 `skills/spritecast/scripts/vendor/three`）是 MIT，© three.js authors. `skills/spritecast/effects/pvfx` 中的特效是 Pixel VFX Studio 的 PVFX Foundry，CC0 1.0（见该处的 LICENSE.txt）。 `skills/spritecast/motions` 中的动作为 CC0 1.0:Quaternius 的 Universal Animation Library 1、2(Standard),以及 Tomás Laulhé 的 RobotExpressive(Don McCurdy 为 three.js 转换)- 许可证与说明文件在该文件夹中。 `skills/spritecast/effects/smooth` 中的平滑特效图片来自 Kenney 的 Particle Pack(kenney.nl),CC0 1.0(同目录的 License-Kenney.txt);斩击光带是在这里制作的。`skills/spritecast/props` 中的手枪由 Tripo 根据文字生成,与其余部分一样采用 MIT。

@@ -136,6 +136,32 @@ def apply_edits(d, name):
     shutil.copy(o / f'{name}.png', o / f'{name}-cut.png'); strip_of(d, name, load_ops(d, name)).save(o / f'{name}.png', optimize=True); return True
 
 
+def apply_fx(d, name):
+    """THE EFFECT WHERE THE DRAWN GUN HAS ITS MUZZLE (the user: "the drawn gun is not quite where the 3D one is - let me mark it on the drawn
+    frames"): out/fx-points.json {move: {frame: [x, y]}} - the muzzle as marked on each drawn frame, the body frame's px. Each effect cell is
+    moved by how far that point is from where the 3D muzzle was (the trail's "tips"), its cells grown to hold the move; the effect as cut kept
+    as out/<move>-trail-cut.png (and its box as "base"). → whether anything was moved"""
+    o = d / 'out'; cj = o / 'creature.json'; m = json.loads(cj.read_text()); tr = (m.get(name) or {}).get('trail')
+    if not tr or not tr.get('tips'): return False
+    pf = o / 'fx-points.json'; pts = (json.loads(pf.read_text()).get(name) if pf.exists() else None) or {}
+    cur, src = o / tr['file'], o / f'{name}-trail-cut.png'
+    if 'base' not in tr:          # (a new cut wrote the effect afresh: that is the one to move)
+        if not pts: return False
+        shutil.copy(cur, src); tr['base'] = {'frame': tr['frame'], 'offset': tr['offset']}
+    (fw, fh), (ox, oy), tips, tx = tr['base']['frame'], tr['base']['offset'], tr['tips'], tr.get('per_frame', 1)
+    dl = {}
+    for i in range(tr['frames']):
+        pt, tp = pts.get(str(i // tx)), tips[i] if i < len(tips) else None
+        if pt and tp: dl[i] = (pt[0] - tp[0], pt[1] - tp[1])
+    M = int(np.ceil(max([abs(v) for xy in dl.values() for v in xy] or [0]))) + (1 if dl else 0)
+    im = Image.open(src).convert('RGBA'); W_, H_ = fw + 2 * M, fh + 2 * M; out = Image.new('RGBA', (W_ * tr['frames'], H_), (0, 0, 0, 0))
+    for i in range(tr['frames']):
+        dx, dy = dl.get(i, (0, 0)); out.alpha_composite(im.crop((i * fw, 0, (i + 1) * fw, fh)), (i * W_ + M + round(dx), M + round(dy)))
+    out.save(cur, optimize=True); tr['frame'], tr['offset'] = [W_, H_], [ox - M, oy - M]
+    if not dl: tr.pop('base', None); src.unlink(missing_ok=True)
+    cj.write_text(json.dumps(m, indent=1)); return bool(dl)
+
+
 def load_ops(d, name):
     """the changes saved for a move, in its strip's px as it is cut now: saved with the room over the head the cut had then ("top"), moved down
     or up by however much more or less it has now (a list alone: saved with none)"""
@@ -197,9 +223,12 @@ def sequence(d, s, meta):
     """the moves one after another as they join - the walk, then each move that starts from the one before ("between" [x, ...], "still"
     {"from": x}), the last one twice - with how far across each stands from the one before (the mannequin's feet, render to render, in the
     strips' px). → [{"name", "dx", "repeat"}]"""
-    acts = s.get('actions') or {}; R = d / 'mannequin/render'; chain = ['walk']; seen = {'walk'}
+    acts = s.get('actions') or {}; R = d / 'mannequin/render'
+    # (a set with no walk - only its actions drawn, a fight's: they start the chain, in the spec's order)
+    first = 'walk' if 'walk' in meta else next((n for n in acts if n in meta), None); chain = [first] if first else []; seen = set(chain)
     def start_of(a): return ((a.get('between') or [None])[0] or (a.get('still') or {}).get('from') or '').partition('@')[0].partition(':')[0]
     while True:
+        if not chain: break
         cur = chain[-1]; nxt = None
         if cur in acts and acts[cur].get('between'):
             b = acts[cur]['between'][1].partition('@')[0].partition(':')[0]
@@ -208,10 +237,12 @@ def sequence(d, s, meta):
         if not nxt: nxt = next((n for n, a in acts.items() if n not in seen and start_of(a) == cur), None)
         if not nxt or nxt not in meta: break
         chain.append(nxt); seen.add(nxt)
+    # (or as the spec lists them: "sequence": ["walk", "qturn", "qthumbs"] - moves drawn apart, not one from another, still played in order)
+    if s.get('sequence'): chain = [n for n in s['sequence'] if n == 'walk' or n in meta]
     wb = Image.open(R / 'walk-east-0.png').getbbox() if (R / 'walk-east-0.png').exists() else None
-    q = meta['walk']['cell'][1] / max(1, wb[3] - wb[1]) if wb else 1.0
+    q = meta['walk']['cell'][1] / max(1, wb[3] - wb[1]) if wb and 'walk' in meta else 1.0
     try:
-        st = Image.open(d / 'out/walk.png').convert('RGBA').crop((0, 0, *meta['walk']['cell'])).getbbox(); q = (st[3] - st[1]) / max(1, wb[3] - wb[1])
+        st = Image.open(d / 'out/walk.png').convert('RGBA').crop((0, 0, *meta['walk']['cell'])).getbbox(); q = (st[3] - st[1]) / max(1, wb[3] - wb[1])          # (no walk: KeyError, kept as 1)
     except Exception: pass
     out = []
     for i, n in enumerate(chain):
@@ -247,6 +278,14 @@ def serve(d, port, open_, s=None, spec=None):
             return ' - the export (character.json) made again'
         except BaseException as e: return f' - the export NOT made again ({e}): run creature.py cut'
     names = [k for k, v in meta.items() if isinstance(v, dict) and 'cell' in v and (o / f'{k}.png').exists()]
+    # (the 3D models the set's moves hold - "hold": {"model": "pistol.glb"} - whose points, a gun's muzzle, are set in the "Prop points" panel)
+    import propedit as PE
+    props = {}
+    for a_ in ((s or {}).get('actions') or {}).values():
+        h_ = a_.get('hold') if isinstance(a_, dict) else None
+        if isinstance(h_, dict) and h_.get('model'):
+            m_ = Path(h_['model']); f_ = next((x for x in ([m_] if m_.is_absolute() else []) + [PE.PROPS / h_['model'], (Path(spec).parent if spec else d.parent) / h_['model']] if x.exists()), None)
+            if f_: props[f_.name] = f_
 
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -257,10 +296,32 @@ def serve(d, port, open_, s=None, spec=None):
             if self.path == '/api/actions':
                 return self.send(json.dumps([{'name': n, 'cell': meta[n]['cell'], 'n': meta[n]['n'], 'anchor': meta[n]['anchor'], 'fps': meta[n].get('fps', 12),
                                               'edits': load_ops(d, n)} for n in names]))
-            if self.path == '/api/sequence': return self.send(json.dumps({'steps': sequence(d, s or {}, meta), 'walk_step': meta['walk'].get('step', 0), 'walk_fps': s.get('fps', 10) if s else 10}))
+            if self.path == '/api/props': return self.send(json.dumps(sorted(props)))
+            if self.path == '/api/fx':          # the moves with an effect: where the 3D muzzle is on each frame, the points marked, the effect as cut
+                m_ = json.loads((o / 'creature.json').read_text()); pts_ = json.loads((o / 'fx-points.json').read_text()) if (o / 'fx-points.json').exists() else {}; out_ = {}
+                for n_ in names:
+                    tr_ = (m_.get(n_) or {}).get('trail')
+                    if not tr_ or not tr_.get('tips'): continue
+                    src_ = o / f'{n_}-trail-cut.png'; st_ = Image.open(src_ if src_.exists() else o / tr_['file']).convert('RGBA'); b_ = tr_.get('base') or tr_
+                    out_[n_] = {'tips': tr_['tips'], 'per_frame': tr_.get('per_frame', 1), 'frame': b_['frame'], 'offset': b_['offset'], 'points': pts_.get(n_, {}), 'strip': png64(st_)}
+                return self.send(json.dumps(out_))
+            if self.path.startswith('/prop/'):          # the Prop points panel: /prop/<model>/... (propedit.py's page and files)
+                nm, _, rest = self.path[6:].partition('/'); rest = rest.split('?')[0]
+                if nm in props:
+                    if rest in ('', 'index.html'): return self.send(PE.page(f'/prop/{nm}/'), 'text/html; charset=utf-8')
+                    r_ = PE.get(rest, props[nm])
+                    if r_: return self.send(*r_)
+            if self.path == '/api/sequence': return self.send(json.dumps({'steps': sequence(d, s or {}, meta), 'walk_step': (meta.get('walk') or {}).get('step', 0), 'walk_fps': s.get('fps', 10) if s else 10}))
             self.send_response(404); self.end_headers()
         def do_POST(self):
             q = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}'); n = q.get('name')
+            if self.path == '/api/fx-save':          # the muzzle marked on each drawn frame -> out/fx-points.json, the effect moved there
+                pf_ = o / 'fx-points.json'; all_ = json.loads(pf_.read_text()) if pf_.exists() else {}; all_[n] = q.get('points', {})
+                if not all_[n]: all_.pop(n)
+                pf_.write_text(json.dumps(all_, indent=1)); apply_fx(d, n); return self.send(json.dumps({'saved': str(pf_) + export()}))
+            if self.path.startswith('/prop/') and self.path.endswith('/api/save'):
+                nm = self.path[6:].partition('/')[0]
+                if nm in props: return self.send(json.dumps({'saved': PE.save(props[nm], q)}))
             if self.path == '/api/plays':          # (the frames played; the export then made again by creature.py's next cut)
                 (o / 'plays.json').write_text(json.dumps(q.get('plays', {}), indent=1)); return self.send(json.dumps({'saved': str(o / 'plays.json') + export()}))
             if self.path == '/api/moves':

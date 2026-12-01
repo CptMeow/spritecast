@@ -17,7 +17,11 @@ Tripo 없이, 하나하나 3D 모델도 만들지 않고 SpriteCast의 3D 마네
 걷기, 어떤 Mixamo 동작이든(공격, 손 흔들기), 손에 든 검, 두 동작 사이의 자세, 휘두른 궤적 - 그리고 Godot, Phaser, Unity, Aseprite로 바로.<br>
 <b>가이드 한 세트로 외형은 몇 개든:</b> 레인걸이 레벨업하면 갑옷과 더 긴 검으로 바뀌고, 동작은 모두 그대로입니다.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어와 멈추고, 돌아서서 손을 흔드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체, 여성 마네킹 위에: 걷기, 멈춤, 세 프레임으로 줄인 Mixamo의 턴, 부위별로 만든 중간 동작(<code>"between"</code>), 팔만 움직이는 손 흔들기 - 비율은 <code>bodyedit.py</code>로 눈으로 맞췄어요. 턴과 동작 사이 이어짐의 일관성을 위해 한 장에 4프레임씩(<code>"per_sheet": 4</code>) 그렸어요. 기본값은 비용을 아끼는 8이에요.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어와 멈추며 돌아서서 엄지를 드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체, 여성 마네킹 위에: 걷다가 멈추며 이쪽으로 돌아서고 엄지 척 - <b>무료 CC0 동작</b>(Quaternius Universal Animation Library)을 <code>compose.py</code>로 하나로 이어 그렸어요. 옮기면서 자세를 펴고 발을 바닥에 맞췄어요. Mixamo 동작도 지금처럼 받아 쓸 수 있지만, 이제 웬만한 동작은 스킬만으로 돼서 작업이 빨라져요. 턴과 엄지 척은 4프레임씩(한 장씩, $0.12), 프레임은 <code>bodyedit.py</code>로 골랐어요.</i></p>
+
+<p align="center"><b><a href="https://quaternius.com">Quaternius</a>에게 감사를!</b> 무료로 공개한 Universal Animation Library 1·2편(CC0)이 이제 <code>skills/spritecast/motions</code>에 들어 있어요 - 걷기, 대기, 전투, 농사 등을 바로 쓸 수 있어요. 도움이 됐다면 <a href="https://www.patreon.com/quaternius">Patreon</a>에서 Quaternius를 후원해 주세요.</p>
+
+<p align="center"><img src="docs/rain-girl-fight.gif" alt="비옷 소녀가 자세를 잡고 베고, 뛰어오르며 연속 베기를 하고, 두 손으로 총을 쏘는 모습" width="72%"><br><i>무료 동작으로 싸우는 비옷 소녀: 준비 자세, Quaternius의 칼 공격과 연속 베기를 <code>compose.py</code>로 하나로 구워 매번 준비 자세로 돌아오게 했고, 동봉한 권총(<code>props/pistol.glb</code>, Tripo로 제작)을 두 손으로 쥐고 쏴요. 노란 베기 궤적과 총구 불꽃은 새 부드러운 이펙트이고, 총구 위치는 <code>bodyedit.py</code>에서 그려진 프레임에 직접 찍었어요.</i></p>
 
 <p align="center"><b>눈으로 확인하고, 다시 그리지 않고 고칩니다.</b> AI 그림의 특성상 동작 중간에 어색한 프레임이 하나쯤 섞일 수 있어요. <code>bodyedit.py</code>는 모든 동작을 이어서 재생하고, 프레임을 빼고 복사하고 순서를 바꾸고, 비율을 맞추고 남은 흰 부분을 지우면서 결과를 바로 보여줘요.<br>대부분은 고칠 게 없지만, 문제가 있을 때도 돈을 더 들여 다시 그리지 않고 품질을 눈으로 확인하며 고칠 수 있어요. 파이프라인에 머리 크기를 동작 사이에서 어느 정도 자동으로 맞추는 기능이 이미 있지만, 그래도 안 맞거나 다리나 몸통 비율이 앞 시트와 다르게 나오면 여기서 조정하면 돼요. 손이 많이 가는 일은 아니고, GPT Image 버전이 오르면 시트 사이 비율 일관성도 더 좋아질 거예요.<br><img src="docs/bodyedit.png" alt="bodyedit.py: 걷기의 프레임들, 옮기기·복사·빼기가 있는 재생 순서, 모든 동작을 이어서 재생하는 화면" width="80%"></p>
 
@@ -1042,4 +1046,4 @@ OpenAI는 키로 이미지 모델을 쓰기 전에 조직 인증(platform.openai
   [엔진에 넣는 법](#엔진에-넣는-법) 참고.
 
 ## 라이선스
-MIT - 코드와 예시(그림, 스트립, 비옷 소녀의 리그 모델까지) 모두요. 동봉한 three.js(`skills/spritecast/scripts/vendor/three`)도 MIT이고 © three.js authors예요. `skills/spritecast/effects/pvfx`의 이펙트는 Pixel VFX Studio의 PVFX Foundry이고 CC0 1.0이에요(같은 곳의 LICENSE.txt).
+MIT - 코드와 예시(그림, 스트립, 비옷 소녀의 리그 모델까지) 모두요. 동봉한 three.js(`skills/spritecast/scripts/vendor/three`)도 MIT이고 © three.js authors예요. `skills/spritecast/effects/pvfx`의 이펙트는 Pixel VFX Studio의 PVFX Foundry이고 CC0 1.0이에요(같은 곳의 LICENSE.txt). `skills/spritecast/motions`의 동작은 CC0 1.0이에요: Quaternius의 Universal Animation Library 1·2편(Standard), Tomás Laulhé의 RobotExpressive(three.js용 변환: Don McCurdy) - 라이선스와 설명 파일이 같은 폴더에 있어요. `skills/spritecast/effects/smooth`의 부드러운 이펙트 그림은 Kenney의 Particle Pack(kenney.nl)이고 CC0 1.0이에요(같은 곳의 License-Kenney.txt). 베기 띠 그림은 여기서 만들었어요. `skills/spritecast/props`의 권총은 Tripo로 글에서 만들었고 나머지와 같이 MIT예요.

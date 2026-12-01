@@ -206,6 +206,83 @@ stick 0.9 % of the height into the leg in its fourth frame: turned 6°, 0.9 % cl
   a grander knight - are one set of guides drawn three times. Measured: the rain girl's downward cut (on the child, then the girl) and the guard's (on the man), 8 frames each, the same character and weapon in
 every frame; overlap 0.53-0.69 (the guard's wide cloak 0.28-0.52).
 
+## Moves from elsewhere, and moves made of moves (`compose.py`)
+*(the user: "Mixamo moves can still be fetched, but most things now take the skill alone - the work goes faster")* A Mixamo FBX still works as
+before. But most moves no longer need a download from a site with no API: free libraries are read as they are, joined into a new move on the
+mannequin, and set right as they are carried - all free, all in the skill.
+
+**Where moves come from** - `addclip.py` reads each one's bone names as Mixamo's by itself. The free ones are in `motions/` (its README lists every clip):
+
+| source | what | licence | how it is read |
+|---|---|---|---|
+| **Quaternius Universal Animation Library 1 and 2** (Standard) - **bundled: `motions/quaternius/`** (the full packs on itch.io; support Quaternius on Patreon) | 43 + 43 clips on one humanoid rig: walk, formal walk, jog, sprint, crouch, idles (talking, phone, arms folded, no), jump, roll, sit, sword combos, block, shield, punches, pistol, spell, throw, climb, slide, farming, chopping, carrying, zombie walk, hit, death, nod (`Yes`: a thumbs-up). No wave | **CC0** - fit for a public example | `motions/quaternius/UAL1_Standard.glb#Walk_Formal_Loop`: Unreal's names (pelvis, spine_01, upperarm_l ...); `*_RM.glb` the same clips with their root motion |
+| **RobotExpressive** (by Tomás Laulhé, three.js's examples) - **bundled: `motions/robotexpressive/`** | Wave, ThumbsUp, Yes, No, Dance, Walking, Running, Sitting ... | **CC0** | `motions/robotexpressive/RobotExpressive.glb#Wave`: Blender's ".L"/".R" names. A robot's legs (its feet move apart from them): take the ARMS only, on a person's standing body (`compose.py` `"arms"`) |
+| **Mixamo** | the most moves, motion capture | free to use - **never in a public repository**, nor a rig carrying it | its FBX, as before |
+| **BONES-SEED** (Hugging Face `bones-studio/seed`, 288 h of capture, 114 GB) | everything people do, each clip described in words | only for academics or a company under $1M a year; the files never shared (no public repository); "Motion Data by Bones Studio" in the credits | SOMA BVH (`--bvh_standard_tpose`): read as it is |
+| **Kimodo** (NVIDIA: a move from words, run on your GPU; needs Meta's Llama 3 8B Instruct approved on Hugging Face) | anything said in words | NVIDIA Open Model licence | SOMA BVH. It works; the user found its moves unnatural - not recommended |
+
+**The fixes laid on as a move is carried** (an action's keys, or `addclip.py --upright A,B --stance K --ground`):
+- `"upright": [6, 10]` - the spine 6° and the neck and head 10° straighter. Quaternius's rig stoops (the torso 8-12° before the hips, the head
+  17-20° more, walking or standing): the walk's lean 8.7° -> 4.6°. Likely of use for other moves too.
+- `"ground": true` - the body kept on the ground by its posed skin's lowest point, smoothed over ~4 frames. Carried by direction, a planted
+  foot rose 2-5 % of the height through each step (she climbed); pinned every frame instead, the body snapped up 2.4 % as each foot came down
+  (she stamped). Likely of use for other moves too.
+- `"support": "left"` - the other hand on the held thing (two-handed): see "A thing of its own in the hand".
+- `"stance": 1.5` - the feet 1.5 hip-widths apart. Quaternius's idles stand 3.1 apart, legs spread on the woman mannequin - **that move's own,
+  not for every move** (the user).
+
+**`compose.py`: a new move from others** - `python compose.py SPEC.json PLAN.json NAME [--preview out.mp4]` carries every clip of the plan
+onto the set's mannequin (with its fixes), plays them one after another with 0.25 s blended between, carries the body forward by each clip's
+own root motion (`"travel"`: the clip with it - the feet do not slide), turns it as asked (`"turn"`: degrees toward the viewer, `[a, b]` eased -
+a walk that turns as it stops: no turn clip needed), lays another clip on the arms alone (`"arms"`, `"arms_frames"`: a stretch of it looped),
+keeps it on the ground, and bakes it all as ONE clip (the README's greeting: `motions/greet-thumbsup.json`) on the mannequin (`<set>/mannequin/compose/NAME.glb`). It prints each step's times: the
+actions are cut from it by `"t0"` and `"t1"` (`"glb": "<it>#NAME"`), so they join. The plan's format is in compose.py's opening lines.
+- In the side view turned toward the viewer (the person's: 45°), `"turn": 45` faces the viewer - a 90° turn went past it.
+- A clip baked on the very mannequin it is drawn on is copied as it is by addclip.py, not carried again: carried twice, a thumb's twist and
+  the finger tips were lost again (the thumbs-up's hand changed).
+- Draw few frames *(the user: "many did not help before")*: the woman's turn in 4, her thumbs-up in 4 (rising, thumb up, held, lowering -
+  `"t0"`/`"t1"` set where the hand is up: spread evenly over the whole clip, 1 of 4 had the thumb up), one sheet each, $0.12 together; the
+  frames then picked and held in `bodyedit.py` (the turn 1-2-4, the thumbs-up 1,1,2,2,2,3,4,4).
+- `bodyedit.py` plays the moves as the spec lists them in `"sequence": ["walk", "qturn", "qthumbs"]` - moves drawn apart, not one from another.
+
+## A thing of its own in the hand, and effects for drawn sprites
+**A held 3D model** *(the user: "make a pistol with Tripo, keep it as an asset, and have her hold it")* - an action's `"hold": {"kind": "pistol",
+"model": "pistol.glb"}` puts that model in the hand in place of the shapes: `props/pistol.glb` comes with the skill (made by Tripo from words, a
+generic handgun, 20 credits), any GLB beside the spec or in `props/` does too. It is scaled to its real length (a pistol 19 cm), turned into the
+hand's frame (`"forward"`, where it points - Tripo's `+z`; `"down"`, toward its grip's end - `-y`), its grip found and put in the palm.
+`<model>.json` beside it holds its own points: `"muzzle"` (where the bullet leaves it), `"forward"`, `"down"`.
+- **Its muzzle by hand** - `propedit.py [props/pistol.glb]` (or the **Prop points** button in `bodyedit.py`, for a set whose moves hold a model):
+  the model from the side, click where the bullet leaves it, the arrow keys nudge it, a shot's flash shown there; Save writes `<model>.json`.
+- `"support": "left"` (an action's key, addclip.py `--support left`): both hands on it - the other arm bent by two-bone IK so its hand is against
+  the holding hand, turned as it is (a pistol held two-handed "as in prayer", the user).
+- `"hold_words"`: words of the action's own for the drawing - `"no umbrella anywhere: the handgun is the only thing she holds"` took away the
+  umbrella the design carries, drawn at her waist beside the gun.
+- Quaternius's `Pistol_Shoot` held its wrist bent up: `"hold": {"grip": [0, 0, -40]}` laid the barrel along the forearm.
+
+**Effects for drawn (not pixel) sprites** - `"trail"` in an action, rendered from the held thing's own path, cut into `out/<name>-trail.png`
+and laid over the body at its offset (charpipe.py, creature.py `cut`). Two styles for them (effects.json), their pictures in `effects/smooth/`
+(Kenney's Particle Pack, CC0 - white on black, made into white with their brightness as their opacity; the slash bands made here):
+- **`"muzzle"`** - a gun's shot: `"trail": {"style": "muzzle", "at": [0.13, 0.405]}` - a flash at the muzzle turned along the barrel, a glint,
+  smoke and sparks let go at the shot. `"at"`: the seconds of the clip it fires; each shown on the frame NEAREST its moment (the frames fall at
+  t0 + (t1 - t0) i / (n - 1): a 0.03 s flash between two of them was never seen).
+- **`"slash"`** - a cut: a picture laid along the band between the blade's tip and its middle (`"band": "image"`, `"band_image"`), tinted
+  `"color2"` (its tail) to `"color"` (now); `"width_band"` (0.75; 1.0 the whole blade), `"span"` (how far back, in frames), `"alpha"`.
+  Rain Girl's: `{"style": "slash", "color": "#fff3a0", "color2": "#ff9800", "width_band": 1.0, "span": 2.2, "band_image": "smooth/slashband-bold.png"}`.
+  The style keeps the whole recent arc (`"one_stroke": false`): cut at each turn, as the swing styles are, a Quaternius combo's band was gone
+  in 7 of 8 frames.
+- Blended normally on the clear effect layer (added, they left no opacity there - the game lays the layer over the sprite anyway).
+- **The muzzle on the DRAWN frames** *(the user: "the drawn gun is not quite where the 3D one is - mark it on the generated pictures")* -
+  `bodyedit.py`'s **Muzzle** mode, for a move with an effect: the 3D muzzle shown on each drawn frame (`"tips"` in the trail, recorded at render),
+  click where the drawn gun's muzzle is (the arrow keys nudge it 0.5 px, Shift 5), Save: `out/fx-points.json`, and each effect cell moved by that
+  much in the game's strip (the effect as cut kept as `<name>-trail-cut.png`); a new `cut` lays it on again. When the strips are cut at another
+  size, the points move with it (their distance from the 3D muzzle scaled).
+
+**A fight that joins** *(the user: "the cuts should flow and end - back to a standing or ready pose between them")* - one move baked by
+`compose.py` from a ready stance, the attacks and the stance again (`motions/sword-fight.json`: Sword_Idle -> Sword_Attack -> Sword_Idle -> A ->
+B -> C -> Sword_Idle), and the actions cut from it: `ready` (the stance, 4 frames, looped), each attack WITH its return to the stance (the slash
+8 frames, the combo 10). Drawn so, the moves meet where the stance is. In `compose.py`: `"blend"` (0.2 between the stance and an attack, 0.05
+between cuts that start where the one before ends), a step's `"ground": false` for a leap (and the action `"air": true`).
+
 ## Seen from above (`"view": "above"`)
 For an isometric or top-down game: the mannequin's walk rendered by a game camera 30° above (`"pitch"`), in all eight facings
 (free, ~5 minutes; not rendered again while `mannequin.json` and the rig are the same), and each facing drawn on its own guide -

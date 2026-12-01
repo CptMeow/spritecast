@@ -258,6 +258,12 @@ window.setTrail = async (cfg) => {
     if (FX.pixel) { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; }
     fxTex[key] = Array.from({ length: p.cells }, (_, i) => { const c = t.clone(); c.repeat.set(1 / p.cells, 1); c.offset.set(i / p.cells, 0); c.needsUpdate = true; return c; });
   }
+  for (const F of [FX.flash, FX.glow].filter((x) => x && x.data)) {          // (a muzzle's flash and its glint: strips of cells, shown at the far end)
+    const key = F.image + ':' + F.cells; F.key = key; if (fxTex[key]) continue;
+    const t = await new THREE.TextureLoader().loadAsync(F.data); t.colorSpace = THREE.SRGBColorSpace;
+    fxTex[key] = Array.from({ length: F.cells }, (_, i) => { const c = t.clone(); c.repeat.set(1 / F.cells, 1); c.offset.set(i / F.cells, 0); c.needsUpdate = true; return c; });
+  }
+  if (FX.band_data && !FX.bandTex) { FX.bandTex = await new THREE.TextureLoader().loadAsync(FX.band_data); FX.bandTex.colorSpace = THREE.SRGBColorSpace; }
   return true;
 };
 const lcg = (seed) => { let x = seed >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
@@ -296,6 +302,15 @@ function fxPieces(path, o) {          // every piece of the whole action, born w
   const out = [];
   (o.pieces || []).forEach((P, li) => {
     const r = lcg(7919 * (li + 1)); let owed = 0;
+    if (P.at === 'shot') return;          // (a style's piece for a shot, with no shot said: none)
+    if (Array.isArray(P.at)) {          // AT MOMENTS ("at": seconds of the clip - a shot): "count" of them from the far end, along the way it points ("out") and up ("rise")
+      for (const ta of P.at) { const k = Math.max(0, Math.min(path.T.length - 1, Math.round((ta - path.T[0]) / path.dt))), dir = path.tip[k].clone().sub(path.low[k]).normalize();
+        for (let c = 0; c < (P.count ?? 3); c++) { const rand = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
+          const v = dir.clone().multiplyScalar(pick(P.out ?? 0.3, r)).add(rand.multiplyScalar(pick(P.jitter ?? 0.1, r))); v.y += pick(P.rise ?? 0, r);
+          out.push({ P, born: ta + pick(P.delay ?? 0, r), at: path.tip[k].clone().addScaledVector(dir, pick(P.ahead ?? 0, r)), v, life: pick(P.life ?? [0.3, 0.6], r), size: pick(P.size ?? [0.03, 0.05], r),
+                     cell: Math.floor(r() * P.cells), rot: r() * Math.PI * 2, spin: (r() - 0.5) * 2 * (P.spin ?? 0), phase: r() * 6.283, tilt: 0, splash: false, sp: [r(), r(), r()] }); } }
+      return;
+    }
     for (let k = 1; k < path.T.length; k++) {
       const seg = path.tip[k].clone().sub(path.tip[k - 1]), segLow = path.low[k].clone().sub(path.low[k - 1]), d = seg.length(), speed = d / path.dt;
       if (speed < (P.min_speed ?? 1.2)) continue;
@@ -335,7 +350,7 @@ function fxBand(path, t, dtFrame, o, grp) {
     const v = seg[j - 1], w = seg[j];
     if (v.length() < fast * 0.3 || v.clone().normalize().dot(w.clone().normalize()) < 0.6) { cut = j; break; }
   }
-  if (cut) { tip = tip.slice(cut); low = low.slice(cut); }
+  if (cut && o.one_stroke !== false) { tip = tip.slice(cut); low = low.slice(cut); }          // ("one_stroke": false - the whole recent arc, turns and all: a combo's cuts turn often, and cut at each turn its band was gone)
   const N = tip.length - 1; if (N < 3) return;
   let len = 0; for (let j = 1; j <= N; j++) len += tip[j].distanceTo(tip[j - 1]);
   if (len < (o.min || 0.25)) return;
@@ -354,6 +369,16 @@ function fxBand(path, t, dtFrame, o, grp) {
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); m.frustumCulled = false; grp.add(m);
   };
   const along = (s) => tip.map((p, j) => p.clone().lerp(low[j], s));          // a row of points a share `s` of the way from the far end down the band
+  if (style === 'image' && o.bandTex) {          // A PICTURE LAID ALONG THE BAND ("band_image": a slash's streak): its length along the path, its height across,
+    // tinted from "color2" (oldest) to "color" (newest), fading in toward now; the outer edge the far end's path - an anime cut's crescent
+    const outer = along(-0.02), inner = along(o.width_band ?? 0.45), pos = [], col = [], uv = [], idx = [], c1 = C(o.color || '#ffffff'), c0 = C(o.color2 || '#9fd8ff');
+    for (let j = 0; j <= N; j++) { const f = j / N, c = mix(c0, c1, f), al = peak * Math.pow(f, 1.1);
+      pos.push(outer[j].x, outer[j].y, outer[j].z, inner[j].x, inner[j].y, inner[j].z); col.push(c.r, c.g, c.b, al, c.r, c.g, c.b, al); uv.push(f, 1, f, 0);
+      if (j) { const k = 2 * j; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: o.bandTex, vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    m.frustumCulled = false; grp.add(m); return;
+  }
   if (style === 'wind') {
     for (const s0 of [0.02, 0.3, 0.58, 0.86]) {
       const w = 0.035 + r() * 0.03, cut0 = r() * 0.3, c = mix(C(o.color || '#ffffff'), C(o.color2 || '#cfeeff'), r());
@@ -377,6 +402,18 @@ function fxBand(path, t, dtFrame, o, grp) {
 function fxDraw(path, parts, t, dtFrame, o) {          // the effect at time t â†’ a Group, or null when there is nothing of it then
   const grp = new THREE.Group(), mass = new THREE.Group(); fxBand(path, t, dtFrame, o, grp);
   const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), gy = groundAt(path, t);
+  // A FLASH AT THE FAR END ("flash": a gun's muzzle - its picture points up from the middle of its bottom edge, turned along the barrel as the
+  // camera sees it; "at": the seconds of the clip it fires, "life": how long it shows), with a "glow" (a glint) on the muzzle itself
+  for (const F of [o.flash, o.glow].filter((x) => x && x.key)) for (const [n_, ta] of (F.at || o.flash.at || []).entries()) {
+    // (shown on the frame NEAREST its moment - the frames fall where they fall, 0.183 s apart for 4 over 0.55 s: a 0.03 s flash between two of
+    //  them was never seen)
+    const a = t - ta; if (a < -dtFrame / 2 - 1e-6 || a >= dtFrame / 2 - 1e-6) continue;
+    const k = Math.max(0, Math.min(path.T.length - 1, Math.round((ta - path.T[0]) / path.dt))), dir = path.tip[k].clone().sub(path.low[k]).normalize();
+    const u = Math.min(1, Math.max(0, a + dtFrame / 2) / Math.max(1e-6, dtFrame) * 0.6), size = (F.size ?? 0.12) * (1 + (F.grow ?? 0.3) * u), ang = Math.atan2(dir.dot(upv), dir.dot(right));
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex[F.key][(n_ + Math.floor(u * 2)) % F.cells], color: new THREE.Color(F.color || '#ffd27a'), transparent: true,
+      opacity: (F.alpha ?? 1) * (1 - Math.pow(u, 2)), rotation: ang - Math.PI / 2, depthWrite: false, toneMapped: false }));          // (blended normally: added onto the clear layer, it left no opacity - the layer is laid over the sprite anyway)
+    m.position.copy(path.tip[k]).addScaledVector(dir, size * (F.ahead ?? 0.42)); m.scale.set(size, size, 1); m.frustumCulled = false; grp.add(m);
+  }
   for (const q of parts) {
     const a = t - q.born; if (a < 0 || a > q.life) continue;
     const P = q.P, dr = P.drag ?? 0, g = P.gravity ?? 0, e = dr > 0 ? (1 - Math.exp(-dr * a)) / dr : a;
@@ -409,7 +446,7 @@ function fxDraw(path, parts, t, dtFrame, o) {          // the effect at time t â
     }
     if (P.turn === 'path') { const vel = q.v.clone().multiplyScalar(dr > 0 ? Math.exp(-dr * a) : 1); vel.y += g * a; rot = Math.atan2(vel.dot(upv), vel.dot(right)) - Math.PI / 2; }
     else if (P.turn === 'up') rot = q.tilt;
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex[P.key][q.cell], transparent: true, opacity: alpha * (P.alpha ?? 1), rotation: rot, depthWrite: false, toneMapped: false }));
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex[P.key][q.cell], color: new THREE.Color(P.color || '#ffffff'), transparent: true, opacity: alpha * (P.alpha ?? 1), rotation: rot, depthWrite: false, toneMapped: false }));
     m.position.copy(p); m.scale.set(size, size, 1); m.frustumCulled = false; grp.add(m);
   }
   if (mass.children.length) grp.userData.mass = mass;
@@ -485,7 +522,7 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
       mixer.stopAllAction(); act.play(); }
   }
   const baseRoots = base && !opt.base.bones ? (opt.base.only || []).map((k) => bones[k]).filter((b) => b && !(opt.base.only || []).some((x) => x !== Object.keys(bones).find((k) => bones[k] === b) && Object.keys(bones).find((k) => bones[k] === b.parent)?.startsWith(x))) : [];
-  window.trailShots = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
+  window.trailShots = []; window.trailTips = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
   // THE MIXER WRITES A BONE ONLY WHEN ITS VALUE CHANGED since it last wrote it (three's PropertyMixer). What is done to the pose after
   // it - the shoulders raised, the head lifted, the fingers curled - is then never undone where a bone holds still: a swing with a
   // trail is posed 200 times to trace its path first, and an arm the clip keeps still was raised 200 times over - frame one showed it
@@ -546,6 +583,9 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
         // water already down at the feet while the umbrella was still up). Kept inside the clip at its two ends
         const te = Math.min(t1, Math.max(t0, t + (t1 - t0) / n * (j - (m - 1) / 2) / m));
         const ribbon = fx ? fxDraw(fx, parts, te, (t1 - t0) / n, FX) : null;
+        // (where the far end - a gun's muzzle - is on this picture, its px: the user moves the effect from there to where the DRAWN gun has it, bodyedit.py)
+        if (fx) { const kk = Math.max(0, Math.min(fx.T.length - 1, Math.round((te - fx.T[0]) / fx.dt))), v = fx.tip[kk].clone().project(cam), cw = renderer.domElement.width, ch = renderer.domElement.height;
+          window.trailTips.push([+((v.x + 1) / 2 * cw).toFixed(1), +((1 - v.y) / 2 * ch).toFixed(1), cw, ch]); } else window.trailTips.push(null);
         if (!ribbon) { window.trailShots.push(null); window.trailEdges.push(false); continue; }
         renderer.clear(); renderer.autoClear = false;
         if (ribbon.userData.mass) massPass(ribbon.userData.mass, FX.mass);
@@ -779,6 +819,37 @@ function curlFingers() {
 function openFingers() {
   for (const s of ['Left', 'Right']) for (const f of [...FINGERS, 'Thumb']) for (const k of [1, 2, 3]) { const b = bones[`${s}Hand${f}${k}`]; if (b && b.userData.restQ) b.quaternion.copy(b.userData.restQ); }
 }
+// A HELD THING FROM A 3D MODEL (the user: "make the pistol with Tripo, keep it as an asset, and have her hold it") - "model": a GLB under
+// props/ (props/pistol.glb, made by Tripo from words) loaded by window.loadProp before setHold; built in place of the shapes, at the same
+// real size and in the same frame: +y the way it points (the barrel), +x from it down to the grip's end, the grip's middle at the origin.
+// The model's own axes: "forward" (where its barrel points, "+z" by default - Tripo's) and "down" (toward the grip's end, "-y").
+const PROPS = {};
+window.loadProp = async (url) => { if (!PROPS[url]) PROPS[url] = (await new GLTFLoader().loadAsync(url)).scene; return true; };
+const axisOf = (s) => { const v = new THREE.Vector3(); v[s[1]] = s[0] === '-' ? -1 : 1; return v; };
+function propHeld(o, lenDefault) {
+  const src = PROPS[o.model].clone(true); src.updateMatrixWorld(true);
+  const F = axisOf(o.forward || '+z'), D = axisOf(o.down || '-y'), X = new THREE.Vector3().crossVectors(D, F);          // the model's frame
+  const pts = []; src.traverse((m) => { if (m.isMesh) { const p = m.geometry.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += Math.max(1, Math.floor(p.count / 4000))) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); pts.push(v.clone()); } } });
+  const f = pts.map((p) => p.dot(F)), dn = pts.map((p) => p.dot(D)), fl = Math.min(...f), fh = Math.max(...f), dl = Math.min(...dn), dh = Math.max(...dn);
+  // the grip: the back of the thing (the rear 45 % along it) and its lower part (below 35 % of its height from the top)
+  const gi = pts.map((_, i) => i).filter((i) => f[i] < fl + 0.45 * (fh - fl) && dn[i] > dl + 0.35 * (dh - dl));
+  const gc = gi.reduce((a, i) => a.add(pts[i]), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, gi.length));
+  const gx = gi.map((i) => pts[i].dot(X)), gd = gi.map((i) => dn[i]);
+  const L = (o.length || lenDefault) / (o.size || 1.7), k = L / (fh - fl);            // its length along where it points, in figure heights
+  // model frame -> hand frame: F -> +y, D -> +x, X = D x F -> +x x +y = +z
+  // (D to -x: the hand's +x runs from the grip's end up to the slide - D to +x, the pistol lay upside down in the fist, its grip up)
+  const M = new THREE.Matrix4().makeBasis(D.clone().negate(), F, X.clone().negate()).invert(); const q = new THREE.Quaternion().setFromRotationMatrix(M);
+  const inner = new THREE.Group(); inner.add(src); src.position.copy(gc).multiplyScalar(-1);
+  const g = new THREE.Group(); inner.quaternion.copy(q); inner.scale.setScalar(k); g.add(inner);
+  g.userData.grip = { at: [0, 0, 0], r: k * (Math.max(...gx) - Math.min(...gx)) / 2, hl: k * (Math.max(...gd) - Math.min(...gd)) / 2 };
+  if (o.muzzle) {          // ITS MUZZLE ("muzzle": the point marked on its model - props/pistol.json): where a shot's flash comes from, and the barrel's line
+    // behind it, so the flash and the smoke go along the barrel (from the grip to the muzzle, they leaned down with the grip's slant)
+    const toG = (p) => p.clone().sub(gc).multiplyScalar(k).applyQuaternion(q), mz = new THREE.Vector3(...o.muzzle);
+    g.userData.reach = { tip: toG(mz).toArray(), base: toG(mz.clone().addScaledVector(F, -(fh - fl))).toArray() };
+  }
+  return g;
+}
 const HOLDS = {
   umbrella: (o) => {                              // a closed umbrella: a J handle, the shaft, the furled canopy, a tip
     // ("shaft", "tip": their colours. Silver by default - but a pale shaft is lost on the white guide a sheet is drawn from, and a canopy the
@@ -807,6 +878,7 @@ const HOLDS = {
     return g;
   },
   pistol: (o) => {                                // a handgun: the slide and barrel along +y (the way the fingers point), the grip back from it along +x
+    if (o.model && PROPS[o.model]) return propHeld(o, 0.19);          // (its 3D model: props/pistol.glb)
     const g = new THREE.Group(), q = new THREE.Group(), L = (o.length || 0.18) / (o.size || 1.7), col = new THREE.Color(o.color || '#2b2d33'), dark = new THREE.Color(o.handle || '#4a3526');
     const mat = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: rampTex() });
     const slide = new THREE.Mesh(new THREE.BoxGeometry(L * 0.2, L, L * 0.16), mat(col)); slide.position.set(-L * 0.1, L * 0.3, 0); q.add(slide);

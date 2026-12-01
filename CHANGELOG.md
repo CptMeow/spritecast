@@ -3,6 +3,50 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.35.0 — 2026-12-01 — moves without a download: free libraries, joined, set right
+
+*(the user: "Mixamo moves can still be fetched, but most things now take the skill alone - the work goes faster")*
+- **`addclip.py` reads moves from elsewhere**, their bone names as Mixamo's: Quaternius's Universal Animation Library 1 and 2 (CC0, Unreal's
+  names - pelvis, upperarm_l ...), three.js's RobotExpressive (CC0, Blender's ".L"/".R"), and SOMA BVH (BONES-SEED, Kimodo; three's
+  BVHLoader added to vendor/).
+- **Free moves bundled** *(the user: "put the originals in, and credit them in the README")*: `skills/spritecast/motions/` - Quaternius's
+  Universal Animation Library 1 and 2 (Standard; in place and with root motion, 31 MB) and RobotExpressive, all CC0, their licences beside them,
+  every clip listed in its README; a shoutout to Quaternius under the README's GIF and in the License. `motions/greet-thumbsup.json`: the
+  README's greeting as a plan.
+- **`compose.py`: a new move made of others**, baked onto the set's mannequin as one clip - clips one after another, blended, the body carried
+  by each clip's own root motion, turned as asked (a walk that turns toward us as it stops), another clip on the arms alone, kept on the ground;
+  the actions are cut from it by "t0"/"t1". A preview video of the mannequin.
+- **Fixes as a move is carried** (an action's keys): `"upright"` (the spine and the head straighter - Quaternius's rig stoops: the walk's lean
+  8.7° -> 4.6°), `"ground"` (kept on the ground, smoothed - a planted foot rose 2-5 % through each step; pinned every frame, she stamped),
+  `"stance"` (the feet brought in - one move's own, not for every move). A changed fix carries the move again.
+- Fixed in `addclip.py`, for a GLB's or a BVH's clip (a Mixamo FBX comes out as before - checked, to the last number): the body's up taken as
+  the world's, not hips-to-head of the first frame (the walk leaned 10° back: the knees came up as on a hill); the hips' height counted from
+  the other rig's rest, not its first frame (a roll that starts crouched rolled up in the air); the head turned from the nearest carried bone
+  (SOMA's second neck bone: its turn was laid on twice); a clip baked on the same rig copied as it is (carried twice, the thumbs-up's hand
+  changed). The note "keep it out of a public repository" only for a Mixamo FBX.
+- **A pistol of its own** *(the user: "make the pistol with Tripo and keep it as an asset")*: `props/pistol.glb` (Tripo from words, a generic
+  handgun) held by an action's `"hold": {"kind": "pistol", "model": "pistol.glb"}` - the renderer holds a 3D model now (scaled to its real length,
+  turned into the hand, its grip found); its muzzle in `props/pistol.json`, set by hand in `propedit.py` (also the Prop points button in
+  bodyedit.py). The mannequin route holds it too (only a sword before), with words for the drawing; `"hold_words"` adds an action's own.
+- **Both hands on it**: `"support": "left"` (addclip.py `--support`) bends the other arm by two-bone IK to the holding hand.
+- **Effects for drawn sprites** *(the user: "pixel effects there are, smooth ones not")*: `"trail": "muzzle"` (a flash at the muzzle along the
+  barrel, a glint, smoke and sparks, "at" the seconds it fires) and `"trail": "slash"` (a picture laid along the blade's path, tinted); pictures
+  in `effects/smooth/` from Kenney's Particle Pack (CC0; white on black made into opacity) and slash bands made here. A flash shows on the frame
+  nearest its moment; effects are blended normally on their layer; the slash band keeps the whole recent arc (`"one_stroke": false`).
+- **The muzzle on the drawn frames** *(the user: "the drawn gun is not where the 3D one is - let me mark it on the generated pictures")*:
+  bodyedit.py's Muzzle mode - the 3D muzzle shown on each drawn frame, clicked where the drawn one is, the effect moved there in the game's strip
+  (`out/fx-points.json`; a new cut lays it on again).
+- **A fight that joins** *(the user: "back to a ready pose between the cuts")*: `motions/sword-fight.json` - a ready stance, the slash and the
+  combo baked as one by `compose.py`, each attack drawn with its return to the stance.
+- Fixed in `compose.py`: a combo's cuts blended 0.25 s (half of a 0.43 s cut) came out with crossed, twisted arms - `"blend"` now (0.05 for
+  cuts that start where the one before ends), each bone blended by hand from the last pose (three's crossFadeTo let the rest pose in); a
+  step's `"ground": false` for a leap. Fixed in `addclip.py`: a GLB clip's turns counted from its rig's rest, not its first frame (cuts that start
+  turned came out turned); every carried clip ended on its first pose (sampled on repeat, its last sample wrapped round) - played once now.
+- `bodyedit.py` opens a set with no walk (only its attacks drawn).
+- `bodyedit.py` plays the moves in the spec's `"sequence"` order - moves drawn apart, not one from another.
+- README: the anime woman's GIF drawn on these CC0 moves - walk, a turn toward us as she stops, a thumbs-up (4 frames each, $0.12) - over the
+  meadow with the trees white (white left in her hair does not show).
+
 ## 0.34.8 — 2026-11-30 — the body as drawn
 
 - `cut` no longer lengthens a still-legged move joint to joint to the move before it (shoulders to waist, waist to ground) *(the user, after

@@ -17,7 +17,11 @@ Tripo なしで、1体ずつの3Dモデルも作らず、SpriteCast の3Dマネ�
 歩き、どんな Mixamo モーションでも(攻撃、手を振る)、手に持つ剣、二つの動きのあいだのポーズ、振った軌跡 - そして Godot、Phaser、Unity、Aseprite へそのまま。<br>
 <b>ガイド一式で、見た目はいくつでも:</b>レインガールはレベルアップで鎧と長い剣に変わり、動きはすべてそのままです。</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="水色のワンピースを着たアニメ風の若い女性が歩いてきて止まり、こちらを向いて手を振る - 女性マネキンの上に描いたもの" width="72%"><br><i>ワンピースの女性、今のアニメの絵柄で、女性マネキンの上に: 歩き、止まり、3フレームにしたMixamoのターン、部位ごとに作った間のポーズ(<code>"between"</code>)、腕だけが動く手振り - 体のバランスは <code>bodyedit.py</code> で目で合わせたもの。 ターンと動きのつなぎ目をそろえるため、1枚に4フレームずつ(<code>"per_sheet": 4</code>)描いています。既定値は費用を抑える8です。</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="水色のワンピースを着たアニメ風の若い女性が歩いてきて、止まりながらこちらを向き、親指を立てる - 女性マネキンの上に描いたもの" width="72%"><br><i>ワンピースの女性、今のアニメの絵柄で、女性マネキンの上に: 歩いて、止まりながらこちらを向き、親指を立てる - <b>無料の CC0 の動き</b>(Quaternius の Universal Animation Library)を <code>compose.py</code> で一つにつなげて描きました。移すときに姿勢を伸ばし、足を地面に合わせています。Mixamo の動きも今までどおり使えますが、たいていの動きはスキルだけでできるので、作業が速くなります。ターンと親指は4フレームずつ(1枚ずつ、$0.12)、フレームは <code>bodyedit.py</code> で選びました。</i></p>
+
+<p align="center"><b><a href="https://quaternius.com">Quaternius</a> に感謝!</b> 無料で公開されている Universal Animation Library 1・2(CC0)が <code>skills/spritecast/motions</code> に同梱されました - 歩き、待機、戦闘、農作業などをすぐに使えます。役に立ったら <a href="https://www.patreon.com/quaternius">Patreon</a> で Quaternius を応援してください。</p>
+
+<p align="center"><img src="docs/rain-girl-fight.gif" alt="レインガールが構え、斬り、跳び上がって連続斬りし、両手で拳銃を撃つ様子" width="72%"><br><i>無料モーションで戦うレインガール: 構え、Quaternius の剣攻撃と連続斬りを <code>compose.py</code> でひとつに焼き、毎回構えに戻るようにしました。同梱の拳銃(<code>props/pistol.glb</code>、Tripo で作成)を両手で持って撃ちます。黄色い斬撃の軌跡とマズルフラッシュは新しいなめらかなエフェクトで、銃口の位置は <code>bodyedit.py</code> で描かれたフレームに直接打ちました。</i></p>
 
 <p align="center"><b>目で確かめ、描き直さずに直す。</b> AIの絵の性質上、動きの途中にぎこちないフレームが1枚まじることがあります。<code>bodyedit.py</code> はすべての動きをつなげて再生し、フレームを外す・複製する・順番を変える、体のバランスを合わせる、残った白を消す、をしながら結果をすぐ見せます。<br>たいていは直すところはありませんが、あっても描き直しにお金をかけず、品質を目で確かめながら直せます。 パイプラインには動きの間で頭の大きさをある程度自動でそろえる機能がすでにありますが、それでも合わない時や、脚や胴の長さが前のシートと違って出た時も、ここで調整できます。手間はそれほどかからず、GPT Image のバージョンが上がればシート間のバランスもそろいやすくなるでしょう。<br><img src="docs/bodyedit.png" alt="bodyedit.py: 歩きのフレーム、移動・複製・外すができる再生の順番、すべての動きをつなげた再生" width="80%"></p>
 
@@ -1056,4 +1060,4 @@ Organization)。最初の描画の前に一度済ませてください。
   [エンジンに組み込む](#エンジンに組み込む) を参照してください。
 
 ## ライセンス
-MIT。コードと例 (画像、ストリップ、雨の少女のリグ付きモデルも含む) が対象です。three.js (`skills/spritecast/scripts/vendor/three` に同梱) は MIT、© three.js authors。 `skills/spritecast/effects/pvfx` のエフェクトは Pixel VFX Studio の PVFX Foundry で、CC0 1.0 です (同じ場所の LICENSE.txt)。
+MIT。コードと例 (画像、ストリップ、雨の少女のリグ付きモデルも含む) が対象です。three.js (`skills/spritecast/scripts/vendor/three` に同梱) は MIT、© three.js authors。 `skills/spritecast/effects/pvfx` のエフェクトは Pixel VFX Studio の PVFX Foundry で、CC0 1.0 です (同じ場所の LICENSE.txt)。 `skills/spritecast/motions` の動きは CC0 1.0 です: Quaternius による Universal Animation Library 1・2(Standard)、Tomás Laulhé による RobotExpressive(three.js 向け変換: Don McCurdy) - ライセンスと説明は同じフォルダにあります。 `skills/spritecast/effects/smooth` のなめらかなエフェクト画像は Kenney の Particle Pack(kenney.nl)、CC0 1.0 です(同じ場所の License-Kenney.txt)。斬撃の帯はここで作りました。`skills/spritecast/props` の拳銃は Tripo で文章から作ったもので、ほかと同じく MIT です。

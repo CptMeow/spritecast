@@ -448,9 +448,11 @@ def render(s, d, only=None):
         if not glb.exists(): sys.exit('render: run `rig` first (or give "rig_glb")')
         glb = rig_file(s, d)
 
+    PROP = {}                                                            # (a held thing's 3D model: its file, by the name the page asks for)
     def serve(route):
         p = route.request.url.split('spritecast.local/', 1)[1]
         if p == 'asset/rig.glb': return route.fulfill(path=str(glb), content_type='model/gltf-binary')
+        if p.startswith('asset/prop/') and p[11:] in PROP: return route.fulfill(path=str(PROP[p[11:]]), content_type='model/gltf-binary')
         f = (HERE / p).resolve()
         if HERE not in f.parents: return route.abort()
         route.fulfill(path=str(f), content_type='text/html' if f.suffix == '.html' else 'text/javascript')
@@ -529,6 +531,12 @@ def render(s, d, only=None):
             h = {'kind': hold} if isinstance(hold, str) else dict(hold); HELD['h'] = h
             h.setdefault('size', s.get('height_m', 1.7))
             if h['kind'] == 'umbrella': h.setdefault('grip', [0, 0, -90])
+            if h.get('model'):                                               # (its 3D model - props/pistol.glb - loaded first; a name alone: the skill's props/)
+                mf = Path(h['model']); mf = mf if mf.is_absolute() and mf.exists() else (HERE.parent / 'props' / h['model'] if (HERE.parent / 'props' / h['model']).exists() else (d.parent / h['model']).resolve())
+                if not mf.exists(): sys.exit(f'render: the held thing\'s model {h["model"]} is not there (props/ or beside the spec)')
+                side = mf.with_suffix('.json')                               # (its own points beside it - props/pistol.json: the muzzle, its axes)
+                if side.exists(): h = {**{k_: v_ for k_, v_ in json.loads(side.read_text()).items() if k_ != '_'}, **h}; HELD['h'] = h
+                PROP[mf.name] = mf; h['model'] = f'asset/prop/{mf.name}'; pg.evaluate('(u) => window.loadProp(u)', h['model'])
             if pg.evaluate('([k, o]) => window.setHold(k, o)', [h['kind'], h]):
                 if h.get('on') == 'back': return True                         # (carried on the back: no hand closes on it)
                 if h['kind'] == 'sword' and h.get('clear', True) and name == 'walk': clear_of_body(h)
@@ -633,6 +641,7 @@ def render(s, d, only=None):
                 for k, u in enumerate(pg.evaluate('window.shadowShots')): save(u, d / f'render/{name}-{dr}-{k}-s.png')
                 for k, u in enumerate(pg.evaluate('window.heldShots')): save(u, d / f'render/{name}-{dr}-{k}-held.png')     # the held thing alone
                 for k, u in enumerate(pg.evaluate('window.bodyShots')): save(u, d / f'render/{name}-{dr}-{k}-body.png')    # the body alone
+                info.setdefault('tips', {})[f'{name}-{dr}'] = pg.evaluate('window.trailTips')          # (the far end on each effect picture: where the effect starts)
                 for k, (u, e) in enumerate(zip(pg.evaluate('window.trailShots'), pg.evaluate('window.trailEdges') or [])):   # the swing's trail alone (a slow frame has none)
                     if u: save(u, d / f'render/{name}-{dr}-{k}-t.png'); cut_ += [f'{name}-{dr}-{k}-t.png'] if e else []
             pg.evaluate('() => { window.wantHeld = false; return window.setTrail(null); }')
@@ -1711,7 +1720,13 @@ def effect_of(tr, spec_dir):
     looks = {k: v for k, v in json.loads((EFFECTS / 'effects.json').read_text()).items() if k != '_'}
     style = tr.pop('style', 'plain')
     if style not in looks: sys.exit(f'spec: "trail": no style "{style}" - one of {", ".join(looks)}')
-    cfg = json.loads(json.dumps(looks[style])); own = tr.pop('image', None); cfg.update(tr)
+    cfg = json.loads(json.dumps(looks[style])); own = tr.pop('image', None); at = tr.pop('at', None)
+    for k, v in tr.items(): cfg[k] = dict(cfg[k], **v) if isinstance(v, dict) and isinstance(cfg.get(k), dict) else v          # ("flash": {...} changes the style's flash, not all of it)
+    if at is not None:          # ("at": [s, ...] - when a gun fires: its flash, its glow and every piece let go "at" the shot)
+        for F in [cfg.get('flash'), cfg.get('glow')]:
+            if F is not None: F['at'] = at
+        for p_ in cfg.get('pieces') or []:
+            if p_.get('at') == 'shot': p_['at'] = at
     if own: cfg['pieces'] = [dict((cfg.get('pieces') or [{}])[0], image=own)] + list((cfg.get('pieces') or [])[1:])
     for p in cfg.get('pieces') or []:
         if p.get('blob'): continue          # (a body of water or flame: soft round weights, no picture)
@@ -1720,6 +1735,15 @@ def effect_of(tr, spec_dir):
         w, h = Image.open(f).size
         if w % h: sys.exit(f'spec: "trail": {f} is {w}x{h} - a strip of SQUARE cells is wanted (its width a multiple of its height)')
         p['cells'] = w // h; p['data'] = 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode()
+    for F in [cfg.get('flash'), cfg.get('glow')]:          # (a muzzle's flash and glint: strips of square cells; the band's own picture)
+        if not F: continue
+        f = next((x for x in (Path(spec_dir) / F['image'], EFFECTS / F['image']) if x.exists()), None)
+        if f is None: sys.exit(f'spec: "trail": the flash picture {F["image"]} was not found')
+        w, h = Image.open(f).size; F['cells'] = max(1, w // h); F['data'] = 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode()
+    if cfg.get('band_image'):
+        f = next((x for x in (Path(spec_dir) / cfg['band_image'], EFFECTS / cfg['band_image']) if x.exists()), None)
+        if f is None: sys.exit(f'spec: "trail": the band picture {cfg["band_image"]} was not found')
+        cfg['band_data'] = 'data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode()
     return cfg
 
 

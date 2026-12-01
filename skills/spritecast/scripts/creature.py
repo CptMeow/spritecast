@@ -153,7 +153,7 @@ def load(path):
             else: sys.exit(f'spec: action "{n_}" needs "fbx" (a Mixamo FBX of the move), "glb" (another rig\'s clip: "rig.glb#name") or "between": [from, to]')
             a_.setdefault('frames', 8); a_.setdefault('t0', 0.0); a_.setdefault('t1', None); a_.setdefault('words', n_); a_.setdefault('fps', 12); a_.setdefault('loop', False)
             if not 3 <= a_['frames'] <= 32: sys.exit(f'spec: action "{n_}" - "frames" is from 3 to 32')
-            if a_.get('hold', True) not in (True, False, 'back'): sys.exit(f'spec: action "{n_}" - "hold" is "back" (the sword slung across the back, both hands free: '
+            if a_.get('hold', True) not in (True, False, 'back') and not (isinstance(a_.get('hold'), dict) and a_['hold'].get('kind') in ('pistol', 'watergun', 'sword', 'umbrella')): sys.exit(f'spec: action "{n_}" - "hold" is "back" (the sword slung across the back, both hands free: '
                                                                             'a ladder) or false (nothing held); left out, the sword is in the hand')
     s['actions'] = acts
     if s['pixel'] and not s.get('pixel_ok'):
@@ -376,17 +376,22 @@ def mannequin_actions(s, d, rig):
     rd = d / 'mannequin/rig'; rd.mkdir(parents=True, exist_ok=True); cur = rig; acts = []
     for n_, a_ in s['actions'].items():
         h = None
-        if s['sword'] and a_.get('hold', True) is not False:
+        if isinstance(a_.get('hold'), dict) and a_['hold'].get('kind'):          # (a thing of its own in this move - "hold": {"kind": "pistol", "model": "pistol.glb"}: the skill's props/)
+            h = {'hand': 'right', **a_['hold']}
+        elif s['sword'] and a_.get('hold', True) is not False:
             h = {'kind': 'sword', 'hand': s['sword']['hand'], **s['sword']['shape'], 'grip': a_.get('grip', [0, 0, -90]), **({'on': 'back'} if a_.get('hold') == 'back' else {})}
         own = {k: a_[k] for k in PASS if k in a_}; base = {'name': n_, 'loop': a_['loop'], 'frames': a_['frames'], 'fps': a_['fps'], 'words': a_['words'], **own, **({'hold': h} if h else {})}
         if a_.get('between'): acts.append({**base, 'between': a_['between'], 'loop': False}); continue
         src = a_.get('fbx') or a_['glb']; f_ = Path(src.partition('#')[0]); out = rd / f'rig-{n_}.glb'
-        if not out.exists() or out.stat().st_mtime < max(f_.stat().st_mtime, cur.stat().st_mtime):
+        # (the fixes addclip.py lays on as it carries the move: "upright": [spine°, neck and head°], "stance": hip-widths, "ground": true)
+        fx = (['--upright', ','.join(str(v) for v in a_['upright'])] if a_.get('upright') else []) + (['--stance', str(a_['stance'])] if a_.get('stance') else []) + (['--ground'] if a_.get('ground') else []) + (['--support', a_['support']] if a_.get('support') else [])
+        stamp = rd / f'rig-{n_}.fix.json'; was = json.loads(stamp.read_text()) if stamp.exists() else []
+        if not out.exists() or out.stat().st_mtime < max(f_.stat().st_mtime, cur.stat().st_mtime) or was != fx:
             # ("view": "side" - the side view lifts no head, so none is taken off the clip: without it a Mixamo move came out looking 24° down)
             tmp = d / 'addclip.json'; tmp.write_text(json.dumps({'name': 'mannequin', 'design': blank(d).name, 'description': PLAIN, 'rig_glb': str(cur), 'view': 'side'}))
-            r = subprocess.run([sys.executable, str(HERE / 'addclip.py'), str(tmp), src, n_], capture_output=True, text=True); tmp.unlink()
+            r = subprocess.run([sys.executable, str(HERE / 'addclip.py'), str(tmp), src, n_] + fx, capture_output=True, text=True); tmp.unlink(); stamp.write_text(json.dumps(fx))
             if r.returncode or not out.exists(): sys.exit(f'mannequin: action "{n_}" - {f_.name} could not be carried onto the mannequin:\n' + (r.stdout + r.stderr)[-600:])
-            print(f'mannequin: action "{n_}" carried onto the mannequin\'s rig (Mixamo motion: keep {rd} out of a public repository)')
+            print(f'mannequin: action "{n_}" carried onto the mannequin\'s rig' + (f' ({" ".join(fx)})' if fx else '') + (f' (Mixamo motion: keep {rd} out of a public repository)' if a_.get('fbx') and not str(a_['fbx']).lower().endswith('.bvh') else ''))
         cur = out; acts.append({**base, 'clip': n_, 't0': a_['t0'], 't1': a_['t1']})
     return {'rig_glb': str(cur), 'actions': acts}
 
@@ -1449,6 +1454,12 @@ def action_words(s, d, name, info, cell=None):
 
 
 def held_words(s, a_):
+    h = a_.get('hold')
+    if isinstance(h, dict) and h.get('kind') in ('pistol', 'watergun'):          # (a gun of its own in this move: drawn as the render shows it)
+        side = (h.get('hand') or 'right').upper()
+        return (f"In its {side} hand it holds a {'small handgun' if h['kind'] == 'pistol' else 'toy water pistol'}: draw it exactly where and how the render shows it - "
+                "the same size, pointing the same way, its grip in the fist, its slide and barrel along the forearm's line; its shape and dark colours as the render has "
+                f"them (no silencer, no scope, not longer). Where the other hand holds it too, both hands are on it as the render shows. " + (a_.get('hold_words') or ''))
     hd = a_.get('hold', True) if s['sword'] else False
     held = (f"In its {s['sword']['hand'].upper()} hand it holds a plain MAGENTA STICK: it marks where what the character holds is. In place of the stick draw what the character "
             "holds in that hand in image 2 - its own weapon (a sword, or whatever image 2 shows there), its shape and colours exactly as image 2 shows them - held as the stick is "
@@ -1777,6 +1788,7 @@ def cut_action(s, d, name):
     if tr: meta['trail'] = tr
     note(d, name, meta)
     import bodyedit as BE          # (the proportions set by hand - bodyedit.py - laid on the new cut again)
+    if tr and BE.apply_fx(d, name): print(f'  {name}: the effect moved to the muzzle marked on each drawn frame (out/fx-points.json)')
     if BE.apply_edits(d, name): print(f'  {name}: the changes made by hand (out/{name}-edits.json) laid on it again - out/{name}-cut.png is the cut without them')
     print(f'cut: {d / f"out/{name}.png"}  cell {cw2}x{ch2}, {n} frames' + (f'; its trail {d / f"out/{name}-trail.png"}: {tr["frames"]} cells of {tr["frame"][0]}x{tr["frame"][1]}, '
                                                                           f'{tr["per_frame"]} to a frame, at {tr["offset"]} from the frame\'s corner' if tr else ''))
@@ -1820,7 +1832,14 @@ def cut_trail(s, d, name, info, at, scale):
     for i, (im, (u0, v0, u1, v1)) in cs.items():
         c = im.resize((max(1, round(u1 - u0)), max(1, round(v1 - v0))), Image.LANCZOS); st.alpha_composite(c, (i * tw + round(u0 - U0), round(v0 - V0)))
     st.save(d / f'out/{name}-trail.png', optimize=True)
-    return {'file': f'{name}-trail.png', 'frame': [tw, th], 'offset': [round(U0), round(V0)], 'frames': n * tx, 'per_frame': tx}
+    # (the far end - a gun's muzzle - on each effect cell, in the body frame's px: where the effect starts; bodyedit.py moves the effect from
+    #  there to where the DRAWN gun has it)
+    rj = d / 'mannequin/render/render.json'; tips_r = (json.loads(rj.read_text()).get('tips') or {}).get(f'{name}-east') if rj.exists() else None; tips = []
+    for i in range(n * tx):
+        tp = tips_r[i] if tips_r and i < len(tips_r) else None
+        if tp: rr = Wr / tp[2]; u_, v_ = at(tp[0] * rr, tp[1] * rr, i // tx); tips.append([round(u_, 1), round(v_, 1)])
+        else: tips.append(None)
+    return {'file': f'{name}-trail.png', 'frame': [tw, th], 'offset': [round(U0), round(V0)], 'frames': n * tx, 'per_frame': tx, **({'tips': tips} if any(tips) else {})}
 
 
 # ---- any other animation: four moments said in words ------------------------------------------------------------------------------------
