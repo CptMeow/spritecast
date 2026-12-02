@@ -3,6 +3,13 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.4 — 2026-12-02 — the dash in the level-up GIF
+
+- The README's GIFs without the combo *(the user: "its finish is low")*: Rain Girl's fight GIF is a ready stance, the cut, the lightning
+  dash and the shot; the level-up GIF swaps the combo for the lightning dash *(the user)* - Quaternius's `Sword_Dash` composed onto each
+  look's mannequin (`motions/dash-fight.json`), drawn for the three looks ($0.18), `dashfx.py` for each, the camera following each look in
+  its column while the scene darkens. Captions in the six READMEs changed to match.
+
 ## 0.36.3 — 2026-12-02 — room for the glow, the dash in the fight
 
 - Fixed *(the user: "the effect is cut off at the top on the sideways cut")*: the body's glow - its halo at the hit and the afterimage's soft
