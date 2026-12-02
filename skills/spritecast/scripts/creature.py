@@ -2539,8 +2539,8 @@ def game_json(s, d):
                 if sh: meta['shadows']['idle'][x] = sh[0]
     else:
         w, st = j.get('walk'), j.get('stand')
-        if not (w and w.get('anchor')): return
-        st = st if st and st.get('anchor') and (o / 'stand.png').exists() else None; fit = shadow_fit(d, 'east'); fitw = fit          # (west: the mirror of east, under the same light)
+        w = w if w and w.get('anchor') and (o / 'walk.png').exists() else None          # (none: a set of attacks alone - its actions go out all the same)
+        st = st if w and st and st.get('anchor') and (o / 'stand.png').exists() else None; fit = shadow_fit(d, 'east'); fitw = fit          # (west: the mirror of east, under the same light)
 
         def even(src, cell, anchor, n, both=None, idx=None):
             """a strip's cells padded to be even about their anchor (and as big as `both` asks) -> (east, west, cell, anchor, left padding)"""
@@ -2552,9 +2552,9 @@ def game_json(s, d):
                 c = im.crop((j * cell[0], 0, (j + 1) * cell[0], cell[1])); e.alpha_composite(c, (i * W + pl, pt))
                 wv.alpha_composite(c.transpose(Image.FLIP_LEFT_RIGHT), (i * W + W - pl - cell[0], pt))
             return e, wv, [W, H], [ax, ay], (pl, pt)
-        parts = [(w['anchor'], w['cell'])] + ([(st['anchor'], st['size'])] if st else [])
-        need = (max(max(a_[0], c_[0] - a_[0]) for a_, c_ in parts), max(a_[1] for a_, _ in parts), max(c_[1] - a_[1] for a_, c_ in parts))
-        for kind, src, cell, anc, n in [('walk', o / 'walk.png', w['cell'], w['anchor'], w['n'])] + ([('idle', o / 'stand.png', st['size'], st['anchor'], 1)] if st else []):
+        parts = ([(w['anchor'], w['cell'])] if w else []) + ([(st['anchor'], st['size'])] if st else [])
+        need = (max(max(a_[0], c_[0] - a_[0]) for a_, c_ in parts), max(a_[1] for a_, _ in parts), max(c_[1] - a_[1] for a_, c_ in parts)) if parts else None
+        for kind, src, cell, anc, n in ([('walk', o / 'walk.png', w['cell'], w['anchor'], w['n'])] if w else []) + ([('idle', o / 'stand.png', st['size'], st['anchor'], 1)] if st else []):
             e, wv, fr, an, _ = even(src, cell, anc, n, need); e.save(o / f'{kind}-east.png', optimize=True); wv.save(o / f'{kind}-west.png', optimize=True)
             meta[kind] = {'east': f'{kind}-east.png', 'west': f'{kind}-west.png'}; meta['frame'] = fr; meta['anchor'] = [0.5, round(an[1] / fr[1], 4)]
             for x, im, f_ in (('east', e, fit), ('west', wv, fitw)):
@@ -2577,12 +2577,31 @@ def game_json(s, d):
                 if sh: v['shadows'][x] = sh
             tr = a.get('trail')
             if tr and (o / tr['file']).exists():
-                im = Image.open(o / tr['file']).convert('RGBA'); tw, th = tr['frame']; m = Image.new('RGBA', im.size, (0, 0, 0, 0))
-                for i in range(tr['frames']): m.alpha_composite(im.crop((i * tw, 0, (i + 1) * tw, th)).transpose(Image.FLIP_LEFT_RIGHT), (i * tw, 0))
-                m.save(o / f'{name}-west-trail.png', optimize=True); ox, oy = tr['offset'][0] + pl, tr['offset'][1] + pt
-                v['trail'] = {'east': dict(tr, offset=[ox, oy]), 'west': dict(tr, file=f'{name}-west-trail.png', offset=[fr[0] - ox - tw, oy])}
+                # (the effect's cells laid in the frames' PLAY order, as the body's are - `per_frame` to each frame played, a frame held taking
+                #  its cells again: in the order as drawn, a held hit ran the effect on ahead of the body)
+                im = Image.open(o / tr['file']).convert('RGBA'); tw, th = tr['frame']; pf = int(tr.get('per_frame', 1))
+                cells = [q for f_ in pl_ for q in range(f_ * pf, (f_ + 1) * pf) if q < tr['frames']]
+                e_, m = Image.new('RGBA', (tw * len(cells), th), (0, 0, 0, 0)), Image.new('RGBA', (tw * len(cells), th), (0, 0, 0, 0))
+                for k_, q in enumerate(cells):
+                    c_ = im.crop((q * tw, 0, (q + 1) * tw, th)); e_.alpha_composite(c_, (k_ * tw, 0)); m.alpha_composite(c_.transpose(Image.FLIP_LEFT_RIGHT), (k_ * tw, 0))
+                e_.save(o / f'{name}-east-trail.png', optimize=True); m.save(o / f'{name}-west-trail.png', optimize=True); ox, oy = tr['offset'][0] + pl, tr['offset'][1] + pt
+                tr_ = {k: v_ for k, v_ in tr.items() if k not in ('tips', 'base')}; tr_.update(frames=len(cells))
+                v['trail'] = {'east': dict(tr_, file=f'{name}-east-trail.png', offset=[ox, oy]), 'west': dict(tr_, file=f'{name}-west-trail.png', offset=[fr[0] - ox - tw, oy])}
+            bu = a.get('bullet')
+            if bu and (o / bu['file']).exists() and all(f_.get('at') for f_ in bu['fire']):
+                # THE BULLET (a shot's - cut_bullet): its sprite facing east and its mirror, and the frames it leaves on - in the play order, the
+                # first of each run of a frame it fires on - from the muzzle, px from the frame's corner as the strips are laid out
+                bw, bh = bu['frame']; bim = Image.open(o / bu['file']).convert('RGBA'); bwv = Image.new('RGBA', bim.size, (0, 0, 0, 0))
+                for k_ in range(bu['frames']): bwv.alpha_composite(bim.crop((k_ * bw, 0, (k_ + 1) * bw, bh)).transpose(Image.FLIP_LEFT_RIGHT), (k_ * bw, 0))
+                bwv.save(o / f'{name}-west-bullet.png', optimize=True)
+                at_ = {f_['frame']: f_['at'] for f_ in bu['fire']}
+                fire = [(k_, at_[f_]) for k_, f_ in enumerate(pl_) if f_ in at_ and (k_ == 0 or pl_[k_ - 1] != f_)]
+                base = {k: bu[k] for k in ('frames', 'fps', 'speed', 'impact')} | {'frame': [bw, bh]}
+                v['bullet'] = {'east': dict(base, file=bu['file'], head=bu['head'], dir=[1, 0], fire=[{'frame': k_, 'at': [round(p[0] + pl, 1), round(p[1] + pt, 1)]} for k_, p in fire]),
+                               'west': dict(base, file=f'{name}-west-bullet.png', head=[round(bw - bu['head'][0], 1), bu['head'][1]], dir=[-1, 0],
+                                            fire=[{'frame': k_, 'at': [round(fr[0] - p[0] - pl, 1), round(p[1] + pt, 1)]} for k_, p in fire])}
             meta.setdefault('actions', {})[name] = v
-    if 'walk' not in meta: return
+    if 'walk' not in meta and not meta.get('actions'): return
     for f in (o / 'shadows').glob('*.png'):
         if f'shadows/{f.name}' not in shp: f.unlink()          # (the shadows of an earlier cut that this one has no frame for)
     (o / 'character.json').write_text(json.dumps(meta, indent=1))

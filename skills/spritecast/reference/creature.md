@@ -314,6 +314,8 @@ and laid over the body at its offset (charpipe.py, creature.py `cut`). Two style
   `"bullet"` {file, frame, frames, fps, head (its point in the cell), dir [1, 0] (east; mirrored with the sprite), speed (px a second),
   fire [{frame, at}] - the frames the flash is in, each first of a run; `at` the muzzle in the body frame's px, as marked in bodyedit.py
   (saved again with it) or the 3D's, impact {file, frame, frames, fps, center}}: the game spawns it at `at` on that frame and moves it.
+  `character.json` carries it per facing, in the play order (west mirrored, flying left); `export.py` sends it in Godot, Phaser and Unity by itself
+  (`fired(bullet)` / `onShot(bullet)` / SpriteCastShooter's `Fired`, then `hit()` / `Hit()` for the burst), and hands Aseprite its strips.
 - **The muzzle on the DRAWN frames** *(the user: "the drawn gun is not quite where the 3D one is - mark it on the generated pictures")* -
   `bodyedit.py`'s **Muzzle** mode, for a move with an effect: the 3D muzzle shown on each drawn frame (`"tips"` in the trail, recorded at render),
   click where the drawn gun's muzzle is (the arrow keys nudge it 0.5 px, Shift 5), Save: `out/fx-points.json`, and each effect cell moved by that

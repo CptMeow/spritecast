@@ -1,6 +1,6 @@
 {
   "name": "spritecast",
-  "version": "0.36.1",
+  "version": "0.36.2",
   "description": "Game props and characters at their real size and exact camera angle, drawn in your art style - props, standing figures, and 8-direction walking characters (3D-guided).",
   "author": {
     "name": "Sunghwan Baek"

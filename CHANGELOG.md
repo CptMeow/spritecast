@@ -3,6 +3,19 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.2 — 2026-12-02 — the bullet out to the engines
+
+- **`export.py` carries a shot's bullet** *(before a Reddit post: "the exporter does not carry the bullet yet" - now it does)*: Godot and Phaser
+  send it themselves on the frame it fires on, from the muzzle, into the character's parent / the scene - Godot's `fired(bullet)` signal and
+  `spritecast_bullet.gd` (it flies, flickers, frees itself; `hit()` plays the burst), Phaser's `onShot(bullet)` and `bullet.hit()`, `c.bullets`;
+  Unity's prefab gets a `SpriteCastShooter` (its `Fired` event; `SpriteCastBullet.Hit()` for the burst; a root flipped by a negative scale
+  shoots the other way); Aseprite its strips beside the file. Checked in Godot 4.7, Phaser 3.90 and Unity 6: fired on the shot's frame, at
+  the muzzle, 1152 px (11.52 units) a second, west mirrored, the burst shown and gone.
+- Fixed: a swing's effect went out to the engines in the order its frames were drawn, while the body went in the play order picked in
+  bodyedit.py - with frames held (a heavy hit), the effect ran on ahead of the body. It is laid in the play order now, its cells again for a
+  frame held.
+- A set of attacks alone (no walk drawn) now gets its `character.json` too, so `export.py` packs it.
+
 ## 0.36.1 — 2026-12-02 — a smoother, showier lightning
 
 *(the user: "smooth the lightning too, and showier")* - the lightning trail's jags eased into a crackle, three thin strands round its bolt, a
