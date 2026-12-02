@@ -67,7 +67,7 @@ below and read its reference file before the first step** - this file says what 
 | a lightning dash (drawn sprites): the body across in an instant, a bolt, afterimages, flashes | `dashfx.py` | creature.md "A lightning dash" | - | nothing |
 | a move from elsewhere on the rig (Mixamo FBX, Quaternius / RobotExpressive GLB - CC0, SOMA BVH); a move made of moves; attacks that join into a combo | `addclip.py`, `compose.py`, `motion.py` | character.md "Moves that join" | - | nothing |
 | files for Godot, Unity, Phaser, Aseprite | `export.py` | below | - | nothing |
-| fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves, white left over erased, the play order, an effect's muzzle on the drawn frames); `propedit.py` (a held model's muzzle) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
+| fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves, white left over erased, the play order, an effect's muzzle on the drawn frames, the effect shown and turned off frame by frame); `propedit.py` (a held model's muzzle) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
 
 Two flows are called a creature: a monster for a SIDE view, drawn in 2D with no 3D model of it, is `creature.py`; an ISOMETRIC prop
 whose parts move (a ghost) is `proprig.py` + `propanim.py`.

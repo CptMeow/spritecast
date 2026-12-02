@@ -539,7 +539,7 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
       mixer.stopAllAction(); act.play(); }
   }
   const baseRoots = base && !opt.base.bones ? (opt.base.only || []).map((k) => bones[k]).filter((b) => b && !(opt.base.only || []).some((x) => x !== Object.keys(bones).find((k) => bones[k] === b) && Object.keys(bones).find((k) => bones[k] === b.parent)?.startsWith(x))) : [];
-  window.trailShots = []; window.trailTips = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
+  window.trailShots = []; window.trailTips = []; window.trailPaths = []; window.headShots = []; window.floorLows = []; window.edgeShots = []; window.trailEdges = [];
   // THE MIXER WRITES A BONE ONLY WHEN ITS VALUE CHANGED since it last wrote it (three's PropertyMixer). What is done to the pose after
   // it - the shoulders raised, the head lifted, the fingers curled - is then never undone where a bone holds still: a swing with a
   // trail is posed 200 times to trace its path first, and an arm the clip keeps still was raised 200 times over - frame one showed it
@@ -602,7 +602,13 @@ window.frames = (clipName, dir, n, t0, t1, head, up = 0, wide = 1, shadows = fal
         const ribbon = fx ? fxDraw(fx, parts, te, (t1 - t0) / n, FX) : null;
         // (where the far end - a gun's muzzle - is on this picture, its px: the user moves the effect from there to where the DRAWN gun has it, bodyedit.py)
         if (fx) { const kk = Math.max(0, Math.min(fx.T.length - 1, Math.round((te - fx.T[0]) / fx.dt))), v = fx.tip[kk].clone().project(cam), cw = renderer.domElement.width, ch = renderer.domElement.height;
-          window.trailTips.push([+((v.x + 1) / 2 * cw).toFixed(1), +((1 - v.y) / 2 * ch).toFixed(1), cw, ch]); } else window.trailTips.push(null);
+          window.trailTips.push([+((v.x + 1) / 2 * cw).toFixed(1), +((1 - v.y) / 2 * ch).toFixed(1), cw, ch]);
+          // (and the far end's whole path over the last frames, densely, on this picture: a bolt drawn along it - with one point a frame, a
+          //  sweep round the body, seen from the side as a flat ellipse, could not be told from a curl - the user: "a horizontal arc?")
+          const back = ((FX.bolt && FX.bolt.span) || 3) * (t1 - t0) / n, pts = [];
+          for (let q = 0; q <= 32; q++) { const tq = Math.max(fx.T[0], te - back + back * q / 32), k2 = Math.max(0, Math.min(fx.T.length - 1, Math.round((tq - fx.T[0]) / fx.dt))), v2 = fx.tip[k2].clone().project(cam);
+            pts.push([+((v2.x + 1) / 2 * cw).toFixed(1), +((1 - v2.y) / 2 * ch).toFixed(1)]); }
+          window.trailPaths.push(pts); } else { window.trailTips.push(null); window.trailPaths.push(null); }
         if (!ribbon) { window.trailShots.push(null); window.trailEdges.push(false); continue; }
         renderer.clear(); renderer.autoClear = false;
         if (ribbon.userData.mass) massPass(ribbon.userData.mass, FX.mass);

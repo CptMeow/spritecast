@@ -429,6 +429,15 @@
  },
  "muzzle": {
   "band": "none",
+  "bullet": {
+   "color": "#ff9a2a",
+   "metal": "#c8743a",
+   "length": 0.06,
+   "thick": 0.018,
+   "streak": 1.6,
+   "speed": 4.0,
+   "impact": 0.3
+  },
   "flash": {
    "image": "smooth/muzzle.png",
    "size": 0.34,
@@ -597,7 +606,8 @@
    "span": 3,
    "width": 0.02,
    "forks": 2,
-   "color": "#ffaa14"
+   "color": "#ffaa14",
+   "burst": false
   }
  }
 }

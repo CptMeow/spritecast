@@ -3,6 +3,44 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.1 — 2026-12-02 — a smoother, showier lightning
+
+*(the user: "smooth the lightning too, and showier")* - the lightning trail's jags eased into a crackle, three thin strands round its bolt, a
+soft crescent of its colour inside the arc widening toward the blade (`"band"`), a wide glow, sparkles along it, a streak of light through the
+flash at the cut; its tail faded by its place along the arc (by the chord, a nearly round crescent faded wrong), the newest part at full.
+Where the tip's points are not on one circle, their corners are cut round (Chaikin) instead of joined by a curve that could kink. And the bolt
+follows the blade's real path *(the user: "the first sideways cut - a horizontal arc?")*: the 3D now records the tip's dense path for each effect
+frame (render.json "tip_paths"), so a sideways sweep round the body comes out the flat arc it is (a cut up or down keeps the circle fitted to
+its tips, its big round crescent - the user: "why was it taken out?") (with one point a frame it was a short curl); only the
+current stroke, only while the tip is fast - the rise and return after a cut flicker out instead of drawing a hook. A sideways cut wraps the
+body in a ring of lightning at the blade's height *(the user: "round the character, as the ring round her before")*, its far half behind the
+drawn body, spreading and fading over four frames. For weight *(the user: "the motion feels flippant")*: the level-up GIF's
+frames held where it matters (the wind-up long, the hit held, the return slow - plays.json, no drawing); and *(the user: "polish the
+effects")* the flash moved to the hit with a streak along the cut (a burst of short bolts tried, left off - "the flash alone"), sparks falling from it, and each frame's bolt drawn three
+times (`"variants"`, "per_frame" cells) so a held frame crackles.
+- **Effects in bodyedit.py** *(the user: "does the editor show the effects? turn them off and on frame by frame")*: each move's effect drawn in
+  the thumbnails, the play order and both plays (an **Effects** switch hides it); **⚡ on / off** under each frame turns it off there -
+  `out/fx-off.json`, the game's strip made so at once, kept on every new cut (`<move>-trail-full.png` keeps the effect whole). And by kind
+  *(the user: "by kind too")*: a lightning effect is cut in layers (`<move>-trail-layers/`: 3d, bolt, flash, ring, sparks) - each kind turned
+  off on the frame being set or on every frame (`fx-off.json` {move: {"*": [...], "ring": [...]}}).
+- **Lightning round the body** *(the user: "lightning round her too, besides the blade's trace" - then "the character lit up, bright")*:
+  an afterimage (the last two poses a glowing outline), the body washed with light and a halo at each hit, and a strike from the blade
+  down into the ground at the strongest hits - three new kinds (after, glow, strike), each turned off by frame in bodyedit.py. The
+  level-up GIF and Rain Girl's fight GIF (its cuts now lightning, its shot the muzzle flash) drawn again with them and the frames the user
+  turned off.
+- **A held frame's effect pulses** *(the user: "a frame held after the move - the motion still, the effect's brightness changing")*: each
+  frame's three effect variants now also differ in brightness (`"pulse"` [1, 0.6, 0.85]) - a hit held still flickers bright, dim, bright.
+- **A bullet for the gun** *(the user: "the gun has no bullet - better to make one?" - "orange, like the muzzle flash")*: a shot's effect
+  (`"muzzle"`, its `"bullet"`) now gives a bullet - a pointed copper slug, lit from above, with a faint orange streak behind
+  for its speed *(the user, showing real bullets: "a bullet looks like this")* (`out/<move>-bullet.png`, 3 frames) and a burst for where it
+  lands (`out/<move>-impact.png`, 5 frames) - not in the body's sheet (a bullet crosses the screen, past any cell): creature.json `"bullet"`
+  says the frames it fires on (the flash's), where it leaves (the muzzle as marked in bodyedit.py, else the 3D's), its direction and speed,
+  for the game to send it. Rain Girl's fight GIF shows each shot's bullet flying off.
+- Fixed: bodyedit.py's big frame view did not follow the effect switches - it now draws the effect by kind; the faint whole effect it showed
+  (the muzzle marking's) only in Muzzle mode.
+- Fixed: bodyedit.py would not open a set with sheets of four moments (hurt, down) - they have no anchor; they are left out of its moves. The level-up
+GIF drawn again with it.
+
 ## 0.36.0 — 2026-12-02 — a lightning dash, and the free moves everywhere
 
 - **A lightning dash** *(the user: "an effect like a lightning-flash dashing cut, with what we have")*: `dashfx.py` - a move drawn in place (a
