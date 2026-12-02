@@ -147,38 +147,9 @@ Dois jogos pequenos feitos como exemplo, cada um em mais ou menos um dia, com to
 <p align="center"><i>Rain Girl, um pequeno jogo de ação em pixel art: uma menina de capa de chuva amarela apaga monstros de
 fogo com a água do guarda-chuva antes que a floresta queime.</i></p>
 
-- **A menina.** Uma ilustração; um modelo do Tripo com esqueleto, renderizado com a câmera do jogo (2:1, 30° para baixo): andar com o
-  guarda-chuva, o golpe e parada, nas quatro direções diagonais (`"facings": 4`), cada frame redesenhado como pixel art de 96 px. A água
-  que ela joga é o efeito do golpe, renderizado em 3D e desenhado do mesmo jeito; o loop parada é o `idleclip.py`.
-- **A floresta.** Sete objetos - uma árvore, uma árvore meio queimada, uma árvore queimada, um arbusto, um toco queimado, uma pedra,
-  cogumelos - cada um um modelo do Tripo renderizado de quatro lados na escala da menina (74 px por metro: uma árvore de 2,4 m tem
-  cerca de 175 px) e desenhado como pixel art: 28 sprites. O jogo mostra cada objeto de um lado ao acaso; uma árvore que pega fogo
-  fica meio queimada, depois queimada, do mesmo lado.
-- **Uma luz só, nenhuma sombra pintada à mão.** Os 28 recebem luz do alto à direita, como seus guias 3D. Abaixo, cada lado de cada
-  objeto:
-
-<details><summary>os 28 sprites na grama do jogo</summary>
-
-![os 28 sprites na grama do jogo: quatro lados de uma árvore, uma árvore meio queimada, uma árvore queimada, um arbusto, um toco, uma pedra e cogumelos, todos iluminados do alto à direita](docs/rain-girl-props.png)
-
-</details>
-
-- **O combo.** Dois ataques de uma mesma série - um corte para baixo e um revés giratório - levados para o rig dela, o golpe de
-  machado transformado num corte de espada em arco, o segundo começando na última pose do primeiro (`motion.py`), desenhados em pixel art em
-  quatro direções, com água que some ao dobro da altura dela. Aperte de novo durante o corte e vem o revés: um anel em volta dela tão largo quanto o alcance.
-- **Os efeitos.** Acertos, fogos apagados, bolas de fogo voando e batendo na cobertura, itens pegos e os anéis do revés são efeitos do
-  [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), que agora vem com o SpriteCast: 253, e o `fxpack.py` para achar um e exportá-lo no
-  tamanho e nas cores dos seus sprites. Um anel em volta dela é cortado no meio: a metade de trás atrás dela, a da frente na frente.
-
-![Rain Girl de perto: o corte para baixo e o revés giratório com o anel de água, água estourando nos monstros de fogo, as bolas de fogo voando, uma poção e um coração pegos](docs/fx-in-game.gif)
-
-<details><summary>32 dos 253 efeitos que vêm com o SpriteCast</summary>
-
-![32 dos 253 efeitos que vêm com o SpriteCast: respingos, acertos, fogo, explosões, gelo, raios, sagrado, sombra, arcano, natureza, vento, rastros de espada, uma bola de fogo voando, itens](docs/fx-pack.png)
-
-</details>
-
-- Mais - uma paleta só, a menina escurecendo à sombra das árvores, a cobertura que para uma bola de fogo, o vento: [como foi feito](docs/guide/rain-girl.md) (em inglês).
+- **A garota e a floresta:** modelos do Tripo renderizados com a câmera do jogo (2:1, 30° para baixo) e redesenhados como pixel art de 96 px: o andar, os ataques e a água em quatro direções, e sete props de quatro lados cada, todos com a luz do mesmo lado.
+- **Os efeitos** são do [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), que vem com o SpriteCast: 253, e `fxpack.py` para ajustar um aos seus sprites.
+- Mais - os props, o combo, os efeitos de perto: [como foi feito](docs/guide/rain-girl.md) (em inglês).
 
 ### The Castle Wall: um jogo de rolagem lateral
 
@@ -186,19 +157,7 @@ fogo com a água do guarda-chuva antes que a floresta queime.</i></p>
 
 <p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><b>▶ Jogue no navegador</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sunghwan0112/rain-girl-castle-wall">o código do jogo, e como cada imagem foi feita</a><br>Sem instalar nada e sem conta.</p>
 
-A mesma menina num mundo pintado, de rolagem lateral: ela caça o que a chuva despertou na muralha de um castelo, rodada após
-rodada, cada uma mais difícil que a anterior. Assim foram feitas as imagens:
-
-| | como |
-|---|---|
-| **A heroína** - andar, dois cortes com água, um pulo, um corte no ar, uma escada, um agarrão; levar um golpe, exausta | o design dela sobre o manequim de menina (`creature.py`), em três visuais conforme sobe de nível - as mesmas guias desenhadas três vezes; os dois últimos desenhados em 2D a partir da imagem dela parada |
-| **Cinco monstros** - um lobo de pedra, um javali, um cervo, uma poça, uma nuvem de tempestade | um design para cada um, um andar sobre o manequim ajustado a ele, uma folha para levar um golpe (`creature.py`) |
-| **Três moradores da vila** - um guarda, uma herborista, um menino | o mesmo, sobre o homem, a mulher e a criança carecas |
-| **O cenário** - a muralha, o céu, as colinas ao longe, o chão, escadas, passarelas | pintado em 2D; a muralha e as lanternas desenhadas sobre os próprios modelos 3D, vistos como os personagens |
-
-Todos ficam sobre o manequim - a heroína, os monstros e os moradores - desenhados com 8 quadros por folha, o padrão, sem problemas: caminhadas num sentido e movimentos que não giram.
-
-Nem a heroína, nem os monstros, nem os moradores têm um modelo 3D próprio - como foram desenhados: [Um jogo de rolagem lateral](#um-jogo-de-rolagem-lateral-uma-direção-e-monstros-desenhados-em-2d).
+A mesma garota num mundo pintado de rolagem lateral, caçando o que a chuva acordou numa muralha. Todos - a heroína em três visuais conforme sobe de nível, cinco monstros, três moradores - são desenhados no manequim do SpriteCast, sem modelo 3D próprio; o cenário é pintado em 2D. Como: [Um jogo de rolagem lateral](#um-jogo-de-rolagem-lateral-uma-direção-e-monstros-desenhados-em-2d).
 
 ## Personagens que andam
 

@@ -143,36 +143,9 @@ Two small games made as examples, each in about a day, with every picture from S
 <p align="center"><i>Rain Girl, a small pixel action game: a girl in a yellow raincoat puts out fire monsters with her umbrella's
 water before the forest burns.</i></p>
 
-- **The girl.** One illustration; a Tripo model, rigged and rendered at the game's camera (2:1, 30° down): a walk with her umbrella,
-  the swing and standing, in the four diagonal facings (`"facings": 4`), every frame redrawn as 96 px pixel art. The water she throws
-  is the swing's effect, rendered in 3D and drawn the same way; the standing loop is `idleclip.py`.
-- **The forest.** Seven props - a tree, a half-burnt tree, a burnt tree, a bush, a burnt stump, a rock, mushrooms - each a Tripo model
-  rendered from four sides at the girl's scale (74 px a metre: a 2.4 m tree is about 175 px tall) and drawn as pixel art: 28 sprites.
-  The game shows each prop from one side at random; a tree that burns goes half-burnt, then burnt, from the side it stood.
-- **One light, no shading by hand.** All 28 are lit from the upper right, as their 3D guides were. Below, every side of every prop:
-
-<details><summary>the 28 prop sprites on the game's grass</summary>
-
-![the 28 prop sprites on the game's grass: four sides each of a tree, a half-burnt tree, a burnt tree, a bush, a stump, a rock and mushrooms, all lit from the upper right](docs/rain-girl-props.png)
-
-</details>
-
-- **The combo.** Two attacks of one set - a downward cut, a spinning backhand - carried onto her rig, the axe's chop made a
-  sword's cut on an arc, the second started from the first's last pose (`motion.py`), drawn as pixel art in four facings, with water
-  that fades out at twice her height. Press again during the cut and the backhand follows: a ring round her as wide as it reaches.
-- **The effects.** Hits, fires put out, fireballs in flight and on cover, pickups and the backhand's rings are effects from
-  [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), which now comes with SpriteCast: 253 of them, `fxpack.py` to find one and
-  write it out at your sprites' size and in their colours. A ring round her is cut at its middle - the far half behind her, the near half in front.
-
-![Rain Girl up close: the downward cut and the spinning backhand with its water ring, water bursting on the fire monsters, their fireballs flying, a potion and a heart picked up](docs/fx-in-game.gif)
-
-<details><summary>32 of the 253 effects that come with SpriteCast</summary>
-
-![32 of the 253 effects that come with SpriteCast: water splashes, hits, fire, explosions, ice, lightning, holy, shadow, arcane, nature, wind, sword trails, a fireball in flight, pickups](docs/fx-pack.png)
-
-</details>
-
-- More - one palette, her shade under the trees, the cover that stops a fireball, the wind: [how it was made](docs/guide/rain-girl.md).
+- **The girl and the forest:** Tripo models rendered at the game's camera (2:1, 30° down) and redrawn as 96 px pixel art - her walk, attacks and water in four facings, and seven props from four sides each, all lit from the same side.
+- **The effects** are from [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), which comes with SpriteCast: 253 of them, `fxpack.py` to fit one to your sprites.
+- More - the props, the combo, the effects up close: [how it was made](docs/guide/rain-girl.md).
 
 ### The Castle Wall: a side-scroller
 
@@ -180,19 +153,7 @@ water before the forest burns.</i></p>
 
 <p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><b>▶ Play it in your browser</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sunghwan0112/rain-girl-castle-wall">the game's code, and how each picture was made</a><br>No install, no account.</p>
 
-The same girl in a painted, side-scrolling world: she hunts what the rain has woken on a castle wall, round after round, each
-harder than the last. How its pictures were made:
-
-| | how |
-|---|---|
-| **The heroine** - walk, two cuts with water, a jump, a cut from the air, a ladder, a grab; struck, worn out | her design on the girl mannequin (`creature.py`), in three looks as she levels up - one set of guides drawn three times; the last two drawn in 2D from her standing picture |
-| **Five monsters** - a stone wolf, a boar, a stag, a puddle, a storm cloud | one design each, a walk on the mannequin fitted to it, a sheet for being struck (`creature.py`) |
-| **Three townspeople** - a guard, a herbalist, a boy | the same, on the bald man, woman and child |
-| **The board** - the castle wall, sky, far hills, ground, ladders, ledges | painted in 2D; the wall and the lanterns drawn over their own 3D models, seen as the characters are |
-
-Everyone here is on the mannequin - the heroine, the monsters and the townspeople - drawn 8 frames to a sheet, the default, with no trouble: walks one way and moves that do not turn.
-
-No one here - the heroine, a monster or a townsperson - has a 3D model of their own - how they were drawn: [A side-scrolling game](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d).
+The same girl in a painted side-scrolling world, hunting what the rain has woken on a castle wall. Everyone in it - the heroine in three looks as she levels up, five monsters, three townspeople - is drawn on SpriteCast's mannequin, with no 3D model of their own; the board is painted in 2D. How: [A side-scrolling game](#a-side-scrolling-game-one-facing-and-monsters-drawn-in-2d).
 
 ## Walking characters
 

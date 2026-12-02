@@ -147,38 +147,9 @@ Dos juegos pequeños hechos como ejemplo, cada uno en más o menos un día, con 
 <p align="center"><i>Rain Girl, un pequeño juego de acción en pixel art: una niña con impermeable amarillo apaga monstruos de
 fuego con el agua de su paraguas antes de que arda el bosque.</i></p>
 
-- **La niña.** Una ilustración; un modelo de Tripo con esqueleto, renderizado con la cámara del juego (2:1, 30° hacia abajo): caminar
-  con el paraguas, el golpe y de pie, en las cuatro direcciones diagonales (`"facings": 4`), cada fotograma redibujado como pixel art de
-  96 px. El agua que lanza es el efecto del golpe, renderizado en 3D y dibujado igual; el bucle de pie es `idleclip.py`.
-- **El bosque.** Siete objetos - un árbol, un árbol medio quemado, un árbol quemado, un arbusto, un tocón quemado, una roca, setas -
-  cada uno un modelo de Tripo renderizado desde cuatro lados a la escala de la niña (74 px por metro: un árbol de 2,4 m mide unos
-  175 px) y dibujado como pixel art: 28 sprites. El juego muestra cada objeto desde un lado al azar; un árbol que arde pasa a medio
-  quemado y luego a quemado, desde el mismo lado.
-- **Una sola luz, ningún sombreado a mano.** Los 28 reciben la luz desde arriba a la derecha, como sus guías 3D. Abajo, cada lado de
-  cada objeto:
-
-<details><summary>los 28 sprites sobre la hierba del juego</summary>
-
-![los 28 sprites sobre la hierba del juego: cuatro lados de un árbol, un árbol medio quemado, un árbol quemado, un arbusto, un tocón, una roca y setas, todos iluminados desde arriba a la derecha](docs/rain-girl-props.png)
-
-</details>
-
-- **El combo.** Dos ataques de una misma serie - un tajo hacia abajo y un revés giratorio - llevados a su rig, el hachazo
-  convertido en un tajo de espada en arco, el segundo empezando en la última pose del primero (`motion.py`), dibujados como pixel art en
-  cuatro direcciones, con agua que se desvanece al doble de su altura. Pulsa otra vez durante el tajo y sigue el revés: un anillo a su alrededor tan ancho como su alcance.
-- **Los efectos.** Golpes, fuegos apagados, bolas de fuego en vuelo y al chocar, objetos recogidos y los anillos del revés son efectos de
-  [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), que ahora viene con SpriteCast: 253, y `fxpack.py` para encontrar uno y exportarlo
-  al tamaño y en los colores de tus sprites. Un anillo a su alrededor se corta por la mitad: la mitad lejana detrás de ella, la cercana delante.
-
-![Rain Girl de cerca: el tajo hacia abajo y el revés giratorio con su anillo de agua, agua estallando en los monstruos de fuego, sus bolas de fuego volando, una poción y un corazón recogidos](docs/fx-in-game.gif)
-
-<details><summary>32 de los 253 efectos que vienen con SpriteCast</summary>
-
-![32 de los 253 efectos que vienen con SpriteCast: salpicaduras, golpes, fuego, explosiones, hielo, rayos, sagrado, sombra, arcano, naturaleza, viento, estelas de espada, una bola de fuego en vuelo, objetos](docs/fx-pack.png)
-
-</details>
-
-- Más - una sola paleta, la niña oscureciéndose a la sombra de los árboles, la cobertura que para una bola de fuego, el viento: [cómo se hizo](docs/guide/rain-girl.md) (en inglés).
+- **La chica y el bosque:** modelos de Tripo renderizados con la cámara del juego (2:1, 30° hacia abajo) y redibujados como pixel art de 96 px: su caminar, sus ataques y el agua en cuatro direcciones, y siete props desde cuatro lados cada uno, todos con la luz del mismo lado.
+- **Los efectos** son de [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) (CC0), que viene con SpriteCast: 253, y `fxpack.py` para ajustar uno a tus sprites.
+- Más - los props, el combo, los efectos de cerca: [cómo se hizo](docs/guide/rain-girl.md) (en inglés).
 
 ### The Castle Wall: un juego de scroll lateral
 
@@ -186,19 +157,7 @@ fuego con el agua de su paraguas antes de que arda el bosque.</i></p>
 
 <p align="center"><a href="https://sunghwan0112.github.io/rain-girl-castle-wall/"><b>▶ Juégalo en el navegador</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sunghwan0112/rain-girl-castle-wall">el código del juego, y cómo se hizo cada imagen</a><br>Sin instalar nada y sin cuenta.</p>
 
-La misma niña en un mundo pintado de scroll lateral: caza lo que la lluvia ha despertado en la muralla de un castillo, ronda tras
-ronda, cada una más difícil que la anterior. Así se hicieron sus imágenes:
-
-| | cómo |
-|---|---|
-| **La protagonista** - andar, dos cortes con agua, un salto, un corte en el aire, una escalera, un agarre; recibir un golpe, agotada | su diseño sobre el maniquí de niña (`creature.py`), en tres aspectos según sube de nivel - las mismas guías dibujadas tres veces; los dos últimos dibujados en 2D a partir de su imagen de pie |
-| **Cinco monstruos** - un lobo de piedra, un jabalí, un ciervo, un charco, una nube de tormenta | un diseño cada uno, un andar sobre el maniquí ajustado a él, una hoja para cuando recibe un golpe (`creature.py`) |
-| **Tres personas del pueblo** - un guardia, una herbolaria, un niño | lo mismo, sobre el hombre, la mujer y el niño calvos |
-| **El escenario** - la muralla, el cielo, las colinas lejanas, el suelo, escaleras, pasarelas | pintado en 2D; la muralla y los faroles, dibujados sobre sus propios modelos 3D vistos como los personajes |
-
-Todos van sobre el maniquí - la protagonista, los monstruos y la gente del pueblo - dibujados a 8 fotogramas por hoja, el valor por defecto, sin problemas: andares en un sentido y movimientos que no giran.
-
-Ni la protagonista, ni los monstruos, ni la gente del pueblo tienen un modelo 3D propio; cómo se dibujaron: [Un juego de scroll lateral](#un-juego-de-scroll-lateral-una-orientación-y-monstruos-dibujados-en-2d).
+La misma chica en un mundo pintado de desplazamiento lateral, cazando lo que la lluvia ha despertado en una muralla. Todos - la heroína en tres aspectos según sube de nivel, cinco monstruos, tres aldeanos - están dibujados sobre el maniquí de SpriteCast, sin modelo 3D propio; el escenario está pintado en 2D. Cómo: [Un juego de scroll lateral](#un-juego-de-scroll-lateral-una-orientación-y-monstruos-dibujados-en-2d).
 
 ## Personajes que caminan
 
