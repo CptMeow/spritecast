@@ -3,6 +3,14 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.3 — 2026-12-02 — room for the glow, the dash in the fight
+
+- Fixed *(the user: "the effect is cut off at the top on the sideways cut")*: the body's glow - its halo at the hit and the afterimage's soft
+  edge - reach past the drawn body, and the effect's cell ended 2 px past it: the glow was cut flat at the top. The cell now leaves 0.16 of
+  the height round the body.
+- Rain Girl's fight GIF: the lightning dash (`dashfx.py`) between the combo and the shot *(the user)*, the shot fired from where it lands;
+  the level-up GIF drawn again with the glow's room.
+
 ## 0.36.2 — 2026-12-02 — the bullet out to the engines
 
 - **`export.py` carries a shot's bullet** *(before a Reddit post: "the exporter does not carry the bullet yet" - now it does)*: Godot and Phaser

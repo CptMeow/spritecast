@@ -1855,8 +1855,10 @@ def cut_trail(s, d, name, info, at, scale):
         bs = Image.open(d / f'out/{name}.png').convert('RGBA'); bw_ = bs.width // n; body = [np.asarray(bs.crop((i * bw_, 0, (i + 1) * bw_, bs.height)).getchannel('A')) for i in range(n)]
         bb_ = [np.nonzero(b > 40) for b in body]; bb_ = [(x.min(), y.min(), x.max(), y.max()) for y, x in bb_ if len(x)]
         if bb_ and any(tips):                                          # (room for the body's afterimage, and down to the ground for a strike)
-            pad = hpx * 0.12; U0, V0 = min(U0, min(b[0] for b in bb_) - 2), min(V0, min(b[1] for b in bb_) - 2)
-            U1, V1 = max(U1, max(b[2] for b in bb_) + 2), max(V1, max(b[3] for b in bb_) + pad * 0.5)
+            # (with room for the glow round the body - its halo and the afterimage's soft edge reach ~0.15 of the height past it: cut flat
+            #  at the cell's top, the user: "the effect is cut off at the top")
+            pad = hpx * 0.12; gpad = hpx * 0.16; U0, V0 = min(U0, min(b[0] for b in bb_) - gpad), min(V0, min(b[1] for b in bb_) - gpad)
+            U1, V1 = max(U1, max(b[2] for b in bb_) + gpad), max(V1, max(b[3] for b in bb_) + pad * 0.5)
     tw, th = max(1, round(U1 - U0)), max(1, round(V1 - V0)); st = Image.new('RGBA', (tw * n * tx, th), (0, 0, 0, 0))
     for i, (im, (u0, v0, u1, v1)) in cs.items():
         c = im.resize((max(1, round(u1 - u0)), max(1, round(v1 - v0))), Image.LANCZOS); st.alpha_composite(c, (i * tw + round(u0 - U0), round(v0 - V0)))
