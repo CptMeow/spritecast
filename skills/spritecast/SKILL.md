@@ -64,6 +64,7 @@ below and read its reference file before the first step** - this file says what 
 | a character sitting, or put on the user's chair | `charpipe.py sit`, `seat.py` | sitting.md | OpenAI | `sit --draw` |
 | the ground of a map | `ground.py` | ground.md | - | nothing |
 | hits, splashes, fire round the sprites | `fxpack.py` | pixel.md "Effects from the pack" | - | nothing |
+| a lightning dash (drawn sprites): the body across in an instant, a bolt, afterimages, flashes | `dashfx.py` | creature.md "A lightning dash" | - | nothing |
 | a move from elsewhere on the rig (Mixamo FBX, Quaternius / RobotExpressive GLB - CC0, SOMA BVH); a move made of moves; attacks that join into a combo | `addclip.py`, `compose.py`, `motion.py` | character.md "Moves that join" | - | nothing |
 | files for Godot, Unity, Phaser, Aseprite | `export.py` | below | - | nothing |
 | fixing by hand | `touchup.py`; `pixeledit.py`; `bodyedit.py` (a drawn character's proportions and moves, white left over erased, the play order, an effect's muzzle on the drawn frames); `propedit.py` (a held model's muzzle) | touchup.md; pixel.md "Fixing by hand"; creature.md "Proportions by hand" | - | nothing |
@@ -150,7 +151,7 @@ monsters, townspeople - use `creature.py` below, not a 3D model each.
   RobotExpressive (CC0) come with the skill (`motions/`, credited in README) and are read as they are, joined into a new move by `compose.py`, straightened and kept on the ground as they are carried
   - creature.md "Moves from elsewhere". Mixamo still works; offer it when no free move fits.
 - **Weapons and effects on the mannequin**: a held 3D model (`"hold": {"kind": "pistol", "model": "pistol.glb"}` - `props/`), both hands
-  on it (`"support"`), and effects for drawn sprites (`"trail"`: `"muzzle"` for a shot, `"slash"` for a cut) - creature.md "A thing of its own in the hand".
+  on it (`"support"`), and effects for drawn sprites (`"trail"`: `"muzzle"` for a shot, `"slash"` for a cut) - creature.md "A thing of its own in the hand"; a lightning dash: `dashfx.py`.
 - `render` renders each action in every facing, `draw` draws them after the walk (2 sheets a facing), `finish` packs →
   `out/<name>-<facing>.png` and `"actions"` in `character.json`. Show the renders first; a clip with a long still tail takes
   `"t0"` / `"t1"`.

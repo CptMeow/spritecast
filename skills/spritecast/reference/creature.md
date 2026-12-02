@@ -268,8 +268,17 @@ and laid over the body at its offset (charpipe.py, creature.py `cut`). Two style
 - **`"slash"`** - a cut: a picture laid along the band between the blade's tip and its middle (`"band": "image"`, `"band_image"`), tinted
   `"color2"` (its tail) to `"color"` (now); `"width_band"` (0.75; 1.0 the whole blade), `"span"` (how far back, in frames), `"alpha"`.
   Rain Girl's: `{"style": "slash", "color": "#fff3a0", "color2": "#ff9800", "width_band": 1.0, "span": 2.2, "band_image": "smooth/slashband-bold.png"}`.
-  The style keeps the whole recent arc (`"one_stroke": false`): cut at each turn, as the swing styles are, a Quaternius combo's band was gone
+  The band's path is smoothed (`"smooth"`, 0.05 of its length; 0 none) - laid out evenly along it, each point averaged with its neighbours, its
+  ends kept: as sampled it followed every wobble of the carried wrist and folded sharply where a combo's cut turned *(the user: "rounder?")*;
+  averaged over time instead, a fast cut's sweep came out shorter. The style keeps the whole recent arc (`"one_stroke": false`): cut at each turn, as the swing styles are, a Quaternius combo's band was gone
   in 7 of 8 frames.
+- **`"lightning"`** - a cut that leaves a bolt: `"trail": {"style": "lightning"}` - a jagged bolt drawn in the game's px along the blade tip's
+  last frames, on ONE circle fitted to them (a swing turns round the shoulder: a curve through a few frames' points kinked - the user:
+  "rounder?"), crackling only a little (`"bolt"`: `"span"` 3 frames, `"width"` 0.02 of the body's height, `"jag"` 0.012, `"forks"` 2, `"color"`), two strands and branches
+  round a white core, thin at its tail, and electric sparks and glints from the blade (Kenney's arc and flare). And *(the user: "a flash at the
+  tip as it cuts, a flicker as it fades")*: a star at the tip in the frame it moves fastest (`"flash"` 0.45 of the height, 0 none); the bolt
+  flickering out over the three frames after a swing ends. Drawn by `cut`, not in 3D: a
+  bolt picture laid along a sprite-sized arc was squeezed into a golden smear *(the user: "the water is a pity in this move - lightning?")*.
 - Blended normally on the clear effect layer (added, they left no opacity there - the game lays the layer over the sprite anyway).
 - **The muzzle on the DRAWN frames** *(the user: "the drawn gun is not quite where the 3D one is - mark it on the generated pictures")* -
   `bodyedit.py`'s **Muzzle** mode, for a move with an effect: the 3D muzzle shown on each drawn frame (`"tips"` in the trail, recorded at render),
@@ -282,6 +291,17 @@ and laid over the body at its offset (charpipe.py, creature.py `cut`). Two style
 B -> C -> Sword_Idle), and the actions cut from it: `ready` (the stance, 4 frames, looped), each attack WITH its return to the stance (the slash
 8 frames, the combo 10). Drawn so, the moves meet where the stance is. In `compose.py`: `"blend"` (0.2 between the stance and an attack, 0.05
 between cuts that start where the one before ends), a step's `"ground": false` for a leap (and the action `"air": true`).
+
+**A lightning dash** *(the user: "an effect like a lightning-flash dashing cut - with what we have")* - `dashfx.py`, free, for a move drawn in place
+that the game carries across in an instant (a lunge, a dashing cut: Quaternius's `Sword_Dash`, baked with its ready stance by `motions/dash-fight.json`):
+`python dashfx.py hero.json dash --distance 700 --cross 2,3 --land 4 --preview dash.mp4 --bg field.png`. The body crosses `--distance` px in
+`--cross-time` (0.13 s) showing the `--cross` frames (the lunge held: its strides hidden by the speed), lands on `--land` and holds it `--hold` s;
+left behind: a jagged bolt along the path at `--height` of the body (two strands and `--forks` branches, a glow of `--color` round a white core,
+flickering out), `--ghosts` light afterimages where it passed, a flash where it left and a bigger one where it landed, sparks round the crouch
+before and the landing after (Kenney's flare and arc, tinted). Written for the game: `out/<move>-dash.png` (a grid, laid in the WORLD at the dash's
+start, not on the body) and `out/<move>-dash.json` - its offset from the start's anchor, 30 frames a second, a `"timeline"` of the body's frame and
+its x for each effect frame, and `"strike"` (the frame it lands: the hit, the camera shake). The preview darkens the scene while the bolt is out:
+on a bright meadow the bolt was lost (Rain Girl's, 288 px tall: drawn $0.07, the rest free).
 
 ## Seen from above (`"view": "above"`)
 For an isometric or top-down game: the mannequin's walk rendered by a game camera 30° above (`"pitch"`), in all eight facings

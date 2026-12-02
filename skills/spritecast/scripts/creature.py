@@ -354,7 +354,9 @@ def render_once(spec, text, copied=False):
     rj = spec.parent / 'mannequin/render/render.json'
     # (and not older than the renderer: an update that changes how a mannequin is rendered - its eyes in 0.32, its shadow's sun in 0.33 - renders
     # it anew; by the spec alone the README's stag, wolf and herbalist kept the eyeless renders of the day before - the user: "the woman has no eyes")
-    made_by = max((HERE / f).stat().st_mtime for f in ('render_char.html', 'charpipe.py'))
+    # (and not older than the effects either: a trail's style or picture changed - a bolder lightning band - left the old trail renders in place)
+    made_by = max([(HERE / f).stat().st_mtime for f in ('render_char.html', 'charpipe.py')] + [f.stat().st_mtime for f in (HERE.parent / 'effects').glob('*.json')]
+                  + [f.stat().st_mtime for f in (HERE.parent / 'effects' / 'smooth').glob('*.png')])
     if not copied and spec.exists() and spec.read_text() == text and rj.exists() and rj.stat().st_mtime > max(spec.stat().st_mtime, made_by):
         print('mannequin: its renders are there, of this same mannequin - not rendered again (delete mannequin/render to render it anew)'); return ''
     spec.write_text(text); return charpipe_render(spec)
@@ -1827,19 +1829,101 @@ def cut_trail(s, d, name, info, at, scale):
         if not b: continue
         (u0, v0), (u1, v1) = at(b[0] * r, b[1] * r, i // tx), at(b[2] * r, b[3] * r, i // tx); cs[i] = (im.crop(b), (u0, v0, u1, v1))
     if not cs: return None
-    U0 = min(v[1][0] for v in cs.values()); V0 = min(v[1][1] for v in cs.values()); U1 = max(v[1][2] for v in cs.values()); V1 = max(v[1][3] for v in cs.values())
-    tw, th = max(1, round(U1 - U0)), max(1, round(V1 - V0)); st = Image.new('RGBA', (tw * n * tx, th), (0, 0, 0, 0))
-    for i, (im, (u0, v0, u1, v1)) in cs.items():
-        c = im.resize((max(1, round(u1 - u0)), max(1, round(v1 - v0))), Image.LANCZOS); st.alpha_composite(c, (i * tw + round(u0 - U0), round(v0 - V0)))
-    st.save(d / f'out/{name}-trail.png', optimize=True)
-    # (the far end - a gun's muzzle - on each effect cell, in the body frame's px: where the effect starts; bodyedit.py moves the effect from
-    #  there to where the DRAWN gun has it)
+    # (the far end - a gun's muzzle, a blade's tip - on each effect cell, in the body frame's px: where the effect starts; bodyedit.py moves the
+    #  effect from there to where the DRAWN gun has it; a "bolt" is drawn along it)
     rj = d / 'mannequin/render/render.json'; tips_r = (json.loads(rj.read_text()).get('tips') or {}).get(f'{name}-east') if rj.exists() else None; tips = []
     for i in range(n * tx):
         tp = tips_r[i] if tips_r and i < len(tips_r) else None
         if tp: rr = Wr / tp[2]; u_, v_ = at(tp[0] * rr, tp[1] * rr, i // tx); tips.append([round(u_, 1), round(v_, 1)])
         else: tips.append(None)
+    U0 = min(v[1][0] for v in cs.values()); V0 = min(v[1][1] for v in cs.values()); U1 = max(v[1][2] for v in cs.values()); V1 = max(v[1][3] for v in cs.values())
+    bo = (CP.effect_of(tr, d) or {}).get('bolt'); hpx = float(s.get('height') or 144)
+    if bo and any(tips):
+        pad = hpx * 0.12; P_ = [p for p in tips if p]
+        U0, V0 = min(U0, min(p[0] for p in P_) - pad), min(V0, min(p[1] for p in P_) - pad); U1, V1 = max(U1, max(p[0] for p in P_) + pad), max(V1, max(p[1] for p in P_) + pad)
+    tw, th = max(1, round(U1 - U0)), max(1, round(V1 - V0)); st = Image.new('RGBA', (tw * n * tx, th), (0, 0, 0, 0))
+    for i, (im, (u0, v0, u1, v1)) in cs.items():
+        c = im.resize((max(1, round(u1 - u0)), max(1, round(v1 - v0))), Image.LANCZOS); st.alpha_composite(c, (i * tw + round(u0 - U0), round(v0 - V0)))
+    if bo and any(tips): bolt_cells(st, tips, tw, th, round(U0), round(V0), hpx, bo if isinstance(bo, dict) else {}, tr)
+    st.save(d / f'out/{name}-trail.png', optimize=True)
     return {'file': f'{name}-trail.png', 'frame': [tw, th], 'offset': [round(U0), round(V0)], 'frames': n * tx, 'per_frame': tx, **({'tips': tips} if any(tips) else {})}
+
+
+def bolt_cells(st, tips, tw, th, U0, V0, hpx, bo, tr):
+    """A LIGHTNING BOLT drawn in the game's px along the blade tip's path ("bolt" in the trail's style: effects.json "lightning") - over each
+    effect cell, the tip's last `span` frames joined by a smooth curve, made jagged, two strands and a few branches, a glow round a white core,
+    thin and faint at its tail. Drawn here, not in 3D: a band picture laid along a sprite-sized arc squeezed its bolt into a golden smear
+    (the user: "the water is a pity in this move - lightning instead?"). And (the user, asking for more): a FLASH at the tip in the frame the
+    blade moves fastest ("flash", 0.45 of the height); the bolt FLICKERING out over the frames after a swing ends."""
+    import random
+    from PIL import ImageDraw
+    rnd = random.Random(11); span = int(bo.get('span', 3)); col = tuple(int((bo.get('color') or '#ffaa14').lstrip('#')[k:k + 2], 16) for k in (0, 2, 4))
+    w = max(1.4, hpx * float(bo.get('width', 0.012)))
+    def jag(pts, rough):
+        out = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L) if L else (0, 0); k = max(1, int(L / (hpx * 0.035)))
+            for q in range(1, k + 1):
+                f = q / k; o = 0 if q == k else rnd.uniform(-1, 1) * hpx * rough
+                out.append((a[0] + (b[0] - a[0]) * f + nx * o, a[1] + (b[1] - a[1]) * f + ny * o))
+        return out
+    def curve(P, per=6):
+        if len(P) < 3: return P
+        Q = [P[0]] + P + [P[-1]]; out = []
+        for k in range(1, len(Q) - 2):
+            p0, p1, p2, p3 = Q[k - 1], Q[k], Q[k + 1], Q[k + 2]
+            for q in range(per):
+                u = q / per; u2, u3 = u * u, u * u * u
+                out.append(tuple(0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3) for c in (0, 1)))
+        return out + [P[-1]]
+    def arc(P, per=10):
+        """the tip's points on ONE circle (a swing turns round the shoulder): fitted, and the arc between the first and last walked through the
+        middle ones' side - round, where a curve through a few frames' points kinked at each (the user: "the trail goes zigzag - rounder?")"""
+        if len(P) < 3: return None
+        A = np.array([[x, y, 1.0] for x, y in P]); bb = np.array([-(x * x + y * y) for x, y in P])
+        try: D_, E_, F_ = np.linalg.lstsq(A, bb, rcond=None)[0]
+        except Exception: return None
+        cx, cy = -D_ / 2, -E_ / 2; r2 = cx * cx + cy * cy - F_
+        if r2 <= 0: return None
+        r = math.sqrt(r2); res = max(abs(math.hypot(x - cx, y - cy) - r) for x, y in P)
+        if r > hpx * 3 or res > r * 0.25: return None                 # (nearly straight, or not one turn: the curve instead)
+        ang = [math.atan2(y - cy, x - cx) for x, y in P]; un = [ang[0]]
+        for q in ang[1:]: un.append(un[-1] + (q - un[-1] + math.pi) % (2 * math.pi) - math.pi)
+        a0, a1 = un[0], un[-1]; k = max(per, int(abs(a1 - a0) * r / (hpx * 0.02)))
+        return [(cx + r * math.cos(a0 + (a1 - a0) * q / k), cy + r * math.sin(a0 + (a1 - a0) * q / k)) for q in range(k + 1)]
+    fl = Image.open(HERE.parent / 'effects' / 'smooth' / 'flare.png').convert('RGBA'); fl = fl.crop((0, 0, fl.height, fl.height))
+    star = Image.new('RGBA', fl.size, (255, 246, 200, 0)); star.putalpha(fl.getchannel('A'))
+    sp = [math.hypot(tips[i][0] - tips[i - 1][0], tips[i][1] - tips[i - 1][1]) if i and tips[i] and tips[i - 1] else 0.0 for i in range(len(tips))]
+    put = lambda i, G: (lambda cell: (cell.alpha_composite(G), st.paste(cell, (i * tw, 0))))(st.crop((i * tw, 0, (i + 1) * tw, th)))
+    def faded(G, k): G = G.copy(); G.putalpha(G.getchannel('A').point(lambda v: round(v * k))); return G
+    last = None
+    for i in range(len(tips)):
+        P = [(p[0] - U0, p[1] - V0) for p in tips[max(0, i - span):i + 1] if p]
+        if len(P) < 2 or sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(P, P[1:])) < hpx * 0.15:
+            if last is not None and 1 <= i - last[0] <= 3: put(i, faded(last[1], (0.7, 0.2, 0.45)[i - last[0] - 1]))      # flickering out
+            continue
+        C = arc(P) or curve(P); main = jag(C, float(bo.get('jag', 0.012))); second = jag(C, float(bo.get('jag', 0.012)) * 2)
+        forks = []
+        for _ in range(int(bo.get('forks', 2))):
+            a = rnd.choice(main[len(main) // 3:]); ang = rnd.uniform(0, 2 * math.pi); L = hpx * rnd.uniform(0.08, 0.16)
+            forks.append(jag([a, (a[0] + math.cos(ang) * L, a[1] + math.sin(ang) * L)], 0.035))
+        G = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); g = ImageDraw.Draw(G)
+        for pts, k in [(main, 1.0), (second, 0.5)] + [(f, 0.45) for f in forks]: g.line(pts, fill=col + (255,), width=max(1, round(w * 3.5 * k)), joint='curve')
+        G = G.filter(ImageFilter.GaussianBlur(w * 1.6)); Cc = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); c = ImageDraw.Draw(Cc)
+        for pts, k in [(main, 1.0), (second, 0.5)] + [(f, 0.45) for f in forks]:
+            c.line(pts, fill=(255, 244, 170, 255), width=max(1, round(w * k)), joint='curve')
+        c.line(main, fill=(255, 255, 248, 255), width=max(1, round(w * 0.5)))
+        G.alpha_composite(Cc)
+        # thin at the tail: faded along the curve from its first point to the last
+        x0, y0 = C[0]; x1, y1 = C[-1]; dx, dy = x1 - x0, y1 - y0; LL = dx * dx + dy * dy or 1
+        a = np.asarray(G.getchannel('A')).astype(float); yy, xx = np.mgrid[0:th, 0:tw]; f = np.clip(((xx - x0) * dx + (yy - y0) * dy) / LL, 0, 1)
+        G.putalpha(Image.fromarray((a * (0.25 + 0.75 * f)).astype(np.uint8)))
+        put(i, G); last = (i, G)
+        # the flash: the frame the tip moves fastest in its swing
+        if bo.get('flash', 0.45) and tips[i] and sp[i] > hpx * 0.25 and sp[i] >= (sp[i - 1] if i else 0) and sp[i] >= (sp[i + 1] if i + 1 < len(sp) else 0):
+            z = max(4, round(hpx * float(bo.get('flash', 0.45)))); S_ = star.resize((z, z), Image.LANCZOS); x_, y_ = tips[i][0] - U0, tips[i][1] - V0
+            F = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); F.alpha_composite(S_, (round(x_ - z / 2), round(y_ - z / 2)))
+            S2 = faded(S_.rotate(45), 0.5).resize((round(z * 0.7),) * 2); F.alpha_composite(S2, (round(x_ - z * 0.35), round(y_ - z * 0.35))); put(i, F)
 
 
 # ---- any other animation: four moments said in words ------------------------------------------------------------------------------------

@@ -14,10 +14,10 @@ e, sem Tripo nem um modelo 3D de cada um, personagens, monstros e moradores da v
 <p align="center"><b>A grande atualização (0.32).</b> Todo movimento é desenhado sobre o próprio manequim 3D do SpriteCast - sem Tripo, sem um modelo 3D do seu personagem.<br>
 O modelo de imagem segue a pose do manequim <b>e as suas proporções</b> - a altura, o comprimento dos membros, o corpo - então é o manequim que decide a forma do seu personagem e como ele se move.<br>
 Por isso o manequim é o mais importante, e cada um é feito com cuidado.<br>
-Uma caminhada, qualquer movimento do Mixamo (ataques, um aceno), uma espada na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
+Uma caminhada, qualquer um dos 86 movimentos gratuitos que vêm com a skill (ataques, um giro, um joinha), uma espada ou uma pistola na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
 <b>Um conjunto de guias, quantas aparências quiser:</b> a Rain Girl sobe de nível - armadura nova, espada mais longa - e todo movimento continua igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé, virando-se para nós ao parar e fazendo joinha - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual, sobre o manequim de mulher: a caminhada, depois um giro para nós ao parar e um joinha - <b>desenhada sobre movimentos livres CC0</b> (Universal Animation Library da Quaternius) unidos em um só com <code>compose.py</code>, endireitados e apoiados no chão ao serem levados. Os movimentos do Mixamo continuam valendo, mas a maioria agora sai só com a skill: o trabalho fica mais rápido. O giro e o joinha têm 4 quadros cada (uma folha cada, $0.12), escolhidos no <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé, virando-se para nós ao parar e fazendo joinha - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual, sobre o manequim de mulher: a caminhada, depois um giro para nós ao parar e um joinha - <b>desenhada sobre movimentos livres CC0</b> (Universal Animation Library da Quaternius) unidos em um só com <code>compose.py</code>, endireitados e apoiados no chão ao serem levados. Nada para baixar: os movimentos vêm com a skill. O giro e o joinha têm 4 quadros cada (uma folha cada, $0.12), escolhidos no <code>bodyedit.py</code>.</i></p>
 
 <p align="center"><b>Valeu, <a href="https://quaternius.com">Quaternius</a>!</b> A Universal Animation Library 1 e 2, livre (CC0), agora vem junto em <code>skills/spritecast/motions</code>: caminhadas, idles, combate, fazenda e mais, prontos para usar. Se ajudar, apoie a Quaternius no <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 
@@ -72,7 +72,7 @@ todo frame é a mesma pessoa, e ela anda de verdade.
 |---|---|---|---|
 | **Uma personagem que anda** | uma ilustração | caminhada em 8 direções, poses paradas, uma sombra por quadro | **$2.9** (desenho $2.1 + Tripo $0.75) |
 | **Uma personagem que anda, sobre um manequim 3D** | uma descrição e uma imagem do seu jogo | uma caminhada em 8 direções vista de cima (ou de lado), desenhada sobre o manequim 3D do SpriteCast, sem fazer um modelo 3D dela | **$0.54** ($0.06 o design + $0.06 por direção) |
-| **Outra ação** | um nome (Tripo: rápido) ou um FBX do Mixamo (mais natural) | correr, pular, cortar, arremessar... em 8 direções | **$0.8-1.5** por ação (desenho $0.7-1.4 + Tripo $0.10; um FBX: grátis) |
+| **Outra ação** | um nome (Tripo: rápido) ou um dos movimentos gratuitos incluídos (mais natural) | correr, pular, cortar, arremessar... em 8 direções | **$0.8-1.5** por ação (desenho $0.7-1.4 + Tripo $0.10; um movimento incluído: grátis) |
 | **Pixel art** | uma personagem que anda | sprites com cerca de 100 px de altura | **$1.35** uma caminhada em 8 direções ($0.075 por folha) |
 | **Um animal** | uma ilustração | caminhada de quatro patas em 8 direções | **$2.8** (desenho $2.5 + Tripo $0.30) |
 | **A protagonista de um jogo de rolagem lateral** | uma ilustração | um andar e a pose parada vistos de lado (uma direção desenhada, a outra é o espelho dela), as ações dela | **$1.1** (desenho $0.33 + Tripo $0.75), cada ação ~$0.3 |
@@ -96,7 +96,7 @@ Esses são os valores que cada script mostra antes de gastar; as contas vieram u
 | | |
 |---|---|
 | ![andando em 8 direções](docs/character-walk.gif) | ![correndo, pulando e golpeando com um guarda-chuva](docs/actions.gif) |
-| **[Uma caminhada em 8 direções](#personagens-que-andam)** a partir de uma ilustração, uma sombra por frame | **[Ações](#mais-ações-correr-pular-golpear)**: correr, pular, golpear - ou qualquer clipe do Mixamo |
+| **[Uma caminhada em 8 direções](#personagens-que-andam)** a partir de uma ilustração, uma sombra por frame | **[Ações](#mais-ações-correr-pular-golpear)**: correr, pular, golpear - ou qualquer um dos 86 movimentos gratuitos incluídos |
 | ![sprites em pixel art arremessando bolas de neve de cinco jeitos num chão isométrico](docs/pixel-throw.gif) | ![um gato laranja rajado com capa de chuva amarela andando em 8 direções](docs/animal-walk.gif) |
 | **[Pixel art](#pixel-art-tamanho-de-fliperama)**, com cerca de 100 px de altura, com coisas que são seguradas e arremessadas | **[Animais de quatro patas](#animais-de-quatro-patas)**, sem rig comprado |
 | ![a garota da chuva sentada em dez assentos diferentes](docs/seats.png) | ![guia → sprite](docs/showcase.png) |
@@ -109,7 +109,7 @@ Esses são os valores que cada script mostra antes de gastar; as contas vieram u
 ## O que pedir
 
 - *"Aqui está minha personagem (hero.png). Faça ela andar em 8 direções."*
-- *"Adicione uma corrida e um pulo. E um arremesso - aqui está um clipe do Mixamo (Throw.fbx); coloque uma bola de neve na mão dela."*
+- *"Adicione uma corrida e um pulo. E um arremesso - aqui está um clipe (Throw.fbx); coloque uma bola de neve na mão dela."*
 - *"Nosso jogo é em pixel art. Faça ela andar e arremessar como sprites em pixel, com cerca de 96 px de altura."*
 - *"Faça ela sentar, e coloque ela nesta poltrona."*
 - *"Faça um NPC lojista, um senhor de cardigã marrom, em quatro direções."* (uma figura posada: uma descrição basta)
@@ -163,7 +163,7 @@ fogo com a água do guarda-chuva antes que a floresta queime.</i></p>
 
 </details>
 
-- **O combo.** Dois movimentos do Mixamo de uma mesma série - um corte para baixo e um revés giratório - levados para o rig dela, o golpe de
+- **O combo.** Dois ataques de uma mesma série - um corte para baixo e um revés giratório - levados para o rig dela, o golpe de
   machado transformado num corte de espada em arco, o segundo começando na última pose do primeiro (`motion.py`), desenhados em pixel art em
   quatro direções, com água que some ao dobro da altura dela. Aperte de novo durante o corte e vem o revés: um anel em volta dela tão largo quanto o alcance.
 - **Os efeitos.** Acertos, fogos apagados, bolas de fogo voando e batendo na cobertura, itens pegos e os anéis do revés são efeitos do
@@ -256,8 +256,8 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # grátis: 
 
   ![a sombra do mesmo quadro da caminhada com um sol de 0,27, 2, 4,5 e 8 graus de raio: em cima sob o manequim, embaixo sob o guarda de capa - a sombra nítida do sol pequeno é a do manequim careca, a de 4,5 graus é suave o bastante para conter a capa](docs/shadow-sun-sizes.png)
 
-**Quando fazer o próprio modelo 3D: pixel art.** O manequim é para sprites pintados - de lado ou de cima, uma arma na mão, ataques do
-Mixamo. Para pixel art, de lado ou de cima, faça o modelo 3D próprio da personagem no Tripo ([acima](#personagens-que-andam)) e desenhe com
+**Quando fazer o próprio modelo 3D: pixel art.** O manequim é para sprites pintados - de lado ou de cima, uma arma na mão, ataques dos
+movimentos gratuitos incluídos. Para pixel art, de lado ou de cima, faça o modelo 3D próprio da personagem no Tripo ([acima](#personagens-que-andam)) e desenhe com
 `pixelart.py` - o nosso jogo [Rain Girl](https://sunghwan0112.github.io/rain-girl/) foi feito exatamente assim. Reduzido a pixels de sprite,
 o manequim deixa ao modelo de imagem pouco demais para seguir: o que ele segura vira uma linha de um pixel (num teste o 3D levantava o
 guarda-chuva para a frente e três quadros de oito o desenharam pendurado), e as pernas de uma caminhada saíram erradas.
@@ -342,7 +342,7 @@ todo frame (por enquanto um guarda-chuva, uma pistola ou uma pistola d'água; a 
 modelo de imagem parte por parte - com mais cuidado a ponta que fica na mão (o cabo, o primeiro trecho da haste), que é pequena e fica contra
 o corpo, e é onde ele chuta, se não for assim.
 
-**Qual usar: Tripo para poupar tempo, Mixamo quando o resultado importa.** A Tripo dá os movimentos num passo, sem baixar nada, e andar, correr ou pular (de mãos vazias) saem bem com ela. Quando o resultado importa mais que o tempo, recomendamos o [Mixamo](https://www.mixamo.com/#/?page=1&query=melee&type=Motion%2CMotionPack) (grátis, com uma conta Adobe), sobretudo para ataques: movimentos capturados parecem mais naturais, há milhares, e os ataques de uma mesma série começam e terminam na mesma guarda, então se encadeiam em combos (`motion.py link`). Leva um pouco mais: baixe um (FBX Binary, 30 fps, Without Skin) e `addclip.py hero.json Move.fbx name` o passa para o esqueleto do personagem, de graça. O porém: o Mixamo não tem API, então o SpriteCast não consegue baixar dele - você vai ao site, olha os movimentos e baixa você mesmo; o Claude te dá o link de busca. Nunca coloque os FBX num repositório público.
+**Qual usar: Tripo para poupar tempo, os movimentos incluídos quando o resultado importa.** A Tripo dá os movimentos num passo, sem baixar nada, e andar, correr ou pular (de mãos vazias) saem bem com ela. Quando o resultado importa mais que o tempo, use os movimentos gratuitos que vêm com o SpriteCast (`skills/spritecast/motions`: Universal Animation Library 1 e 2 da Quaternius, CC0 - 86 movimentos: caminhadas, corridas, poses paradas, ataques de espada e de pistola, rolamentos, acenos e mais), sobretudo para ataques: parecem mais naturais, e os ataques de espada começam e terminam na mesma guarda, então se encadeiam em combos (`compose.py`, `motion.py link`). `addclip.py hero.json quaternius/UAL1_Standard.glb#Sword_Attack slash` passa um para o esqueleto do personagem, de graça. Um clipe seu (FBX, GLB ou BVH) é passado do mesmo jeito.
 
 ![a garota da chuva correndo, pulando e golpeando com o guarda-chuva - o golpe visto de lado](docs/actions.gif)
 
@@ -421,7 +421,7 @@ frames dele.
 
 ![O combo de dois golpes da menina da chuva em pixel art de 96 px, com água e com fogo: o rastro do golpe e os anéis do pacote de efeitos (fxpack --set water-swing, fire-swing)](docs/combo-water-fire.gif)
 
-Um combo em pixel art - o corte para baixo e o revés giratório da Rain Girl em quatro direções, com a água e o anel do revés (`motion.py`, `fxpack.py`; os dois movimentos do Mixamo: "O combo da Rain Girl como preset" em [Pixel art](#pixel-art-tamanho-de-fliperama)):
+Um combo em pixel art - o corte para baixo e o revés giratório da Rain Girl em quatro direções, com a água e o anel do revés (`motion.py`, `fxpack.py`):
 
 ![O combo da Rain Girl em pixel art em quatro direções: o corte para baixo e depois o revés giratório com a espiral de água, um anel em volta dela e outro no chão](docs/combo-pixel.gif)
 
@@ -481,11 +481,10 @@ Cerca de $0.075 por folha: uma caminhada nas oito direções são 18 folhas (cer
 - **Coisas seguradas e arremessadas.** `"hold": {"kind": "snowball", "until": "auto"}` coloca o objeto na mão e o solta quando a mão
   se move mais rápido. O `pixel.json` então diz em qual frame, onde no frame, para que lado e a que velocidade - o bastante para sua engine criar
   o projétil - e você recebe a bola, seu formato em voo e uma explosão de 4 frames. A imagem acima são esses dados reproduzidos.
-- **Qualquer animação do Mixamo**, levada para o rig como em [Mais ações](#mais-ações-correr-pular-golpear): o arremesso
+- **Qualquer clipe de animação** (FBX, GLB ou BVH - os movimentos gratuitos incluídos também), levada para o rig como em [Mais ações](#mais-ações-correr-pular-golpear): o arremesso
   acima entrou com `addclip.py hero.json Throw.fbx throw`.
 - **Combos que se encadeiam.** `motion.py` liga um ataque ao seguinte como os jogos fazem: o segundo começa na pose em que o primeiro
-  termina, sem mexer no golpe; também põe de volta no chão os pés de um clipe importado e transforma um golpe de machado num corte de espada em arco. Grátis, no rig - [a receita, do Mixamo ao jogo](skills/spritecast/reference/character.md).
-- **O combo da Rain Girl como preset.** Baixe você mesmo os dois movimentos do Mixamo, com as configurações de [Mais ações](#mais-ações-correr-pular-golpear) e sem redução de keyframes: [Standing Melee Attack Downward](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Downward&type=Motion%2CMotionPack) e [Standing Melee Attack Backhand](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Backhand&type=Motion%2CMotionPack). `motion.py preset hero.json rain-girl-combo` faz neles as mesmas mudanças com os mesmos números e põe as duas ações na especificação. O preset guarda só as mudanças, nunca os movimentos - [o que foi mudado](docs/guide/pixel-art.md#pixel-art-arcade-size) (em inglês).
+  termina, sem mexer no golpe; também põe de volta no chão os pés de um clipe importado e transforma um golpe de machado num corte de espada em arco. Grátis, no rig - [a receita, de um clipe ao jogo](skills/spritecast/reference/character.md).
 - **Ele se revisa.** Cada frame é comparado com seu render (a pose, o objeto segurado); `--redraw` desenha de novo as folhas marcadas
   e fica com o melhor desenho. Os 40 frames do arremesso passaram todos depois de um redesenho.
 - **Depois, um editor de pixel para o finzinho.** Nem toda pixel art sai por regra. `pixeledit.py hero.json` abre todos os frames
@@ -569,7 +568,7 @@ rostos mais grosseiros. 64 é o que sai bem.
 </details>
 
 Os dois conjuntos estão em [`examples/rain_chibi`](examples/rain_chibi): o design de três cabeças desenhado a partir da garota da chuva, seu turnaround, o
-spec, `pixel64/` (caminhada e arremesso em oito direções, 128 frames, cada um com sua sombra; nenhum pixel foi tocado à mão) e `pixel32/` feito a partir dele. O arremesso dela é um clipe do Mixamo aplicado com `addclip.py --clear-head 55`; o clipe e o
+spec, `pixel64/` (caminhada e arremesso em oito direções, 128 frames, cada um com sua sombra; nenhum pixel foi tocado à mão) e `pixel32/` feito a partir dele. O arremesso dela é um clipe aplicado com `addclip.py --clear-head 55`; o clipe e o
 rig não estão no repositório.
 
 <details><summary>o mesmo personagem pequeno de cinco jeitos</summary>

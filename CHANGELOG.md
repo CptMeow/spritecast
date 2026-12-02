@@ -3,6 +3,28 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.0 — 2026-12-02 — a lightning dash, and the free moves everywhere
+
+- **A lightning dash** *(the user: "an effect like a lightning-flash dashing cut, with what we have")*: `dashfx.py` - a move drawn in place (a
+  lunge, Quaternius's `Sword_Dash` baked with its ready stance: `motions/dash-fight.json`) carried across in an instant, a jagged bolt left along
+  its path (two strands, branches, a glow round a white core, flickering out), light afterimages, a flash where it left and where it landed,
+  sparks (Kenney's flare and arc, tinted). For the game: the effect's sheet laid in the world at the dash's start, and its data - the body's frame
+  and x for each effect frame, the frame it strikes. `--preview` darkens the scene while the bolt is out (on a bright meadow it was lost).
+- **No Mixamo in the README** *(the user: "take out the Mixamo descriptions")*: the moves are the 86 free ones that come with the skill; "Rain
+  Girl's combo as a preset", which needed two downloaded Mixamo moves, is gone from it. A clip of your own (FBX, GLB, BVH) still carries the same way.
+- **The level-up GIF on the free moves** *(the user: "the knight and the grander knight's attacks - change them to the current attacks")*: Rain
+  Girl's three looks drawn again on Quaternius's sword attack and combo, each returning to the ready stance, the frames played as picked for
+  the fight GIF (the combo's last two, its return, left out) - with lightning *(the user: "the water is a pity in this move - lightning?")*.
+- **A lightning trail**: `"trail": {"style": "lightning"}` - a jagged bolt drawn by `cut` in the game's px along the blade tip's last frames
+  (two strands, branches, a glow round a white core, thin at its tail) and electric sparks from the blade. A bolt picture laid along the 3D
+  band, as the slash's is, was squeezed into a golden smear at sprite size. On ONE circle fitted to the tip's points (a swing turns round the shoulder;
+  a curve through a few frames' points went zigzag - the user: "rounder?"); a flash at the tip as it cuts fastest, the bolt flickering out *(the user)*.
+- **Rounder sword trails** *(the user: "the sword's trail - smoother, rounder?")*: every band trail's path is smoothed along its length before
+  it is laid (`"smooth"`, 0.05; 0 none) - the carried wrist's wobble and a combo's sharp folds gone, the sweep as long as it was (smoothed over
+  time instead, a fast cut's few samples were pulled in). The fight GIF is drawn again with it.
+- Fixed: a trail's style or picture changed in `effects/` did not render again (the renders were kept while the spec was unchanged) - the
+  renders now follow the effects too.
+
 ## 0.35.0 — 2026-12-01 — moves without a download: free libraries, joined, set right
 
 *(the user: "Mixamo moves can still be fetched, but most things now take the skill alone - the work goes faster")*

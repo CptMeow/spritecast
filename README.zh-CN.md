@@ -14,10 +14,10 @@
 <p align="center"><b>大更新 (0.32)。</b>每个动作都画在 SpriteCast 自己的 3D 人体模型上 - 不需要 Tripo,也不需要角色的 3D 模型。<br>
 图像模型不仅跟随模型的姿势,还跟随它的<b>比例</b> - 身高、四肢长度、体型。所以角色的样子和动作由模型决定。<br>
 这就是模型最重要的原因,每一个都精心制作。<br>
-走路、任何 Mixamo 动作(攻击、挥手)、手中的剑、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
+走路、技能自带的 86 个免费动作中的任意一个(攻击、转身、竖大拇指)、手中的剑或手枪、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
 <b>一套指引,任意多种外观:</b>雨女孩升级后换上盔甲和更长的剑,每个动作都保持不变。</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来，停下时转向我们并竖起大拇指 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路,停下时转向我们,竖起大拇指 - <b>用免费的 CC0 动作</b>(Quaternius 的 Universal Animation Library)通过 <code>compose.py</code> 连成一个动作画出,移植时挺直了姿势并让脚贴住地面。Mixamo 动作仍然可以照常下载使用,但现在大多数动作只用技能就能完成,工作更快。转身和竖拇指各 4 帧(各一张,$0.12),帧在 <code>bodyedit.py</code> 里挑选。</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来，停下时转向我们并竖起大拇指 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路,停下时转向我们,竖起大拇指 - <b>用免费的 CC0 动作</b>(Quaternius 的 Universal Animation Library)通过 <code>compose.py</code> 连成一个动作画出,移植时挺直了姿势并让脚贴住地面。什么都不用下载 - 动作随技能自带。转身和竖拇指各 4 帧(各一张,$0.12),帧在 <code>bodyedit.py</code> 里挑选。</i></p>
 
 <p align="center"><b>感谢 <a href="https://quaternius.com">Quaternius</a>!</b> 他免费公开的 Universal Animation Library 1、2(CC0)现已随附在 <code>skills/spritecast/motions</code> 中 - 走路、待机、战斗、农活等动作拿来即用。如果对你有帮助,请在 <a href="https://www.patreon.com/quaternius">Patreon</a> 上支持 Quaternius。</p>
 
@@ -72,7 +72,7 @@ claude plugin install spritecast@spritecast
 |---|---|---|---|
 | **会走路的角色** | 一张插画 | 8 方向行走、站立视图、每帧影子 | **$2.9**（绘制 $2.1 + Tripo $0.75） |
 | **画在 3D 人偶上的会走路的角色** | 一段描述和一张你游戏里的图 | 从上方看的 8 方向走路（或侧面），画在 SpriteCast 自带的 3D 人偶上，不做角色的 3D 模型 | **$0.54**（设计图 $0.06 + 每个朝向 $0.06） |
-| **更多动作** | 动作名称（Tripo：快），或 Mixamo FBX（更自然） | 跑、跳、斩、投掷……8 方向 | 每个动作 **$0.8–1.5**（绘制 $0.7–1.4 + Tripo $0.10；FBX 免费） |
+| **更多动作** | 动作名称（Tripo：快），或自带的免费动作（更自然） | 跑、跳、斩、投掷……8 方向 | 每个动作 **$0.8–1.5**（绘制 $0.7–1.4 + Tripo $0.10；自带动作免费） |
 | **像素画** | 会走路的角色 | 约 100 px 高的像素精灵 | 8 方向行走 **$1.35**（每张 $0.075） |
 | **动物** | 一张插画 | 四足行走 8 方向 | **$2.8**（绘制 $2.5 + Tripo $0.30） |
 | **横版卷轴游戏的主角** | 一张插画 | 从侧面看的走路和站立（只画一个朝向，另一个是它的镜像）、她的动作 | **$1.1**（绘制 $0.33 + Tripo $0.75），每个动作约 $0.3 |
@@ -96,7 +96,7 @@ claude plugin install spritecast@spritecast
 | | |
 |---|---|
 | ![8 个朝向的行走](docs/character-walk.gif) | ![拿着雨伞跑、跳和挥砍](docs/actions.gif) |
-| **[8 个朝向的行走](#行走角色)**，只需一张插画，每帧一个阴影 | **[动作](#更多动作跑跳挥砍)**：跑、跳、挥砍，或任意 Mixamo 片段 |
+| **[8 个朝向的行走](#行走角色)**，只需一张插画，每帧一个阴影 | **[动作](#更多动作跑跳挥砍)**：跑、跳、挥砍，或 86 个自带免费动作中的任意一个 |
 | ![像素画精灵图在等距地面上朝五个方向扔雪球](docs/pixel-throw.gif) | ![一只穿黄色雨衣的橘色虎斑猫朝 8 个方向行走](docs/animal-walk.gif) |
 | **[像素画](#像素画街机尺寸)**，高约 100 px，包括拿在手里和扔出去的东西 | **[四足动物](#四足动物)**，不用买骨骼绑定 |
 | ![雨中女孩坐在十种不同的座位上](docs/seats.png) | ![引导图 → 精灵图](docs/showcase.png) |
@@ -109,7 +109,7 @@ claude plugin install spritecast@spritecast
 ## 可以这样提要求
 
 - *"这是我的角色（hero.png）。让她朝 8 个方向走。"*
-- *"加上跑和跳。再加一个投掷，这是 Mixamo 片段（Throw.fbx）；在她手里放一个雪球。"*
+- *"加上跑和跳。再加一个投掷，这是片段（Throw.fbx）；在她手里放一个雪球。"*
 - *"我们的游戏是像素画。把她的行走和投掷做成像素精灵图，高约 96 px。"*
 - *"让她坐下，把她放到这张扶手椅上。"*
 - *"做一个店主 NPC，穿棕色开衫的老人，四个方向。"*（摆姿势的人物：有描述就够了）
@@ -159,7 +159,7 @@ claude plugin install spritecast@spritecast
 
 </details>
 
-- **连招。** 把同一套 Mixamo 动作中的两个(下劈和回旋斩)套到骨骼上,把斧头劈砍改成走弧线的剑斩,并让第二招从第一招的最后姿势开始
+- **连招。** 把同一套攻击中的两个(下劈和回旋斩)套到骨骼上,把斧头劈砍改成走弧线的剑斩,并让第二招从第一招的最后姿势开始
   (`motion.py`)。画成四个方向的像素画,水在她身高两倍的距离处渐渐消失。下劈时再按一次,回旋斩就接上,一个和攻击范围一样大的环绕住她。
 - **特效。** 命中、火被扑灭、飞来的火球和被挡住、拾取道具以及回旋斩的环,都是 [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry)(CC0)的特效。
   SpriteCast 现在附带其中 253 个,用 `fxpack.py` 查找并按精灵的尺寸和颜色导出。环绕她的环从中间切开:远的一半画在身体后面,近的一半画在前面。
@@ -248,7 +248,7 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # 免费：
 
   ![同一走路帧的影子，太阳半径 0.27°、2°、4.5°、8°：上面在人偶下，下面在披斗篷的卫兵下 —— 小太阳的清晰影子是光头人偶的形状，4.5° 柔和到能盖住斗篷](docs/shadow-sun-sizes.png)
 
-**什么时候改用它自己的 3D 模型：像素画。** 人偶用于普通画 —— 侧面或上方看的画、手里的武器、Mixamo 攻击都行。像素画不论侧面还是从上方看，
+**什么时候改用它自己的 3D 模型：像素画。** 人偶用于普通画 —— 侧面或上方看的画、手里的武器、自带免费动作里的攻击都行。像素画不论侧面还是从上方看，
 都请用 Tripo 做角色自己的 3D 模型（[见上](#行走角色)），再用 `pixelart.py` 画 —— 我们的 [Rain Girl](https://sunghwan0112.github.io/rain-girl/)
 游戏就是这样做出来的。缩成精灵像素后，人偶留给图像模型的信息太少：手里的东西只剩一像素宽的线（测试中 3D 把雨伞向前举起，8 帧里有 3 帧却画成垂下），
 走路的腿也画得不对。
@@ -326,7 +326,7 @@ hurt 和 turn），每个动作都像行走一样在 8 个朝向上渲染、绘�
 逐部分地描述给图像模型，最仔细描述的是手握的那一端（握把、杆身的第一段），它很小又贴着
 身体，模型在这里最容易乱猜。
 
-**用哪个：想省时间用 Tripo，看重效果用 Mixamo。** Tripo 一步就给出动作，不用下载；行走、跑、跳这类手里不拿东西的动作，Tripo 做得就很好。如果效果比时间更重要，推荐用 [Mixamo](https://www.mixamo.com/#/?page=1&query=melee&type=Motion%2CMotionPack)（免费，需要 Adobe 账号），攻击动作尤其如此：动作捕捉更自然，动作有几千个，同一套里的攻击起止姿势相同，容易接成连招（`motion.py link`）。多花一点时间：下载一个（FBX Binary、30 fps、Without Skin），运行 `addclip.py hero.json Move.fbx name` 就能免费套到角色的骨骼上。也有麻烦的地方：Mixamo 没有 API，技能无法直接获取，需要你自己去网站浏览、挑选并下载动作（Claude 会给你搜索链接）。不要把 FBX 文件放进公开仓库。
+**用哪个：想省时间用 Tripo，看重效果用自带动作。** Tripo 一步就给出动作，不用下载；行走、跑、跳这类手里不拿东西的动作，Tripo 做得就很好。如果效果比时间更重要，就用 SpriteCast 自带的免费动作（`skills/spritecast/motions`：Quaternius 的 Universal Animation Library 1 和 2，CC0 - 86 个动作：行走、跑、待机、剑和手枪攻击、翻滚、挥手等），攻击动作尤其如此：它们更自然，而且剑攻击的起止姿势相同，能接成连招（`compose.py`、`motion.py link`）。运行 `addclip.py hero.json quaternius/UAL1_Standard.glb#Sword_Attack slash` 就能免费套到角色的骨骼上。你自己的片段（FBX、GLB 或 BVH）也用同样的方法套上。
 
 ![雨中女孩拿着雨伞跑、跳和挥砍，挥砍从侧面看](docs/actions.gif)
 
@@ -405,7 +405,7 @@ hurt 和 turn），每个动作都像行走一样在 8 个朝向上渲染、绘�
 
 ![雨衣女孩的两段连击(96 像素像素画),水与火:挥动轨迹与特效包的光环(fxpack --set water-swing, fire-swing)](docs/combo-water-fire.gif)
 
-像素画连招 - 雨女孩的下劈和回旋斩,四个方向,连同水和回旋斩的环(`motion.py`、`fxpack.py`;两个 Mixamo 动作:见[像素画](#像素画街机尺寸)里的「雨女孩连招预设」):
+像素画连招 - 雨女孩的下劈和回旋斩,四个方向,连同水和回旋斩的环(`motion.py`、`fxpack.py`):
 
 ![雨女孩的连招,四个方向的像素画:下劈,接着带水漩涡、环绕身体的环和地面扩散的环的回旋斩](docs/combo-pixel.gif)
 
@@ -465,11 +465,10 @@ $PYTHON skills/spritecast/scripts/pixelart.py hero.json --clips walk,throw --yes
 - **拿着和扔出去的东西。** `"hold": {"kind": "snowball", "until": "auto"}` 把它放进手里，在手
   移动最快时松手。之后 `pixel.json` 会告诉你是哪一帧、在帧中哪个位置、朝哪个方向以及多快，足够你的引擎生成
   投射物；你还会得到雪球、它的飞行形状和 4 帧的碎裂效果。上面的图就是回放这些数据的结果。
-- **任意 Mixamo 动画**，按[更多动作](#更多动作跑跳挥砍)里的方法套到骨骼上：上面的投掷
+- **任意动画片段**（FBX、GLB 或 BVH，自带的免费动作也行），按[更多动作](#更多动作跑跳挥砍)里的方法套到骨骼上：上面的投掷
   就是用 `addclip.py hero.json Throw.fbx throw` 加进来的。
 - **连贯的连招。** `motion.py` 像游戏那样把一次攻击接到下一次：下一招从上一招结束的姿势开始，挥击本身不变。
-  它还把套来的动作中悬空的脚放回地面，把斧头劈砍改成走弧线的剑斩。在骨骼上完成，免费 - [从 Mixamo 到游戏的流程](skills/spritecast/reference/character.md)。
-- **雨女孩连招预设。** 自己下载这两个 Mixamo 动作，设置同[更多动作](#更多动作跑跳挥砍)，另外不做关键帧精简：[Standing Melee Attack Downward](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Downward&type=Motion%2CMotionPack) 和 [Standing Melee Attack Backhand](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Backhand&type=Motion%2CMotionPack)。`motion.py preset hero.json rain-girl-combo` 用同样的数值做同样的修改，并把两个动作写进规格。预设里只有修改，没有动作本身 —— [改了什么](docs/guide/pixel-art.md#pixel-art-arcade-size)（英文）。
+  它还把套来的动作中悬空的脚放回地面，把斧头劈砍改成走弧线的剑斩。在骨骼上完成，免费 - [从片段到游戏的流程](skills/spritecast/reference/character.md)。
 - **它会自我审查。** 每一帧都会与它的渲染图对照（姿势、手持物）；`--redraw` 重画被标记的图，
   保留更好的那张。投掷的 40 帧在一次重画后全部通过。
 - **最后一点交给像素编辑器。** 像素画不能全靠规则得到。`pixeledit.py hero.json` 在
@@ -551,7 +550,7 @@ by ENDESGA、Resurrect 64 by Kerrie Lake、SLSO8 by Luis Miguel Maldonado、Swee
 </details>
 
 两套都在 [`examples/rain_chibi`](examples/rain_chibi) 里：根据雨中女孩画的三头身设计、它的转面图、
-spec、`pixel64/`（八个朝向的行走和投掷，128 帧，每帧带阴影；没有任何像素经过手工修改），以及由它生成的 `pixel32/`。她的投掷是用 `addclip.py --clear-head 55` 套上的 Mixamo 片段；片段和
+spec、`pixel64/`（八个朝向的行走和投掷，128 帧，每帧带阴影；没有任何像素经过手工修改），以及由它生成的 `pixel32/`。她的投掷是用 `addclip.py --clear-head 55` 套上的片段；片段和
 骨骼不在仓库里。
 
 <details><summary>同一个小个子角色的五种做法</summary>

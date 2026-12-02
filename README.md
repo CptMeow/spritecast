@@ -14,10 +14,10 @@ and, with no Tripo and no 3D model of each, characters, monsters and townspeople
 <p align="center"><b>The big update (0.32).</b> Every move is drawn over SpriteCast's own posed 3D mannequin - no Tripo, no 3D model of your character.<br>
 The image model follows the mannequin's pose <b>and its proportions</b> - its height, the length of its limbs, its build - so the mannequin decides how your character is shaped and how it moves.<br>
 That is why the mannequin matters most, and each one is made with care.<br>
-A walk, any Mixamo move (attacks, a wave), a sword in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
+A walk, any of the 86 free moves that come with the skill (attacks, a turn, a thumbs-up), a sword or a pistol in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
 <b>One set of guides, any number of looks:</b> Rain Girl levels up - new armour, a longer sword - and every move stays the same.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, turning to us as she stops and giving a thumbs-up - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: her walk, then a turn toward us as she stops and a thumbs-up - <b>drawn on free CC0 moves</b> (Quaternius's Universal Animation Library) joined into one with <code>compose.py</code>, straightened and kept on the ground as they were carried. Mixamo moves can still be fetched, but most moves now take the skill alone - the work goes faster. The turn and the thumbs-up are 4 frames each (one sheet each, $0.12), their frames picked in <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, turning to us as she stops and giving a thumbs-up - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: her walk, then a turn toward us as she stops and a thumbs-up - <b>drawn on free CC0 moves</b> (Quaternius's Universal Animation Library) joined into one with <code>compose.py</code>, straightened and kept on the ground as they were carried. Nothing to download - the moves come with the skill. The turn and the thumbs-up are 4 frames each (one sheet each, $0.12), their frames picked in <code>bodyedit.py</code>.</i></p>
 
 <p align="center"><b>Shoutout to <a href="https://quaternius.com">Quaternius</a></b>, whose free Universal Animation Library 1 and 2 (CC0) now come bundled in <code>skills/spritecast/motions</code> - walks, idles, combat, farming and more, ready to use. Thank you! If they help you, support Quaternius on <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 
@@ -68,7 +68,7 @@ every frame is the same person, and she actually walks.
 |---|---|---|---|
 | **A walking character** | one illustration | a walk in 8 facings, standing views, a shadow per frame | **$2.9** (drawing $2.1 + Tripo $0.75) |
 | **A walking character on a 3D mannequin** | a description and a picture from your game | a walk in 8 facings seen from above (or a side view), drawn over SpriteCast's own 3D mannequin - no 3D model made of it | **$0.54** ($0.06 the design + $0.06 a facing) |
-| **Another action** | a name (Tripo: quick), or a Mixamo FBX (more natural) | run, jump, slash, throw... in 8 facings | **$0.8-1.5** an action (drawing $0.7-1.4 + Tripo $0.10; an FBX: free) |
+| **Another action** | a name (Tripo: quick), or one of the bundled free moves (more natural) | run, jump, slash, throw... in 8 facings | **$0.8-1.5** an action (drawing $0.7-1.4 + Tripo $0.10; a bundled move: free) |
 | **Pixel art** | a character that walks | pixel sprites about 100 px tall | **$1.35** a walk in 8 facings ($0.075 a sheet) |
 | **An animal** | one illustration | a four-legged walk in 8 facings | **$2.8** (drawing $2.5 + Tripo $0.30) |
 | **A side-scroller's hero** | one illustration | a walk and standing seen from the side (one facing drawn, the other its mirror), her actions | **$1.1** (drawing $0.33 + Tripo $0.75), each action ~$0.3 |
@@ -92,7 +92,7 @@ These are the figures each script prints before it spends; the bills have come i
 | | |
 |---|---|
 | ![walking in 8 facings](docs/character-walk.gif) | ![running, jumping and slashing with an umbrella](docs/actions.gif) |
-| **[A walk in 8 facings](docs/guide/characters.md#walking-characters)** from one illustration, a shadow per frame | **[Actions](docs/guide/characters.md#more-actions-run-jump-slash)**: run, jump, slash - or any Mixamo clip |
+| **[A walk in 8 facings](docs/guide/characters.md#walking-characters)** from one illustration, a shadow per frame | **[Actions](docs/guide/characters.md#more-actions-run-jump-slash)**: run, jump, slash - or any of the 86 bundled free moves |
 | ![pixel-art sprites throwing snowballs five ways on an isometric floor](docs/pixel-throw.gif) | ![an orange tabby in a yellow raincoat walking in 8 facings](docs/animal-walk.gif) |
 | **[Pixel art](docs/guide/pixel-art.md)**, about 100 px tall, with things that are held and thrown | **[Four-legged animals](docs/guide/characters.md#four-legged-animals)**, with no bought rig |
 | ![the rain girl seated on ten different seats](docs/seats.png) | ![a ramen street cart as a 3D model from four sides, and the same four sides as pixel-art sprites](docs/pixel-props.png) |
@@ -105,7 +105,7 @@ These are the figures each script prints before it spends; the bills have come i
 ## Things to ask for
 
 - *"Here's my character (hero.png). Make her walk in 8 directions."*
-- *"Add a run and a jump. And a throw - here's a Mixamo clip (Throw.fbx); put a snowball in her hand."*
+- *"Add a run and a jump. And a throw - here's a clip (Throw.fbx); put a snowball in her hand."*
 - *"Our game is pixel art. Make her walk and throw as pixel sprites, about 96 px tall."*
 - *"Make her sit, and put her on this armchair."*
 - *"Make a shopkeeper NPC, an old man in a brown cardigan, in four directions."* (a posed figure: a description is enough)
@@ -157,7 +157,7 @@ water before the forest burns.</i></p>
 
 </details>
 
-- **The combo.** Two Mixamo moves of one set - a downward cut, a spinning backhand - carried onto her rig, the axe's chop made a
+- **The combo.** Two attacks of one set - a downward cut, a spinning backhand - carried onto her rig, the axe's chop made a
   sword's cut on an arc, the second started from the first's last pose (`motion.py`), drawn as pixel art in four facings, with water
   that fades out at twice her height. Press again during the cut and the backhand follows: a ring round her as wide as it reaches.
 - **The effects.** Hits, fires put out, fireballs in flight and on cover, pickups and the backhand's rings are effects from
@@ -251,7 +251,7 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # free: the
   ![the same walking frame's shadow from a sun 0.27, 2, 4.5 and 8 degrees in radius: on top under the mannequin, below under the guard in his cloak - the small sun's sharp shadow shows the bald mannequin, the 4.5-degree one is soft enough to hold the cloak](docs/shadow-sun-sizes.png)
 
 **When to make its own 3D model instead: pixel art.** The mannequin is for painted sprites - from the side or from above, a weapon in the
-hand, Mixamo attacks. For pixel art, from the side or from above, make the character's own 3D model with Tripo ([above](#walking-characters))
+hand, attacks from the bundled free moves. For pixel art, from the side or from above, make the character's own 3D model with Tripo ([above](#walking-characters))
 and draw it with `pixelart.py` - our [Rain Girl](https://sunghwan0112.github.io/rain-girl/) game was made exactly this way. Shrunk to sprite
 pixels, the mannequin leaves the image model too little to follow: what it holds is a line one pixel wide (in a test the 3D swung the
 umbrella forward and three frames of eight drew it hanging down), and a walk's legs came out wrong.
@@ -336,7 +336,7 @@ every frame (an umbrella, a pistol or a water pistol for now; the right hand, or
 image model part by part - most carefully the end at the hand (the handle, the first stretch of the shaft), which is small and against
 the body and is where it guesses otherwise.
 
-**Which to use: Tripo to save time, Mixamo when the result matters.** Tripo gives the moves in one step, with nothing to download - and a walk, a run, a jump (nothing in the hands) come out fine from it. When the result matters more than the time, we recommend [Mixamo](https://www.mixamo.com/#/?page=1&query=melee&type=Motion%2CMotionPack) (free, with an Adobe account), attacks above all: motion-captured moves look more natural, there are thousands, and the attacks of one set start and end in the same stance, so they join into combos (`motion.py link`). It takes a little longer: download one (FBX Binary, 30 fps, Without Skin) and `addclip.py hero.json Move.fbx name` carries it onto the character's rig, free. The catch: Mixamo has no API, so SpriteCast cannot fetch from it - you go to the site, look through the moves and download them yourself; Claude gives you the search link. Never put the FBX files in a public repository.
+**Which to use: Tripo to save time, the bundled moves when the result matters.** Tripo gives the moves in one step, with nothing to download - and a walk, a run, a jump (nothing in the hands) come out fine from it. When the result matters more than the time, use the free moves that come with SpriteCast (`skills/spritecast/motions`: Quaternius's Universal Animation Library 1 and 2, CC0 - 86 moves: walks, runs, idles, sword and pistol attacks, rolls, waves and more), attacks above all: they look more natural, and the sword attacks start and end in the same stance, so they join into combos (`compose.py`, `motion.py link`). `addclip.py hero.json quaternius/UAL1_Standard.glb#Sword_Attack slash` carries one onto the character's rig, free. A clip of your own (FBX, GLB or BVH) is carried the same way.
 
 ![the rain girl running, jumping and slashing with her umbrella - the slash seen from the side](docs/actions.gif)
 
@@ -415,7 +415,7 @@ its frames.
 
 ![Rain Girl's two-hit combo as 96-px pixel art, with water and with fire: the swing's own trail and the effects pack's rings (fxpack --set water-swing, fire-swing)](docs/combo-water-fire.gif)
 
-A combo in pixel art - Rain Girl's downward cut and spinning backhand in four facings, with their water and the backhand's ring (`motion.py`, `fxpack.py`; the two Mixamo moves: "Rain Girl's combo as a preset" under [Pixel art](#pixel-art-arcade-size)):
+A combo in pixel art - Rain Girl's downward cut and spinning backhand in four facings, with their water and the backhand's ring (`motion.py`, `fxpack.py`):
 
 ![Rain Girl's combo as pixel art in four facings: the downward cut, then the spinning backhand with its water spiral, a ring swept round her and a ring on the ground](docs/combo-pixel.gif)
 
@@ -475,15 +475,10 @@ About $0.075 a sheet: a walk in all eight facings is 18 sheets (about $1.35); th
 - **Things held and thrown.** `"hold": {"kind": "snowball", "until": "auto"}` puts it in the hand and lets it go when the hand
   moves fastest. `pixel.json` then says which frame, where in the frame, which way and how fast - enough for your engine to spawn
   the projectile - and you get the ball, its flight shape and a 4-frame burst. The picture above is that data played back.
-- **Any Mixamo animation**, carried onto the rig as under [More actions](#more-actions-run-jump-slash): the throw above came in
+- **Any animation clip** (FBX, GLB or BVH - the bundled free moves too), carried onto the rig as under [More actions](#more-actions-run-jump-slash): the throw above came in
   with `addclip.py hero.json Throw.fbx throw`.
 - **Combos that join.** `motion.py` links one attack to the next the way games do - the second starts from the pose the first ends in, its
-  stroke untouched - puts carried feet back on the ground, and turns an axe chop into a sword cut on an arc. Free, on the rig - [the recipe, Mixamo to the game](skills/spritecast/reference/character.md).
-- **Rain Girl's combo as a preset.** Download the two Mixamo moves yourself, with the settings under [More actions](#more-actions-run-jump-slash)
-  and no keyframe reduction:
-  [Standing Melee Attack Downward](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Downward&type=Motion%2CMotionPack) and [Standing Melee Attack Backhand](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Backhand&type=Motion%2CMotionPack).
-  `motion.py preset hero.json rain-girl-combo` makes the same changes to them and puts the two actions in
-  the spec. The preset keeps only the changes, never the moves - [what was changed](docs/guide/pixel-art.md#pixel-art-arcade-size).
+  stroke untouched - puts carried feet back on the ground, and turns an axe chop into a sword cut on an arc. Free, on the rig - [the recipe, a clip to the game](skills/spritecast/reference/character.md).
 - **It reviews itself.** Every frame is checked against its render (the pose, the held thing); `--redraw` draws the marked sheets
   again and keeps the better drawing. The throw's 40 frames all passed after one redraw.
 - **Then a pixel editor for the last bit.** Pixel art is not all to be had by rule. `pixeledit.py hero.json` opens every frame in
@@ -568,7 +563,7 @@ rougher faces. 64 is the one that comes out well.
 </details>
 
 Both sets are in [`examples/rain_chibi`](examples/rain_chibi): the three-heads design drawn from the rain girl, its turnaround, the
-spec, `pixel64/` (walk and throw in eight facings, 128 frames, each with its shadow; no pixel was touched by hand) and `pixel32/` made from it. Her throw is a Mixamo clip put on with `addclip.py --clear-head 55`; the clip and the
+spec, `pixel64/` (walk and throw in eight facings, 128 frames, each with its shadow; no pixel was touched by hand) and `pixel32/` made from it. Her throw is a clip put on with `addclip.py --clear-head 55`; the clip and the
 rig are not in the repo.
 
 <details><summary>the same small character five ways</summary>

@@ -14,10 +14,10 @@ y, sin Tripo ni un modelo 3D de cada uno, personajes, monstruos y gente del pueb
 <p align="center"><b>La gran actualización (0.32).</b> Cada movimiento se dibuja sobre el propio maniquí 3D de SpriteCast - sin Tripo, sin un modelo 3D de tu personaje.<br>
 El modelo de imagen sigue la pose del maniquí <b>y sus proporciones</b> - su altura, el largo de sus extremidades, su complexión - así que el maniquí decide la forma de tu personaje y cómo se mueve.<br>
 Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
-Un paseo, cualquier movimiento de Mixamo (ataques, un saludo), una espada en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
+Un paseo, cualquiera de los 86 movimientos gratuitos que vienen con la skill (ataques, un giro, un pulgar arriba), una espada o una pistola en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
 <b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se gira hacia nosotros al detenerse y levanta el pulgar - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: su paseo, luego un giro hacia nosotros al detenerse y un pulgar arriba - <b>dibujada sobre movimientos libres CC0</b> (Universal Animation Library de Quaternius) unidos en uno con <code>compose.py</code>, enderezados y apoyados en el suelo al trasladarlos. Los movimientos de Mixamo se pueden seguir usando, pero la mayoría ya se hace solo con la skill: el trabajo va más rápido. El giro y el pulgar son 4 fotogramas cada uno (una hoja cada uno, $0.12), elegidos en <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se gira hacia nosotros al detenerse y levanta el pulgar - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: su paseo, luego un giro hacia nosotros al detenerse y un pulgar arriba - <b>dibujada sobre movimientos libres CC0</b> (Universal Animation Library de Quaternius) unidos en uno con <code>compose.py</code>, enderezados y apoyados en el suelo al trasladarlos. No hay nada que descargar: los movimientos vienen con la skill. El giro y el pulgar son 4 fotogramas cada uno (una hoja cada uno, $0.12), elegidos en <code>bodyedit.py</code>.</i></p>
 
 <p align="center"><b>¡Gracias a <a href="https://quaternius.com">Quaternius</a>!</b> Su Universal Animation Library 1 y 2, libre (CC0), viene ahora incluida en <code>skills/spritecast/motions</code>: paseos, esperas, combate, granja y más, lista para usar. Si te sirve, apoya a Quaternius en <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 
@@ -72,7 +72,7 @@ cada fotograma es la misma persona, y de verdad camina.
 |---|---|---|---|
 | **Un personaje que camina** | una ilustración | un paseo en 8 direcciones, vistas de pie, una sombra por fotograma | **$2.9** (dibujo $2.1 + Tripo $0.75) |
 | **Un personaje que camina, sobre un maniquí 3D** | una descripción y una imagen de tu juego | un andar en 8 orientaciones visto desde arriba (o de lado), dibujado sobre el maniquí 3D de SpriteCast, sin hacerle un modelo 3D propio | **$0.54** ($0.06 el diseño + $0.06 por orientación) |
-| **Otra acción** | un nombre (Tripo: rápido) o un FBX de Mixamo (más natural) | correr, saltar, cortar, lanzar... en 8 direcciones | **$0.8-1.5** por acción (dibujo $0.7-1.4 + Tripo $0.10; un FBX: gratis) |
+| **Otra acción** | un nombre (Tripo: rápido) o uno de los movimientos gratuitos incluidos (más natural) | correr, saltar, cortar, lanzar... en 8 direcciones | **$0.8-1.5** por acción (dibujo $0.7-1.4 + Tripo $0.10; un movimiento incluido: gratis) |
 | **Pixel art** | un personaje que camina | sprites de unos 100 px de alto | **$1.35** un paseo en 8 direcciones ($0.075 por hoja) |
 | **Un animal** | una ilustración | un paseo a cuatro patas en 8 direcciones | **$2.8** (dibujo $2.5 + Tripo $0.30) |
 | **El protagonista de un juego de scroll lateral** | una ilustración | un andar y la vista de pie vistos de lado (se dibuja una orientación, la otra es su espejo), sus acciones | **$1.1** (dibujo $0.33 + Tripo $0.75), cada acción ~$0.3 |
@@ -96,7 +96,7 @@ Son las cifras que cada script muestra antes de gastar; las facturas han salido 
 | | |
 |---|---|
 | ![caminando en 8 orientaciones](docs/character-walk.gif) | ![corriendo, saltando y dando tajos con un paraguas](docs/actions.gif) |
-| **[Una caminata en 8 orientaciones](#personajes-que-caminan)** a partir de una ilustración, una sombra por fotograma | **[Acciones](#más-acciones-correr-saltar-dar-tajos)**: correr, saltar, dar un tajo, o cualquier clip de Mixamo |
+| **[Una caminata en 8 orientaciones](#personajes-que-caminan)** a partir de una ilustración, una sombra por fotograma | **[Acciones](#más-acciones-correr-saltar-dar-tajos)**: correr, saltar, dar un tajo, o cualquiera de los 86 movimientos gratuitos incluidos |
 | ![sprites en pixel art lanzando bolas de nieve en cinco direcciones sobre un suelo isométrico](docs/pixel-throw.gif) | ![un gato atigrado naranja con impermeable amarillo caminando en 8 orientaciones](docs/animal-walk.gif) |
 | **[Pixel art](#pixel-art-tamaño-arcade)**, de unos 100 px de alto, con cosas que se sostienen y se lanzan | **[Animales de cuatro patas](#animales-de-cuatro-patas)**, sin comprar un rig |
 | ![la chica de la lluvia sentada en diez asientos distintos](docs/seats.png) | ![guía → sprite](docs/showcase.png) |
@@ -109,7 +109,7 @@ Son las cifras que cada script muestra antes de gastar; las facturas han salido 
 ## Cosas que puedes pedir
 
 - *"Aquí está mi personaje (hero.png). Haz que camine en 8 direcciones."*
-- *"Añade correr y saltar. Y un lanzamiento: aquí tienes un clip de Mixamo (Throw.fbx); ponle una bola de nieve en la mano."*
+- *"Añade correr y saltar. Y un lanzamiento: aquí tienes un clip (Throw.fbx); ponle una bola de nieve en la mano."*
 - *"Nuestro juego es pixel art. Haz que camine y lance como sprites en píxeles, de unos 96 px de alto."*
 - *"Haz que se siente, y ponla en este sillón."*
 - *"Haz un NPC tendero, un anciano con una chaqueta de punto marrón, en cuatro direcciones."* (una figura en pose: basta con una descripción)
@@ -163,7 +163,7 @@ fuego con el agua de su paraguas antes de que arda el bosque.</i></p>
 
 </details>
 
-- **El combo.** Dos movimientos de Mixamo de una misma serie - un tajo hacia abajo y un revés giratorio - llevados a su rig, el hachazo
+- **El combo.** Dos ataques de una misma serie - un tajo hacia abajo y un revés giratorio - llevados a su rig, el hachazo
   convertido en un tajo de espada en arco, el segundo empezando en la última pose del primero (`motion.py`), dibujados como pixel art en
   cuatro direcciones, con agua que se desvanece al doble de su altura. Pulsa otra vez durante el tajo y sigue el revés: un anillo a su alrededor tan ancho como su alcance.
 - **Los efectos.** Golpes, fuegos apagados, bolas de fuego en vuelo y al chocar, objetos recogidos y los anillos del revés son efectos de
@@ -258,7 +258,7 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # gratis: e
   ![la sombra del mismo fotograma de andar con un sol de 0,27, 2, 4,5 y 8 grados de radio: arriba bajo el maniquí, abajo bajo el guardia con capa - la sombra nítida del sol pequeño es la del maniquí calvo, la de 4,5 grados es lo bastante suave para contener la capa](docs/shadow-sun-sizes.png)
 
 **Cuándo hacer su propio modelo 3D: pixel art.** El maniquí es para sprites pintados - de lado o desde arriba, un arma en la mano, ataques
-de Mixamo. Para pixel art, de lado o desde arriba, haz el modelo 3D propio del personaje con Tripo ([arriba](#personajes-que-caminan)) y
+de los movimientos gratuitos incluidos. Para pixel art, de lado o desde arriba, haz el modelo 3D propio del personaje con Tripo ([arriba](#personajes-que-caminan)) y
 dibújalo con `pixelart.py` - nuestro juego [Rain Girl](https://sunghwan0112.github.io/rain-girl/) se hizo exactamente así. Reducido a
 píxeles de sprite, el maniquí le deja al modelo de imagen demasiado poco que seguir: lo que sostiene queda en una línea de un píxel (en una
 prueba el 3D levantaba el paraguas hacia delante y tres fotogramas de ocho lo dibujaron colgando), y las piernas de un andar salieron mal.
@@ -344,7 +344,7 @@ cada fotograma (por ahora un paraguas, una pistola o una pistola de agua; la man
 modelo de imagen pieza a pieza, con más cuidado el extremo de la mano (el mango, el primer tramo del palo), que es pequeño y queda pegado
 al cuerpo, y es donde, si no, el modelo se lo inventa.
 
-**Cuál usar: Tripo para ahorrar tiempo, Mixamo cuando importa el resultado.** Tripo da los movimientos en un paso, sin descargar nada, y caminar, correr o saltar (con las manos vacías) salen bien con él. Cuando el resultado importa más que el tiempo, recomendamos [Mixamo](https://www.mixamo.com/#/?page=1&query=melee&type=Motion%2CMotionPack) (gratis, con una cuenta de Adobe), sobre todo para ataques: los movimientos capturados se ven más naturales, hay miles, y los ataques de una misma serie empiezan y terminan en la misma guardia, así que se enlazan en combos (`motion.py link`). Lleva un poco más: descarga uno (FBX Binary, 30 fps, Without Skin) y `addclip.py hero.json Move.fbx name` lo pasa al esqueleto del personaje, gratis. La pega: Mixamo no tiene API, así que SpriteCast no puede descargar de él - tienes que ir al sitio, mirar los movimientos y descargarlos tú; Claude te da el enlace de búsqueda. Nunca pongas los FBX en un repositorio público.
+**Cuál usar: Tripo para ahorrar tiempo, los movimientos incluidos cuando importa el resultado.** Tripo da los movimientos en un paso, sin descargar nada, y caminar, correr o saltar (con las manos vacías) salen bien con él. Cuando el resultado importa más que el tiempo, usa los movimientos gratuitos que vienen con SpriteCast (`skills/spritecast/motions`: Universal Animation Library 1 y 2 de Quaternius, CC0 - 86 movimientos: caminatas, carreras, reposos, ataques de espada y de pistola, volteretas, saludos y más), sobre todo para ataques: se ven más naturales, y los ataques de espada empiezan y terminan en la misma guardia, así que se enlazan en combos (`compose.py`, `motion.py link`). `addclip.py hero.json quaternius/UAL1_Standard.glb#Sword_Attack slash` pasa uno al esqueleto del personaje, gratis. Un clip propio (FBX, GLB o BVH) se pasa de la misma forma.
 
 ![la chica de la lluvia corriendo, saltando y dando un tajo con su paraguas; el tajo visto de lado](docs/actions.gif)
 
@@ -423,7 +423,7 @@ sus fotogramas.
 
 ![El combo de dos golpes de la niña de la lluvia en pixel art de 96 px, con agua y con fuego: la estela del golpe y los anillos del pack de efectos (fxpack --set water-swing, fire-swing)](docs/combo-water-fire.gif)
 
-Un combo en pixel art - el tajo hacia abajo y el revés giratorio de Rain Girl en cuatro direcciones, con su agua y el anillo del revés (`motion.py`, `fxpack.py`; los dos movimientos de Mixamo: "El combo de Rain Girl como preset" en [Pixel art](#pixel-art-tamaño-arcade)):
+Un combo en pixel art - el tajo hacia abajo y el revés giratorio de Rain Girl en cuatro direcciones, con su agua y el anillo del revés (`motion.py`, `fxpack.py`):
 
 ![El combo de Rain Girl en pixel art en cuatro direcciones: el tajo hacia abajo y luego el revés giratorio con su espiral de agua, un anillo a su alrededor y otro en el suelo](docs/combo-pixel.gif)
 
@@ -483,11 +483,10 @@ Unos $0.075 por hoja: una caminata en las ocho orientaciones son 18 hojas (unos 
 - **Cosas que se sostienen y se lanzan.** `"hold": {"kind": "snowball", "until": "auto"}` lo pone en la mano y lo suelta cuando la mano
   se mueve más rápido. `pixel.json` dice entonces en qué fotograma, en qué punto del fotograma, en qué dirección y a qué velocidad (suficiente para que tu motor genere
   el proyectil), y recibes la bola, su forma en vuelo y un estallido de 4 fotogramas. La imagen de arriba son esos datos reproducidos.
-- **Cualquier animación de Mixamo**, llevada al rig como en [Más acciones](#más-acciones-correr-saltar-dar-tajos): el lanzamiento
+- **Cualquier clip de animación** (FBX, GLB o BVH, también los movimientos gratuitos incluidos), llevada al rig como en [Más acciones](#más-acciones-correr-saltar-dar-tajos): el lanzamiento
   de arriba entró con `addclip.py hero.json Throw.fbx throw`.
 - **Combos que enlazan.** `motion.py` une un ataque con el siguiente como lo hacen los juegos: el segundo empieza en la pose en que acaba el
-  primero, sin tocar el golpe; además devuelve al suelo los pies de un clip importado y convierte un hachazo en un tajo de espada en arco. Gratis, sobre el rig - [la receta, de Mixamo al juego](skills/spritecast/reference/character.md).
-- **El combo de Rain Girl como preset.** Descarga tú los dos movimientos de Mixamo, con los ajustes de [Más acciones](#más-acciones-correr-saltar-dar-tajos) y sin reducción de fotogramas clave: [Standing Melee Attack Downward](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Downward&type=Motion%2CMotionPack) y [Standing Melee Attack Backhand](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Backhand&type=Motion%2CMotionPack). `motion.py preset hero.json rain-girl-combo` les hace los mismos cambios con los mismos números y pone las dos acciones en la especificación. El preset guarda solo los cambios, nunca los movimientos - [qué se cambió](docs/guide/pixel-art.md#pixel-art-arcade-size) (en inglés).
+  primero, sin tocar el golpe; además devuelve al suelo los pies de un clip importado y convierte un hachazo en un tajo de espada en arco. Gratis, sobre el rig - [la receta, de un clip al juego](skills/spritecast/reference/character.md).
 - **Se revisa a sí mismo.** Cada fotograma se compara con su render (la pose, el objeto en la mano); `--redraw` vuelve a dibujar las hojas marcadas
   y se queda con el mejor dibujo. Los 40 fotogramas del lanzamiento pasaron todos tras un redibujado.
 - **Y luego un editor de píxeles para el último detalle.** No todo el pixel art se consigue con reglas. `pixeledit.py hero.json` abre cada fotograma en
@@ -571,7 +570,7 @@ caras más toscas. 64 es el que sale bien.
 </details>
 
 Los dos juegos están en [`examples/rain_chibi`](examples/rain_chibi): el diseño de tres cabezas dibujado a partir de la chica de la lluvia, su turnaround, la
-spec, `pixel64/` (caminata y lanzamiento en ocho orientaciones, 128 fotogramas, cada uno con su sombra; no se tocó ningún píxel a mano) y `pixel32/` generado a partir de él. Su lanzamiento es un clip de Mixamo añadido con `addclip.py --clear-head 55`; el clip y el
+spec, `pixel64/` (caminata y lanzamiento en ocho orientaciones, 128 fotogramas, cada uno con su sombra; no se tocó ningún píxel a mano) y `pixel32/` generado a partir de él. Su lanzamiento es un clip añadido con `addclip.py --clear-head 55`; el clip y el
 rig no están en el repo.
 
 <details><summary>el mismo personaje pequeño de cinco maneras</summary>

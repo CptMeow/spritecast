@@ -14,10 +14,10 @@ Tripo 없이, 하나하나 3D 모델도 만들지 않고 SpriteCast의 3D 마네
 <p align="center"><b>큰 업데이트 (0.32).</b> 모든 동작을 SpriteCast의 3D 마네킹 위에 그립니다 - Tripo도, 캐릭터의 3D 모델도 필요 없습니다.<br>
 그림 모델은 마네킹의 자세뿐 아니라 <b>비율</b>까지 따라갑니다 - 키, 팔다리 길이, 체형. 그래서 캐릭터의 생김새와 움직임을 마네킹이 정합니다.<br>
 마네킹이 가장 중요한 이유이고, 하나하나 공들여 만듭니다.<br>
-걷기, 어떤 Mixamo 동작이든(공격, 손 흔들기), 손에 든 검, 두 동작 사이의 자세, 휘두른 궤적 - 그리고 Godot, Phaser, Unity, Aseprite로 바로.<br>
+걷기, 스킬에 딸려 오는 무료 동작 86개 중 아무거나(공격, 돌아서기, 엄지 척), 손에 든 검이나 권총, 두 동작 사이의 자세, 휘두른 궤적 - 그리고 Godot, Phaser, Unity, Aseprite로 바로.<br>
 <b>가이드 한 세트로 외형은 몇 개든:</b> 레인걸이 레벨업하면 갑옷과 더 긴 검으로 바뀌고, 동작은 모두 그대로입니다.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어와 멈추며 돌아서서 엄지를 드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체, 여성 마네킹 위에: 걷다가 멈추며 이쪽으로 돌아서고 엄지 척 - <b>무료 CC0 동작</b>(Quaternius Universal Animation Library)을 <code>compose.py</code>로 하나로 이어 그렸어요. 옮기면서 자세를 펴고 발을 바닥에 맞췄어요. Mixamo 동작도 지금처럼 받아 쓸 수 있지만, 이제 웬만한 동작은 스킬만으로 돼서 작업이 빨라져요. 턴과 엄지 척은 4프레임씩(한 장씩, $0.12), 프레임은 <code>bodyedit.py</code>로 골랐어요.</i></p>
+<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어와 멈추며 돌아서서 엄지를 드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체, 여성 마네킹 위에: 걷다가 멈추며 이쪽으로 돌아서고 엄지 척 - <b>무료 CC0 동작</b>(Quaternius Universal Animation Library)을 <code>compose.py</code>로 하나로 이어 그렸어요. 옮기면서 자세를 펴고 발을 바닥에 맞췄어요. 내려받을 건 없어요 - 동작이 스킬에 들어 있어요. 턴과 엄지 척은 4프레임씩(한 장씩, $0.12), 프레임은 <code>bodyedit.py</code>로 골랐어요.</i></p>
 
 <p align="center"><b><a href="https://quaternius.com">Quaternius</a>에게 감사를!</b> 무료로 공개한 Universal Animation Library 1·2편(CC0)이 이제 <code>skills/spritecast/motions</code>에 들어 있어요 - 걷기, 대기, 전투, 농사 등을 바로 쓸 수 있어요. 도움이 됐다면 <a href="https://www.patreon.com/quaternius">Patreon</a>에서 Quaternius를 후원해 주세요.</p>
 
@@ -72,7 +72,7 @@ claude plugin install spritecast@spritecast
 |---|---|---|---|
 | **걷는 캐릭터** | 일러스트 한 장 | 8방향 걷기, 서 있는 모습, 프레임마다 그림자 | **$2.9** (그리기 $2.1 + Tripo $0.75) |
 | **3D 마네킹 위에 그린 걷는 캐릭터** | 설명과 내 게임 그림 한 장 | 위에서 본 8방향 걷기(또는 옆모습), SpriteCast의 3D 마네킹 위에 그림. 캐릭터의 3D 모델은 만들지 않음 | **$0.54** (디자인 $0.06 + 방향마다 $0.06) |
-| **동작 추가** | 동작 이름(Tripo: 빠름), 또는 Mixamo FBX(더 자연스러움) | 달리기, 점프, 베기, 던지기... 8방향 | 동작 하나 **$0.8~1.5** (그리기 $0.7~1.4 + Tripo $0.10, FBX는 무료) |
+| **동작 추가** | 동작 이름(Tripo: 빠름), 또는 함께 들어 있는 무료 동작(더 자연스러움) | 달리기, 점프, 베기, 던지기... 8방향 | 동작 하나 **$0.8~1.5** (그리기 $0.7~1.4 + Tripo $0.10, 함께 든 동작은 무료) |
 | **픽셀아트** | 걷는 캐릭터 | 키 약 100px 픽셀 스프라이트 | 8방향 걷기 **$1.35** (시트 한 장 $0.075) |
 | **동물** | 일러스트 한 장 | 네발 걷기 8방향 | **$2.8** (그리기 $2.5 + Tripo $0.30) |
 | **횡스크롤 게임의 주인공** | 일러스트 한 장 | 옆에서 본 걷기와 서 있는 모습(한 방향만 그리고 반대쪽은 좌우 반전), 동작들 | **$1.1** (그리기 $0.33 + Tripo $0.75), 동작마다 약 $0.3 |
@@ -96,7 +96,7 @@ claude plugin install spritecast@spritecast
 | | |
 |---|---|
 | ![8방향 걷기](docs/character-walk.gif) | ![달리기, 점프, 우산으로 베기](docs/actions.gif) |
-| **[8방향 걷기](#걷는-캐릭터)**: 일러스트 한 장에서, 프레임마다 그림자까지 | **[동작](#동작-추가-달리기-점프-베기)**: 달리기, 점프, 베기, 또는 Mixamo 클립 아무거나 |
+| **[8방향 걷기](#걷는-캐릭터)**: 일러스트 한 장에서, 프레임마다 그림자까지 | **[동작](#동작-추가-달리기-점프-베기)**: 달리기, 점프, 베기, 또는 함께 들어 있는 무료 동작 86개 중 아무거나 |
 | ![아이소메트릭 바닥에서 다섯 방향으로 눈덩이를 던지는 픽셀아트 스프라이트](docs/pixel-throw.gif) | ![노란 비옷을 입은 치즈 고양이의 8방향 걷기](docs/animal-walk.gif) |
 | **[픽셀아트](#픽셀아트-아케이드-크기)**: 키 약 100px, 쥐고 던지는 물건까지 | **[네발 동물](#네발-동물)**: 리그를 사지 않고 |
 | ![비 오는 소녀가 열 가지 좌석에 앉은 모습](docs/seats.png) | ![가이드 → 스프라이트](docs/showcase.png) |
@@ -109,7 +109,7 @@ claude plugin install spritecast@spritecast
 ## 이렇게 부탁해 보세요
 
 - *"내 캐릭터야(hero.png). 8방향으로 걷게 해 줘."*
-- *"달리기와 점프도 넣어 줘. 던지기도. Mixamo 클립(Throw.fbx) 줄게, 손에 눈덩이를 쥐여 줘."*
+- *"달리기와 점프도 넣어 줘. 던지기도. 클립(Throw.fbx) 줄게, 손에 눈덩이를 쥐여 줘."*
 - *"우리 게임은 픽셀아트야. 걷기와 던지기를 키 96px쯤 되는 픽셀 스프라이트로 만들어 줘."*
 - *"앉게 해 주고, 이 안락의자에 앉혀 줘."*
 - *"상점 주인 NPC 만들어 줘. 갈색 카디건 입은 할아버지, 네 방향으로."* (포즈 잡은 인물: 설명만 있으면 돼요)
@@ -161,7 +161,7 @@ claude plugin install spritecast@spritecast
 
 </details>
 
-- **콤보.** 같은 세트의 Mixamo 동작 두 개(내려치기, 돌려 베기)를 리그에 옮기고, 도끼질을 원호를 그리는 칼 베기로 바꾸고, 두 번째가
+- **콤보.** 같은 세트의 공격 두 개(내려치기, 돌려 베기)를 리그에 옮기고, 도끼질을 원호를 그리는 칼 베기로 바꾸고, 두 번째가
   첫 번째의 마지막 자세에서 시작하게 이었어요(`motion.py`). 네 방향 픽셀 아트로 그렸고, 물은 소녀 키의 두 배 거리에서 서서히 사라져요.
   내려치는 중에 한 번 더 누르면 돌려 베기가 이어지고, 닿는 범위만 한 고리가 소녀를 감싸요.
 - **이펙트.** 맞을 때, 불이 꺼질 때, 날아오는 불덩이와 막힐 때, 아이템을 먹을 때, 돌려 베기의 고리는
@@ -250,7 +250,7 @@ $PYTHON skills/spritecast/scripts/creature.py mannequin guard.json   # 무료: �
 
   ![같은 걷기 프레임의 그림자를 해 반지름 0.27°, 2°, 4.5°, 8°로: 위는 마네킹 밑, 아래는 망토 두른 경비병 밑 - 작은 해의 또렷한 그림자는 민머리 마네킹 모양이고, 4.5°는 망토를 덮을 만큼 부드러움](docs/shadow-sun-sizes.png)
 
-**자기 3D 모델로 만들어야 할 때: 픽셀아트.** 마네킹은 일반 그림용이에요 - 옆이나 위에서 본 그림, 손에 든 무기, Mixamo 공격까지. 픽셀아트는
+**자기 3D 모델로 만들어야 할 때: 픽셀아트.** 마네킹은 일반 그림용이에요 - 옆이나 위에서 본 그림, 손에 든 무기, 함께 들어 있는 무료 동작의 공격까지. 픽셀아트는
 옆모습이든 위에서 본 것이든 Tripo로 캐릭터 자기 3D 모델을 만들고([위](#걷는-캐릭터)) `pixelart.py`로 그리세요 - 우리의
 [Rain Girl](https://sunghwan0112.github.io/rain-girl/) 게임이 바로 이렇게 만들어졌어요. 스프라이트 픽셀로 줄이면 마네킹이 그림 모델에게 주는 정보가
 너무 적어요: 든 물건은 1픽셀 선만 남고(시험에서 3D는 우산을 앞으로 들었는데 8프레임 중 3프레임이 아래로 늘어졌어요), 걷기의 다리도 이상하게 나왔어요.
@@ -329,7 +329,7 @@ SpriteCast에 들어 있는 민무늬 **마네킹**(회색 개, 머리카락 없
 직접 리깅한 모델이면 그 안의 어떤 클립이든 동작으로 쓸 수 있어요. 쥔 물건은 이미지 모델에 부분별로 설명해요.
 특히 손에 가까운 쪽(손잡이, 대의 첫 부분)을 가장 꼼꼼히 적어요. 작고 몸에 붙어 있어서, 그냥 두면 모델이 짐작으로 그리는 곳이거든요.
 
-**무엇을 쓸까: 시간을 아끼려면 Tripo, 결과물이 중요하면 Mixamo.** Tripo는 내려받을 것 없이 한 번에 동작을 받아요. 걷기, 달리기, 점프처럼 손에 아무것도 없는 동작은 Tripo로도 충분히 잘 나와요. 시간이 조금 더 들더라도 결과물이 중요하면 [Mixamo](https://www.mixamo.com/#/?page=1&query=melee&type=Motion%2CMotionPack)를 추천해요(무료, Adobe 계정 필요). 특히 공격 동작이요. 모션 캡처라 더 자연스럽고, 동작이 수천 개 있어요. 같은 세트의 공격은 같은 자세에서 시작하고 끝나서 콤보로 이어 붙이기도 쉬워요(`motion.py link`). 하나를 받아서(FBX Binary, 30 fps, Without Skin) `addclip.py hero.json Move.fbx name`을 실행하면 캐릭터 뼈대에 무료로 얹혀요. 번거로운 점도 있어요. Mixamo는 API가 없어서 스킬이 직접 받아 올 수 없어요. 사이트에 가서 동작을 직접 보고 골라서 받아야 해요(검색 링크는 Claude가 줘요). 받은 FBX 파일은 공개 저장소에 올리지 마세요.
+**무엇을 쓸까: 시간을 아끼려면 Tripo, 결과물이 중요하면 함께 든 동작.** Tripo는 내려받을 것 없이 한 번에 동작을 받아요. 걷기, 달리기, 점프처럼 손에 아무것도 없는 동작은 Tripo로도 충분히 잘 나와요. 시간이 조금 더 들더라도 결과물이 중요하면 SpriteCast에 함께 들어 있는 무료 동작을 쓰세요(`skills/spritecast/motions`: Quaternius Universal Animation Library 1과 2, CC0 - 동작 86개: 걷기, 달리기, 대기, 검과 권총 공격, 구르기, 손 흔들기 등). 특히 공격 동작이요. 더 자연스럽고, 검 공격은 같은 자세에서 시작하고 끝나서 콤보로 이어 붙이기 쉬워요(`compose.py`, `motion.py link`). `addclip.py hero.json quaternius/UAL1_Standard.glb#Sword_Attack slash`를 실행하면 캐릭터 뼈대에 무료로 얹혀요. 갖고 있는 클립(FBX, GLB, BVH)도 같은 방법으로 얹어요.
 
 ![비옷 소녀가 달리고, 점프하고, 우산으로 베는 모습 - 베기는 옆에서](docs/actions.gif)
 
@@ -402,7 +402,7 @@ SpriteCast에 들어 있는 민무늬 **마네킹**(회색 개, 머리카락 없
 
 ![우비소녀의 2단 콤보(96px 픽셀아트)에 물과 불꽃: 휘두르기 효과와 효과 묶음의 고리(fxpack --set water-swing, fire-swing)](docs/combo-water-fire.gif)
 
-픽셀 아트 콤보 - 우비소녀의 내려치기와 돌려 베기를 네 방향으로, 물과 돌려 베기의 고리까지(`motion.py`, `fxpack.py`. Mixamo 동작 두 개는 [픽셀아트](#픽셀아트-아케이드-크기)의 "우비소녀의 콤보 프리셋"에):
+픽셀 아트 콤보 - 우비소녀의 내려치기와 돌려 베기를 네 방향으로, 물과 돌려 베기의 고리까지(`motion.py`, `fxpack.py`):
 
 ![우비소녀의 콤보를 네 방향 픽셀 아트로: 내려치기, 이어서 물 소용돌이와 몸을 감싸는 고리, 바닥 고리가 퍼지는 돌려 베기](docs/combo-pixel.gif)
 
@@ -461,11 +461,10 @@ $PYTHON skills/spritecast/scripts/pixelart.py hero.json --clips walk,throw --yes
 - **쥐고 던지는 물건.** `"hold": {"kind": "snowball", "until": "auto"}`라고 쓰면 손에 쥐여 주고, 손이 가장 빠를 때 놓아요.
   `pixel.json`에 몇 번째 프레임에, 프레임 안 어디에서, 어느 방향으로, 얼마나 빠르게 나가는지 적혀서 엔진이 발사체를 만들 수
   있어요. 공, 날아가는 모양, 4프레임 터지는 효과도 같이 나와요. 위 그림은 그 데이터를 그대로 재생한 거예요.
-- **Mixamo 애니메이션 아무거나**, [동작 추가](#동작-추가-달리기-점프-베기)에서처럼 리그에 옮겨요. 위의 던지기도
+- **애니메이션 클립 아무거나**(FBX, GLB, BVH - 함께 든 무료 동작도), [동작 추가](#동작-추가-달리기-점프-베기)에서처럼 리그에 옮겨요. 위의 던지기도
   `addclip.py hero.json Throw.fbx throw`로 넣었어요.
 - **이어지는 콤보.** `motion.py`가 게임처럼 공격과 공격을 이어요. 다음 공격이 앞 공격이 끝난 자세에서 시작하고, 휘두르는 순간은 그대로예요.
-  옮겨 온 동작의 뜬 발을 땅에 붙이고, 도끼질을 원호를 그리는 칼 베기로 바꿔요. 리그에서 하니 무료예요 - [Mixamo부터 게임까지 레시피](skills/spritecast/reference/character.md).
-- **우비소녀의 콤보 프리셋.** Mixamo 동작 두 개를 직접 받아요. 설정은 [동작 추가](#동작-추가-달리기-점프-베기)와 같고, 키프레임 줄이기는 없음으로 해요: [Standing Melee Attack Downward](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Downward&type=Motion%2CMotionPack)와 [Standing Melee Attack Backhand](https://www.mixamo.com/#/?page=1&query=Standing+Melee+Attack+Backhand&type=Motion%2CMotionPack). `motion.py preset hero.json rain-girl-combo`가 같은 수정을 같은 값으로 하고 두 동작을 사양에 넣어요. 프리셋에는 수정한 내용만 있고 동작 자체는 없어요 - [무엇을 바꿨는지](docs/guide/pixel-art.md#pixel-art-arcade-size) (영어).
+  옮겨 온 동작의 뜬 발을 땅에 붙이고, 도끼질을 원호를 그리는 칼 베기로 바꿔요. 리그에서 하니 무료예요 - [클립부터 게임까지 레시피](skills/spritecast/reference/character.md).
 - **스스로 검토해요.** 프레임마다 렌더와 비교해요(자세, 쥔 물건). `--redraw`는 표시된 시트를 다시 그리고 더 나은 쪽을 남겨요.
   던지기 40프레임은 한 번 다시 그린 뒤 전부 통과했어요.
 - **마지막은 픽셀 에디터로.** 픽셀아트는 규칙만으로 다 되지 않아요. `pixeledit.py hero.json`을 실행하면 모든 프레임이 브라우저에
@@ -548,7 +547,7 @@ Resurrect 64(Kerrie Lake), SLSO8(Luis Miguel Maldonado), Sweetie 16(GrafxKid). [
 
 두 세트 모두 [`examples/rain_chibi`](examples/rain_chibi)에 있어요: 비옷 소녀에서 그린 3등신 디자인, 턴어라운드, 사양 파일,
 `pixel64/`(8방향 걷기와 던지기, 128프레임, 프레임마다 그림자. 손으로 고친 픽셀은 없어요), 그리고 거기서 만든
-`pixel32/`. 던지기는 Mixamo 클립을 `addclip.py --clear-head 55`로 얹은 거예요. 클립과 리그는 저장소에 넣지 않았어요.
+`pixel32/`. 던지기는 클립을 `addclip.py --clear-head 55`로 얹은 거예요. 클립과 리그는 저장소에 넣지 않았어요.
 
 <details><summary>같은 작은 캐릭터의 다섯 가지</summary>
 
