@@ -451,6 +451,9 @@ def head_ref(s, d, name):
         bt = a2.get('between')
         if n2 != name and bt and bt[1].partition('@')[0].partition(':')[0] == name: x = n2 + ':end'; break
     x = x or (a_.get('between') or [None])[0] or (a_.get('still') or {}).get('from')
+    # (none joined to it: the walk - each move on its own sheets kept the head size it was drawn with, the grander knight's wide-legged ready
+    #  stance 9 % under her walk's, her head shrinking as she stopped to fight: the user)
+    x = x or ('walk' if (d / 'out/walk.png').exists() and name != 'walk' else None)
     if not x: return None
     x = x.partition('@')[0]; x, _, at = x.partition(':'); o = d / 'out'
     try:
@@ -1701,7 +1704,11 @@ def cut_action(s, d, name):
         if s['person'] and fix:
             ga = (((gq[..., 0] > gq[..., 1] + 60) & (gq[..., 0] > gq[..., 2] + 60)) | ((gq[..., 2] > gq[..., 0] + 60) & (gq[..., 2] > gq[..., 1] + 25)))
             ga = ndimage.binary_dilation(ga, iterations=max(2, round(0.05 * np.ptp(np.nonzero(gm.any(1))[0]))))
-            mb, gb = m & ~ga, gm & ~ga
+            # (and WITHOUT THE HELD THING: the mannequin's magenta stick and whatever is thin in the drawing - a long sword held up over the head was
+            #  read as the figure drawn tall, the grander knight's ready stance cut 6 % small and her cut jumping bigger after it - the user)
+            mg = ndimage.binary_dilation((gq[..., 0] > 150) & (gq[..., 2] > 150) & (gq[..., 1] < 110), iterations=2)
+            wo = np.ones((max(3, round(0.035 * np.ptp(np.nonzero(gm.any(1))[0]))),) * 2)
+            mb, gb = ndimage.binary_opening(m & ~ga, structure=wo), ndimage.binary_opening(gm & ~ga & ~mg, structure=wo)
             if mb.any() and gb.any(): rs[j] = np.ptp(np.nonzero(mb.any(1))[0]) / max(1, np.ptp(np.nonzero(gb.any(1))[0]))
             else: rs[j] = np.ptp(np.nonzero(m.any(1))[0]) / max(1, np.ptp(np.nonzero(gm.any(1))[0]))
         else: rs[j] = np.ptp(np.nonzero(m.any(1))[0]) / max(1, np.ptp(np.nonzero(gm.any(1))[0]))
@@ -1728,6 +1735,7 @@ def cut_action(s, d, name):
     if not X0 <= root <= X1: X0, X1 = min(X0, int(root) - 1), max(X1, int(root) + 1)            # (the root outside every frame: the cell is widened to it)
     cs = [f.crop((X0, Y0, X1, Y1)) for f in fr]; cs = [c.resize((max(1, round(c.width * G)), max(1, round(c.height * G))), Image.LANCZOS) for c in cs]
     ams = [m_.crop((X0, Y0, X1, Y1)).resize(c.size, Image.NEAREST) for m_, c in zip(arms, cs)]
+    HI = {'hk': None, 'fac': None, 'r': None, 'ay': None}          # (the steps below, for the hi-res copy to replay - `cut_hi`)
     # ROOM OVER THE HEAD - 8 % of the frame, for a person, whatever is fixed: a head made bigger, or a body made taller by hand (bodyedit.py), went
     # past the cell's top and was cut off (the user: "the wave's crown is cut")
     TOP = round(0.08 * max(c.height for c in cs)) if s['person'] else 0
@@ -1738,7 +1746,11 @@ def cut_action(s, d, name):
         grow = max(2, round(0.035 * max(c.height for c in cs)))
         def bare(c, m_):
             k_ = ndimage.binary_dilation(np.pad(np.asarray(m_) > 0, ((TOP, 0), (0, 0))), iterations=grow)
-            a_ = np.array(c); a_[k_, 3] = 0; return Image.fromarray(a_)
+            a_ = np.array(c); a_[k_, 3] = 0
+            # (and what is thin taken off - a blade held up by the head was measured as head, its tip as the head's top: the grander knight's
+            #  head made 1.2 times as big and her sword bent - the user)
+            w_ = max(3, round(0.035 * c.height)); keep = ndimage.binary_opening(a_[..., 3] > 128, structure=np.ones((w_, w_)))
+            a_[~keep, 3] = 0; return Image.fromarray(a_)
         bs = [bare(c, m_) for c, m_ in zip(cs, ams)]
         h0 = [(lambda ys: (ys[-1] - ys[0]) if len(ys) else None)(np.nonzero((np.asarray(b_)[..., 3] > 128).any(1))[0]) for b_ in bs]          # (each frame's height as cut)
         # (only where the face keeps one way: a head is measured against another by its look, and a turn's three-quarter head against its front
@@ -1747,16 +1759,16 @@ def cut_action(s, d, name):
         face = lambda nm, ks: [v['face'] for i, v in enumerate(hv.get(f'{nm}-east') or []) if v and i in ks]
         mine = face(name, range(n))
         if mine and max(mine) - min(mine) < 0.06:
-            _, hk = even_heads(bs); cs = [CL.rescale_head(c, k_, NECK) if abs(k_ - 1) >= 0.004 else c for c, k_ in zip(cs, hk)]; bs = [bare(c, m_) for c, m_ in zip(cs, ams)]
+            _, hk = even_heads(bs); cs = [CL.rescale_head(c, k_, NECK) if abs(k_ - 1) >= 0.004 else c for c, k_ in zip(cs, hk)]; bs = [bare(c, m_) for c, m_ in zip(cs, ams)]; HI['hk'] = list(hk)
             if max(hk) - min(hk) > 0.02: print(f'  {name}: heads evened - each made {[round(float(c), 2) for c in hk]} times as big')
         ref = head_ref(s, d, name)
-        theirs = face(ref[1], [ref[2]]) if ref is not None and ref[1] != 'walk' else []
+        theirs = face(ref[1], [ref[2]]) if ref is not None else []
         if ref is not None and mine and theirs and abs(float(np.median(mine)) - theirs[0]) < 0.06:
             ref = ref[0]
             px, CL.PX = CL.PX, 1.0
             try:
                 g = float(np.median([CL.head_scale(ref, c, NECK) for c in bs])); fac = min(1.15, max(0.87, 1 / g))
-                if abs(fac - 1) >= 0.01: cs = [CL.rescale_head(c, fac, NECK) for c in cs]; print(f'  {name}: heads made {fac:.2f} times as big - as the move next to it has them')
+                if abs(fac - 1) >= 0.01: cs = [CL.rescale_head(c, fac, NECK) for c in cs]; HI['fac'] = fac; print(f'  {name}: heads made {fac:.2f} times as big - as the move next to it has them')
             finally: CL.PX = px
         # THE HEIGHT KEPT: a head made smaller (or bigger) took the top of the head down (or up) with it - the 8-a-sheet wave, its heads drawn big on a
         # short body, came out 6 px under the hello once its heads were evened (the user: "she shrinks as the wave begins"). Each frame stretched back
@@ -1766,7 +1778,7 @@ def cut_action(s, d, name):
         r_ = [a_ / b_ if a_ and b_ else 1.0 for a_, b_ in zip(h0, h1)]
         ay_ = (info['ground'] - Y0) * G + TOP
         if any(abs(v - 1) > 0.004 for v in r_):
-            cs = [stretch_up(c, v, ay_) if abs(v - 1) > 0.004 else c for c, v in zip(cs, r_)]
+            cs = [stretch_up(c, v, ay_) if abs(v - 1) > 0.004 else c for c, v in zip(cs, r_)]; HI['r'], HI['ay'] = list(r_), ay_
             print(f'  {name}: each frame its height again after the heads - stretched up {[round(v, 3) for v in r_]} times')
     # ("take": [k, ...] - only those of the drawn frames kept, in that order: the user, "the stop's frames halved" - fewer frames, nothing drawn again)
     tk = s['actions'][name].get('take')
@@ -1783,6 +1795,7 @@ def cut_action(s, d, name):
     strip = Image.new('RGBA', (cw2 * n, ch2), (0, 0, 0, 0))
     for i, c in enumerate(cs): strip.alpha_composite(c, (i * cw2 + 2 + SIDE, 2))
     strip.save(d / f'out/{name}.png', optimize=True)
+    if s['person'] and not s['pixel']: cut_hi(d, name, fr, (X0, Y0, X1, Y1), G, TOP, SIDE, (cw2, ch2), HI, tk)
     meta = {'cell': [cw2, ch2], 'n': n, 'align': 'bottom', 'top': TOP, 'side': SIDE, 'anchor': [round((root - X0) * G + 2 + SIDE, 1), round((info['ground'] - Y0) * G + 2 + TOP, 1)],
             'fps': s['actions'][name]['fps'], 'loop': s['actions'][name]['loop'], 'overlap': ov}
     tr = cut_trail(s, d, name, info, lambda rx, ry, i: (((cw - round((x1 - x0) * k)) // 2 + (rx - x0) * k + P + mv[i] - X0) * G + 2 + SIDE,
@@ -1804,6 +1817,22 @@ def feet_mid(m):
     if not len(ys): return float('nan')
     band = m[max(ys[0], ys[-1] - max(2, round(0.04 * np.ptp(ys)))):ys[-1] + 1]; xs = np.nonzero(band.any(0))[0]; return (xs[0] + xs[-1]) / 2
 
+
+
+def cut_hi(d, name, fr, box, G, TOP, SIDE, cell, HI, tk):
+    """THE STRIP AGAIN AT 2-4 TIMES THE GAME'S SIZE (out/<name>-hi.png - nearer the drawing's own), every step of the cut replayed on it: the
+    changes made by hand in bodyedit.py are laid on this and the frame made small once, at the end - laid on the game-sized strip, each change
+    resampled what was already small, and a frame made bigger came out soft (the user: "the quality got worse")"""
+    SS = int(max(2, min(4, round(1 / max(G, 1e-6)))))
+    X0, Y0, X1, Y1 = box; cs = [f.crop(box) for f in fr]; cs = [c.resize((max(1, round(c.width * G * SS)), max(1, round(c.height * G * SS))), Image.LANCZOS) for c in cs]
+    if TOP: cs = [_pad_top(c, TOP * SS) for c in cs]
+    if HI.get('hk'): cs = [CL.rescale_head(c, k_, NECK) if abs(k_ - 1) >= 0.004 else c for c, k_ in zip(cs, HI['hk'])]
+    if HI.get('fac'): cs = [CL.rescale_head(c, HI['fac'], NECK) for c in cs]
+    if HI.get('r'): cs = [stretch_up(c, v, HI['ay'] * SS) if abs(v - 1) > 0.004 else c for c, v in zip(cs, HI['r'])]
+    if tk: cs = [cs[i] for i in tk]
+    cw2, ch2 = cell; strip = Image.new('RGBA', (cw2 * SS * len(cs), ch2 * SS), (0, 0, 0, 0))
+    for i, c in enumerate(cs): strip.alpha_composite(c, ((i * cw2 + 2 + SIDE) * SS, 2 * SS))
+    strip.save(d / f'out/{name}-hi.png', compress_level=6)
 
 
 def stretch_up(im, k, ay):

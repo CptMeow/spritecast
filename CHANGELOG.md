@@ -3,6 +3,25 @@
 What changed in each version. The version is the one in `.claude-plugin/plugin.json`; Claude Code offers an update when it goes up.
 Changes made because of a report or a request are marked *(feedback)*.
 
+## 0.36.5 — 2026-12-02 — a held sword kept out of the sizing
+
+- Fixed *(the user: "the grander knight's sword is bent")*: making a head bigger or smaller scaled everything above the neck about the
+  head's middle - a sword held up beside the head was pushed aside at the neck's height and came out bent. Only the head's columns are
+  scaled now (`charlib.rescale_head`), and a head is measured without what is thin - a blade held up was read as head, its tip as the
+  crown (her head made 1.2 times as big).
+- Fixed *(the user: "it suddenly gets bigger here")*: a move's size against the mannequin was measured with the held sword in it - a long
+  sword held up over the head read as the figure drawn tall, and the grander knight's ready stance was cut 6 % small, her cut jumping
+  bigger after it. The mannequin's stick and the drawing's thin parts are left out of that height now (0.1 % between them).
+- Fixed *(the user: "going into the attack, her head suddenly gets smaller - in the wide-legged stance")*: a move not joined to another
+  (`between`, `still`) kept the head size it was drawn with - the grander knight's ready stance under her walk's. Such a move's heads are
+  now sized to the walk's (where the face turns the same way, 0.87-1.15).
+- **bodyedit.py: Whole size** *(the user: "that one frame may be drawn small - let me make the whole of it bigger")*: a slider that makes the
+  frame (or every frame of the move) bigger or smaller about the feet, no box needed (`{"scale": k}` in `<move>-edits.json`).
+- **Hand changes laid on a hi-res copy** *(the user: "the quality got worse - cut it again at this size, from the start")*: `cut` also writes
+  `out/<move>-hi.png`, every step of the cut replayed at 2-4 times the game's size; bodyedit.py lays the changes on that and makes each frame
+  small once - laid on the game-sized strip, a frame made bigger was resampled again and came out soft. (Actions; the walk as before.)
+- README: the lizard's GIF taken off the top *(the user)*; both GIFs drawn again with the fixes.
+
 ## 0.36.4 — 2026-12-02 — the dash in the level-up GIF
 
 - The README's GIFs without the combo *(the user: "its finish is low")*: Rain Girl's fight GIF is a ready stance, the cut, the lightning

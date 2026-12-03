@@ -25,8 +25,6 @@ Un paseo, cualquiera de los 86 movimientos gratuitos que vienen con la skill (at
 
 <p align="center"><b>Revísalo a ojo y arréglalo sin volver a dibujar.</b> Un modelo de imagen puede dar de vez en cuando un fotograma raro en un movimiento. <code>bodyedit.py</code> reproduce toda la secuencia, un movimiento tras otro, y te deja quitar un fotograma, copiarlo, cambiar el orden, ajustar las proporciones y borrar el blanco sobrante, viendo el resultado al instante.<br>Casi siempre no hay nada que arreglar; cuando lo hay, lo ves y lo corriges aquí en lugar de pagar otro dibujo. El proceso ya iguala automáticamente, hasta cierto punto, las cabezas entre movimientos; si una sigue sin cuadrar, o las piernas o el torso salen de otro largo que en la hoja anterior, también se ajustan aquí: no es mucho trabajo, y con las nuevas versiones de GPT Image las proporciones probablemente se mantendrán mejor de una hoja a otra.<br><img src="docs/bodyedit.png" alt="bodyedit.py: los fotogramas del paseo, el orden de reproducción con mover, copiar y quitar, y todos los movimientos encadenados" width="80%"></p>
 
-<p align="center"><img src="docs/lizard-walk.gif" alt="Un maniquí gris de lagarto con las patas de colores camina por un prado soleado, y detrás lo sigue un varano dibujado sobre él" width="100%"><br><i><b>Nuevo en 0.33: un lagarto.</b> Patas abiertas a los lados, cola larga, el cuerpo ondulando en S - ajustado al diseño (aquí un varano: patas x1,2, cuerpo x1,16).</i></p>
-
 <p align="center">Maniquíes hoy: un hombre, una mujer, un niño, una niña, un niño pequeño, un animal de cuatro patas que se ajusta a cualquier complexión y un lagarto. <b>Vendrán más tipos, uno a uno.</b></p>
 
 <p align="center">

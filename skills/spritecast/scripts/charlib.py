@@ -478,11 +478,24 @@ def head_scale(ref, img, neck):
 
 
 def rescale_head(img, c, neck, band=0.06, order=3):
-    """everything above the neck scaled by c about the neck's middle, tapering to 1 through the shoulders (no seam)"""
-    a = np.array(img).astype(float); t, H = _figure(a); yn = t + neck * H; bh = band * H; rows = np.arange(a.shape[0]).astype(float)
-    hb = a[int(t):int(yn), :, 3] > 100; xc = np.nonzero(hb.any(0))[0].mean() if hb.any() else a.shape[1] / 2
-    fy = np.where(rows <= yn, c, np.where(rows >= yn + bh, 1.0, c + (1 - c) * (rows - yn) / bh))
-    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(float); sy = np.where(Y <= yn, yn + (Y - yn) / c, Y); sx = xc + (X - xc) / fy[:, None]
+    """the HEAD above the neck scaled by c about the neck's middle, tapering to 1 through the shoulders (no seam) - and to 1 beside it: only
+    the head's columns (and a little round them) are scaled, so a sword held up beside the head stays straight (scaled with all above the
+    neck, its blade was pushed aside at the neck's height and came out bent - the user: "the grander knight's sword is bent")"""
+    a = np.array(img).astype(float)
+    m_ = a.copy(); w_ = max(3, round(0.035 * a.shape[0])); m_[~ndimage.binary_opening(a[..., 3] > 128, structure=np.ones((w_, w_))), 3] = 0
+    t, H = _figure(m_); yn = t + neck * H; bh = band * H; rows = np.arange(a.shape[0]).astype(float)          # (measured without the thin: a blade's tip is not the head's top)
+    hb = a[int(t):int(yn), :, 3] > 100
+    # the head's columns: thin things (a blade, a strand) taken off by an opening as wide as 4 % of the figure, the widest piece kept
+    op = ndimage.binary_opening(hb, structure=np.ones((1, max(3, int(0.04 * H)))))
+    lab, nl = ndimage.label(op.any(0)); cols = np.nonzero(hb.any(0))[0]
+    if nl: big = max(range(1, nl + 1), key=lambda k: op[:, lab == k].sum()); cols = np.nonzero(lab == big)[0]
+    xc = cols.mean() if len(cols) else a.shape[1] / 2; m = 0.05 * H
+    x = np.arange(a.shape[1]).astype(float); dx = np.maximum(0, np.maximum(cols[0] - m - x, x - cols[-1] - m)) if len(cols) else np.zeros_like(x)
+    wx = np.clip(1 - dx / m, 0, 1)          # (1 over the head and a margin round it, down to 0 a margin further out)
+    cx = 1 + (c - 1) * wx                   # each column's own factor
+    fy = np.where(rows <= yn, 1.0, np.where(rows >= yn + bh, 0.0, 1 - (rows - yn) / bh))          # (how much of it each row takes: all above the neck)
+    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(float); C = 1 + (cx[None, :] - 1) * fy[:, None]
+    sy = np.where(Y <= yn, yn + (Y - yn) / C, Y); sx = xc + (X - xc) / C
     pre = a.copy(); pre[..., :3] *= pre[..., 3:4] / 255
     out = np.stack([ndimage.map_coordinates(pre[..., ch], [sy, sx], order=order, mode='constant') for ch in range(4)], -1).clip(0, 255)
     al = out[..., 3:4]; out[..., :3] = np.where(al > 0, np.minimum(out[..., :3] * 255 / np.maximum(al, 1e-6), 255), 0)

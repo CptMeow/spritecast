@@ -25,8 +25,6 @@ Uma caminhada, qualquer um dos 86 movimentos gratuitos que vêm com a skill (ata
 
 <p align="center"><b>Confira a olho e corrija sem redesenhar.</b> Um modelo de imagem pode, de vez em quando, dar um quadro estranho no meio de um movimento. <code>bodyedit.py</code> toca a sequência inteira, um movimento após o outro, e deixa tirar um quadro, copiá-lo, mudar a ordem, ajustar as proporções e apagar o branco que sobrou, vendo o resultado na hora.<br>Na maioria das vezes não há nada a corrigir; quando há, você vê e conserta aqui em vez de pagar por outro desenho. O processo já iguala automaticamente, até certo ponto, as cabeças entre os movimentos; se uma ainda não bater, ou as pernas ou o tronco saírem de outro tamanho que na folha anterior, ajuste aqui também: não dá muito trabalho, e com as novas versões do GPT Image as proporções devem se manter melhor de uma folha para outra.<br><img src="docs/bodyedit.png" alt="bodyedit.py: os quadros da caminhada, a ordem de reprodução com mover, copiar e tirar, e todos os movimentos encadeados" width="80%"></p>
 
-<p align="center"><img src="docs/lizard-walk.gif" alt="Um manequim cinza de lagarto com as patas coloridas caminha por um campo ensolarado, e atrás dele segue um varano desenhado sobre ele" width="100%"><br><i><b>Novo na 0.33: um lagarto.</b> Patas abertas para os lados, cauda longa, o corpo ondulando em S - ajustado ao design (aqui um varano: patas x1,2, corpo x1,16).</i></p>
-
 <p align="center">Manequins hoje: um homem, uma mulher, um menino, uma menina, uma criança, um animal de quatro patas que se ajusta a qualquer corpo e um lagarto. <b>Mais tipos virão, um a um.</b></p>
 
 <p align="center">

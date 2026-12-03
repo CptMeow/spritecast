@@ -25,8 +25,6 @@ A walk, any of the 86 free moves that come with the skill (attacks, a turn, a th
 
 <p align="center"><b>Check it by eye, fix it without redrawing.</b> An image model can now and then give one odd frame in a move. <code>bodyedit.py</code> plays the whole sequence, move into move, and lets you take a frame out, copy it, put frames in another order, set proportions, and erase leftover white - and watch the result at once.<br>Most of the time nothing needs fixing; when something does, you see it and mend it here instead of paying for another drawing. The pipeline already evens the heads from move to move automatically, to a degree; if one is still off, or the legs or the body come out a different length from the sheet before, set them right here too - it is not much work, and as GPT Image gets new versions the proportions will likely hold better from sheet to sheet.<br><img src="docs/bodyedit.png" alt="bodyedit.py: the walk's frames, the play order with move, copy and take out, and every move played as they join" width="80%"></p>
 
-<p align="center"><img src="docs/lizard-walk.gif" alt="A plain grey lizard mannequin with coloured legs walking across a sunny meadow, a monitor lizard drawn on it following behind" width="100%"><br><i><b>New in 0.33: a lizard.</b> Legs out to the sides, a long tail, its body swaying in an S - fitted to the design (here a monitor lizard: legs x1.2, body x1.16).</i></p>
-
 <p align="center">Mannequins today: a man, a woman, a boy, a girl, a child, a four-legged animal fitted to any build, and a lizard. <b>More kinds are coming, one by one.</b></p>
 
 <p align="center">
