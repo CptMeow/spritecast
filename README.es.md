@@ -9,7 +9,7 @@ y, sin Tripo ni un modelo 3D de cada uno, personajes, monstruos y gente del pueb
 
 <h2 align="center">🆕 Ahora se dibuja sobre un maniquí 3D</h2>
 
-<p align="center"><img src="docs/levelup.gif" alt="Un maniquí 3D liso camina y blande un palo magenta, junto a Rain Girl dibujada tres veces sobre él al subir de nivel - impermeable y paraguas, caballera, caballera superior - cada movimiento igual" width="100%"></p>
+<p align="center"><img src="docs/fashion-show.gif" alt="La misma mujer camina por una alfombra roja hacia la cámara, vista desde arriba, con cuatro conjuntos uno tras otro - un vestido celeste, una gabardina beige, un blazer gris oscuro oversize, una chaqueta de cuero negra - con fotógrafos disparando flashes tras cordones de terciopelo" width="100%"><br><i>Una mujer, cuatro looks, sobre una alfombra roja: cada conjunto dibujado sobre la misma caminata del maniquí de mujer, vista desde arriba y viniendo hacia nosotros. Un diseño y una caminata de 8 fotogramas por look, $0.12 cada uno: cambia la ropa, los movimientos se quedan.</i></p>
 
 <p align="center"><b>La gran actualización (0.32).</b> Cada movimiento se dibuja sobre el propio maniquí 3D de SpriteCast - sin Tripo, sin un modelo 3D de tu personaje.<br>
 El modelo de imagen sigue la pose del maniquí <b>y sus proporciones</b> - su altura, el largo de sus extremidades, su complexión - así que el maniquí decide la forma de tu personaje y cómo se mueve.<br>
@@ -17,7 +17,7 @@ Por eso el maniquí es lo más importante, y cada uno se hace con cuidado.<br>
 Un paseo, cualquiera de los 86 movimientos gratuitos que vienen con la skill (ataques, un giro, un pulgar arriba), una espada o una pistola en la mano, las poses entre dos movimientos, la estela de un golpe - directo a Godot, Phaser, Unity y Aseprite.<br>
 <b>Un juego de guías, tantos aspectos como quieras:</b> Rain Girl sube de nivel - armadura nueva, espada más larga - y cada movimiento sigue igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Una joven con vestido celeste, estilo anime, entra caminando, se gira hacia nosotros al detenerse y levanta el pulgar - dibujada sobre el maniquí de mujer" width="72%"><br><i>Una mujer con vestido de verano, en un estilo anime actual, sobre el maniquí de mujer: su paseo, luego un giro hacia nosotros al detenerse y un pulgar arriba - <b>dibujada sobre movimientos libres CC0</b> (Universal Animation Library de Quaternius) unidos en uno con <code>compose.py</code>, enderezados y apoyados en el suelo al trasladarlos. No hay nada que descargar: los movimientos vienen con la skill. El giro y el pulgar son 4 fotogramas cada uno (una hoja cada uno, $0.12), elegidos en <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/levelup.gif" alt="Un maniquí 3D liso camina y blande un palo magenta, junto a Rain Girl dibujada tres veces sobre él al subir de nivel - impermeable y paraguas, caballera, caballera superior - cada movimiento igual" width="100%"></p>
 
 <p align="center"><b>¡Gracias a <a href="https://quaternius.com">Quaternius</a>!</b> Su Universal Animation Library 1 y 2, libre (CC0), viene ahora incluida en <code>skills/spritecast/motions</code>: paseos, esperas, combate, granja y más, lista para usar. Si te sirve, apoya a Quaternius en <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 

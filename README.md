@@ -9,7 +9,7 @@ and, with no Tripo and no 3D model of each, characters, monsters and townspeople
 
 <h2 align="center">🆕 Now drawn on a 3D mannequin</h2>
 
-<p align="center"><img src="docs/levelup.gif" alt="A plain 3D mannequin walking and swinging a magenta stick, beside Rain Girl drawn on it three times as she levels up - a raincoat and umbrella, a knight, a grander knight - every move the same" width="100%"></p>
+<p align="center"><img src="docs/fashion-show.gif" alt="The same woman walking down a red carpet toward the camera, seen from above, in four outfits one after another - a sky-blue summer dress, a beige trench coat, an oversized charcoal blazer, a black leather jacket - photographers flashing behind velvet ropes" width="100%"><br><i>One woman, four looks, down a red carpet: every outfit drawn on the same walk of the woman mannequin, seen from above and coming toward us. A design and an 8-frame walk per look, $0.12 each - change the clothes, keep the moves.</i></p>
 
 <p align="center"><b>The big update (0.32).</b> Every move is drawn over SpriteCast's own posed 3D mannequin - no Tripo, no 3D model of your character.<br>
 The image model follows the mannequin's pose <b>and its proportions</b> - its height, the length of its limbs, its build - so the mannequin decides how your character is shaped and how it moves.<br>
@@ -17,7 +17,7 @@ That is why the mannequin matters most, and each one is made with care.<br>
 A walk, any of the 86 free moves that come with the skill (attacks, a turn, a thumbs-up), a sword or a pistol in the hand, the poses between two moves, a swing's trail - out to Godot, Phaser, Unity and Aseprite.<br>
 <b>One set of guides, any number of looks:</b> Rain Girl levels up - new armour, a longer sword - and every move stays the same.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="A young woman in a sky-blue summer dress, anime style, walking in, turning to us as she stops and giving a thumbs-up - drawn on the woman mannequin" width="72%"><br><i>A woman in a summer dress, in a modern anime look, on the woman mannequin: her walk, then a turn toward us as she stops and a thumbs-up - <b>drawn on free CC0 moves</b> (Quaternius's Universal Animation Library) joined into one with <code>compose.py</code>, straightened and kept on the ground as they were carried. Nothing to download - the moves come with the skill. The turn and the thumbs-up are 4 frames each (one sheet each, $0.12), their frames picked in <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/levelup.gif" alt="A plain 3D mannequin walking and swinging a magenta stick, beside Rain Girl drawn on it three times as she levels up - a raincoat and umbrella, a knight, a grander knight - every move the same" width="100%"></p>
 
 <p align="center"><b>Shoutout to <a href="https://quaternius.com">Quaternius</a></b>, whose free Universal Animation Library 1 and 2 (CC0) now come bundled in <code>skills/spritecast/motions</code> - walks, idles, combat, farming and more, ready to use. Thank you! If they help you, support Quaternius on <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 

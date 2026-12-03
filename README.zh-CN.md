@@ -9,7 +9,7 @@
 
 <h2 align="center">🆕 现在画在 3D 人体模型上</h2>
 
-<p align="center"><img src="docs/levelup.gif" alt="素色 3D 人体模型在走路、挥动品红色的棒子,旁边是画在它上面的三次雨女孩 - 雨衣和伞、骑士、更高阶的骑士 - 每个动作都一样" width="100%"></p>
+<p align="center"><img src="docs/fashion-show.gif" alt="同一位女性在俯视的红毯上朝镜头走来，服装接连变换——天蓝色连衣裙、米色风衣、炭灰色宽松西装外套、黑色皮夹克——天鹅绒围绳后的摄影师闪光灯不断" width="100%"><br><i>一个人，四套造型，走在红毯上：每套衣服都画在女性人体模型的同一段走路上，俯视，朝我们走来。每套造型一张设计图加 8 帧走路，$0.12——换衣服，动作不变。</i></p>
 
 <p align="center"><b>大更新 (0.32)。</b>每个动作都画在 SpriteCast 自己的 3D 人体模型上 - 不需要 Tripo,也不需要角色的 3D 模型。<br>
 图像模型不仅跟随模型的姿势,还跟随它的<b>比例</b> - 身高、四肢长度、体型。所以角色的样子和动作由模型决定。<br>
@@ -17,7 +17,7 @@
 走路、技能自带的 86 个免费动作中的任意一个(攻击、转身、竖大拇指)、手中的剑或手枪、两个动作之间的姿势、挥动的轨迹 - 直接导出到 Godot、Phaser、Unity、Aseprite。<br>
 <b>一套指引,任意多种外观:</b>雨女孩升级后换上盔甲和更长的剑,每个动作都保持不变。</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="穿天蓝色连衣裙的动漫风年轻女性走来，停下时转向我们并竖起大拇指 - 画在女性模型上" width="72%"><br><i>穿连衣裙的女性,当下的动漫画风,画在女性模型上:走路,停下时转向我们,竖起大拇指 - <b>用免费的 CC0 动作</b>(Quaternius 的 Universal Animation Library)通过 <code>compose.py</code> 连成一个动作画出,移植时挺直了姿势并让脚贴住地面。什么都不用下载 - 动作随技能自带。转身和竖拇指各 4 帧(各一张,$0.12),帧在 <code>bodyedit.py</code> 里挑选。</i></p>
+<p align="center"><img src="docs/levelup.gif" alt="素色 3D 人体模型在走路、挥动品红色的棒子,旁边是画在它上面的三次雨女孩 - 雨衣和伞、骑士、更高阶的骑士 - 每个动作都一样" width="100%"></p>
 
 <p align="center"><b>感谢 <a href="https://quaternius.com">Quaternius</a>!</b> 他免费公开的 Universal Animation Library 1、2(CC0)现已随附在 <code>skills/spritecast/motions</code> 中 - 走路、待机、战斗、农活等动作拿来即用。如果对你有帮助,请在 <a href="https://www.patreon.com/quaternius">Patreon</a> 上支持 Quaternius。</p>
 

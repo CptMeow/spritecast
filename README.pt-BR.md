@@ -9,7 +9,7 @@ e, sem Tripo nem um modelo 3D de cada um, personagens, monstros e moradores da v
 
 <h2 align="center">🆕 Agora desenhado sobre um manequim 3D</h2>
 
-<p align="center"><img src="docs/levelup.gif" alt="Um manequim 3D liso andando e brandindo um bastão magenta, ao lado da Rain Girl desenhada três vezes sobre ele ao subir de nível - capa de chuva e guarda-chuva, cavaleira, cavaleira superior - todo movimento igual" width="100%"></p>
+<p align="center"><img src="docs/fashion-show.gif" alt="A mesma mulher andando por um tapete vermelho em direção à câmera, vista de cima, com quatro looks um após o outro - um vestido azul-claro, um trench coat bege, um blazer grafite oversized, uma jaqueta de couro preta - com fotógrafos disparando flashes atrás de cordões de veludo" width="100%"><br><i>Uma mulher, quatro looks, num tapete vermelho: cada roupa desenhada sobre a mesma caminhada do manequim feminino, vista de cima e vindo em nossa direção. Um design e uma caminhada de 8 quadros por look, $0.12 cada - troque a roupa, os movimentos ficam.</i></p>
 
 <p align="center"><b>A grande atualização (0.32).</b> Todo movimento é desenhado sobre o próprio manequim 3D do SpriteCast - sem Tripo, sem um modelo 3D do seu personagem.<br>
 O modelo de imagem segue a pose do manequim <b>e as suas proporções</b> - a altura, o comprimento dos membros, o corpo - então é o manequim que decide a forma do seu personagem e como ele se move.<br>
@@ -17,7 +17,7 @@ Por isso o manequim é o mais importante, e cada um é feito com cuidado.<br>
 Uma caminhada, qualquer um dos 86 movimentos gratuitos que vêm com a skill (ataques, um giro, um joinha), uma espada ou uma pistola na mão, as poses entre dois movimentos, o rastro de um golpe - direto para Godot, Phaser, Unity e Aseprite.<br>
 <b>Um conjunto de guias, quantas aparências quiser:</b> a Rain Girl sobe de nível - armadura nova, espada mais longa - e todo movimento continua igual.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="Uma jovem de vestido azul-claro, estilo anime, entrando a pé, virando-se para nós ao parar e fazendo joinha - desenhada sobre o manequim de mulher" width="72%"><br><i>Uma mulher de vestido de verão, num estilo anime atual, sobre o manequim de mulher: a caminhada, depois um giro para nós ao parar e um joinha - <b>desenhada sobre movimentos livres CC0</b> (Universal Animation Library da Quaternius) unidos em um só com <code>compose.py</code>, endireitados e apoiados no chão ao serem levados. Nada para baixar: os movimentos vêm com a skill. O giro e o joinha têm 4 quadros cada (uma folha cada, $0.12), escolhidos no <code>bodyedit.py</code>.</i></p>
+<p align="center"><img src="docs/levelup.gif" alt="Um manequim 3D liso andando e brandindo um bastão magenta, ao lado da Rain Girl desenhada três vezes sobre ele ao subir de nível - capa de chuva e guarda-chuva, cavaleira, cavaleira superior - todo movimento igual" width="100%"></p>
 
 <p align="center"><b>Valeu, <a href="https://quaternius.com">Quaternius</a>!</b> A Universal Animation Library 1 e 2, livre (CC0), agora vem junto em <code>skills/spritecast/motions</code>: caminhadas, idles, combate, fazenda e mais, prontos para usar. Se ajudar, apoie a Quaternius no <a href="https://www.patreon.com/quaternius">Patreon</a>.</p>
 

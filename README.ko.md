@@ -9,7 +9,7 @@ Tripo 없이, 하나하나 3D 모델도 만들지 않고 SpriteCast의 3D 마네
 
 <h2 align="center">🆕 이제 3D 마네킹 위에 그립니다</h2>
 
-<p align="center"><img src="docs/levelup.gif" alt="민무늬 3D 마네킹이 걷고 분홍 막대를 휘두르는 옆에, 그 위에 세 번 그린 레인걸 - 우비와 우산, 기사, 진화한 기사 - 모든 동작이 똑같이" width="100%"></p>
+<p align="center"><img src="docs/fashion-show.gif" alt="같은 여성이 위에서 내려다본 레드카펫을 카메라 쪽으로 걸어오며 옷이 차례로 바뀜 - 하늘색 원피스, 베이지 트렌치코트, 차콜 오버사이즈 블레이저, 블랙 가죽 재킷 - 벨벳 로프 뒤에서 사진기자들이 플래시를 터뜨림" width="100%"><br><i>한 사람, 네 가지 룩, 레드카펫 위: 옷마다 여성 마네킹의 같은 걷기 위에 그렸습니다. 위에서 내려다보며 우리 쪽으로 걸어옵니다. 룩마다 디자인 1장과 8프레임 걷기, $0.12 - 옷은 바꾸고 동작은 그대로.</i></p>
 
 <p align="center"><b>큰 업데이트 (0.32).</b> 모든 동작을 SpriteCast의 3D 마네킹 위에 그립니다 - Tripo도, 캐릭터의 3D 모델도 필요 없습니다.<br>
 그림 모델은 마네킹의 자세뿐 아니라 <b>비율</b>까지 따라갑니다 - 키, 팔다리 길이, 체형. 그래서 캐릭터의 생김새와 움직임을 마네킹이 정합니다.<br>
@@ -17,7 +17,7 @@ Tripo 없이, 하나하나 3D 모델도 만들지 않고 SpriteCast의 3D 마네
 걷기, 스킬에 딸려 오는 무료 동작 86개 중 아무거나(공격, 돌아서기, 엄지 척), 손에 든 검이나 권총, 두 동작 사이의 자세, 휘두른 궤적 - 그리고 Godot, Phaser, Unity, Aseprite로 바로.<br>
 <b>가이드 한 세트로 외형은 몇 개든:</b> 레인걸이 레벨업하면 갑옷과 더 긴 검으로 바뀌고, 동작은 모두 그대로입니다.</p>
 
-<p align="center"><img src="docs/anime-wave.gif" alt="하늘색 원피스를 입은 애니메이션 스타일의 젊은 여성이 걸어와 멈추며 돌아서서 엄지를 드는 모습 - 여성 마네킹 위에 그림" width="72%"><br><i>원피스를 입은 여성, 요즘 애니메이션 그림체, 여성 마네킹 위에: 걷다가 멈추며 이쪽으로 돌아서고 엄지 척 - <b>무료 CC0 동작</b>(Quaternius Universal Animation Library)을 <code>compose.py</code>로 하나로 이어 그렸어요. 옮기면서 자세를 펴고 발을 바닥에 맞췄어요. 내려받을 건 없어요 - 동작이 스킬에 들어 있어요. 턴과 엄지 척은 4프레임씩(한 장씩, $0.12), 프레임은 <code>bodyedit.py</code>로 골랐어요.</i></p>
+<p align="center"><img src="docs/levelup.gif" alt="민무늬 3D 마네킹이 걷고 분홍 막대를 휘두르는 옆에, 그 위에 세 번 그린 레인걸 - 우비와 우산, 기사, 진화한 기사 - 모든 동작이 똑같이" width="100%"></p>
 
 <p align="center"><b><a href="https://quaternius.com">Quaternius</a>에게 감사를!</b> 무료로 공개한 Universal Animation Library 1·2편(CC0)이 이제 <code>skills/spritecast/motions</code>에 들어 있어요 - 걷기, 대기, 전투, 농사 등을 바로 쓸 수 있어요. 도움이 됐다면 <a href="https://www.patreon.com/quaternius">Patreon</a>에서 Quaternius를 후원해 주세요.</p>
 
