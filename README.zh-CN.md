@@ -21,7 +21,7 @@
 
 <p align="center"><b>感谢 <a href="https://quaternius.com">Quaternius</a>!</b> 他免费公开的 Universal Animation Library 1、2(CC0)现已随附在 <code>skills/spritecast/motions</code> 中 - 走路、待机、战斗、农活等动作拿来即用。如果对你有帮助,请在 <a href="https://www.patreon.com/quaternius">Patreon</a> 上支持 Quaternius。</p>
 
-<p align="center"><img src="docs/rain-girl-fight.gif" alt="雨衣女孩摆出架势、挥砍、闪电突进、双手开枪" width="72%"><br><i>用免费动作战斗的雨衣女孩:架势、Quaternius 的剑击用 <code>compose.py</code> 和架势烘焙在一起,砍完回到架势;接着闪电突进(<code>dashfx.py</code>)穿过草地;再双手握住附带的手枪(<code>props/pistol.glb</code>,用 Tripo 制作)开枪。斩击用闪电特效(沿剑刃的闪电、横斩时环绕身体的光环、残影、击中瞬间发亮的身体、最后一击劈向地面的闪电 - 每种都能在 <code>bodyedit.py</code> 里逐帧开关),枪用平滑的枪口火光和拖着橙色尾迹的铜子弹(游戏单独发射的小图,附命中火花),枪口位置是在 <code>bodyedit.py</code> 里直接标在画好的帧上的。</i></p>
+<p align="center"><img src="docs/rain-girl-fight.gif" alt="雨衣女孩摆出架势、挥砍、闪电突进、双手开枪" width="72%"><br><i>用免费动作战斗的雨衣女孩:架势、Quaternius 的剑击用 <code>compose.py</code> 和架势烘焙在一起,砍完回到架势;接着闪电突进(<code>dashfx.py</code>);再双手握住附带的手枪(<code>props/pistol.glb</code>,用 Tripo 制作)开枪。斩击用闪电特效(沿剑刃的闪电、横斩时环绕身体的光环、残影、击中瞬间发亮的身体、最后一击劈向地面的闪电 - 每种都能在 <code>bodyedit.py</code> 里逐帧开关),枪用平滑的枪口火光和拖着橙色尾迹的铜子弹(游戏单独发射的小图,附命中火花),枪口位置是在 <code>bodyedit.py</code> 里直接标在画好的帧上的。</i></p>
 
 <p align="center"><b>用眼睛检查,不重画就能修。</b> 由于 AI 绘图的特性,动作中间偶尔会混进一帧别扭的画面。<code>bodyedit.py</code> 把所有动作连起来播放,可以去掉帧、复制帧、调整顺序、调整身体比例、擦掉残留的白边,结果立刻可见。<br>大多数情况下没有需要修的地方;有问题时,也不用多花钱重画,边用眼睛确认质量边修改。 流程里已经有在动作之间自动统一头部大小的功能(到一定程度);如果还是对不上,或者腿、躯干的比例和前一张图不一样,也在这里调整 - 工作量不大,而且随着 GPT Image 版本更新,各张图之间的比例一致性应该会更好。<br><img src="docs/bodyedit.png" alt="bodyedit.py:走路的各帧、可移动/复制/移除的播放顺序,以及所有动作连起来的播放" width="80%"></p>
 
